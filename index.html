@@ -3,89 +3,136 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="color-scheme" content="light only" />
+		<meta name="color-scheme" content="dark light" />
 		<meta name="description" content="Umnuar personal profile" />
 		<title>Umnuar</title>
 		<link rel="icon" type="image/png" href="assets/images/logo.png" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600" />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700" />
 		<link rel="stylesheet" href="https://www.nerdfonts.com/assets/css/webfont.css" />
 		<link rel="stylesheet" href="assets/css/main.css" />
 		<noscript>
 			<style>
-				body {
-					overflow: auto !important;
-				}
-				body::after {
-					display: none !important;
-				}
-				#window-stage {
-					inset: 0;
-					margin: auto;
-					height: fit-content;
-				}
-				.profile-window,
-				.profile-heading,
-				.text-line,
-				.social-links,
-				.status-badge {
+				.bento-card {
 					opacity: 1 !important;
 					transform: none !important;
-					transition: none !important;
 				}
 			</style>
 		</noscript>
 		<script src="assets/js/main.js" defer></script>
 	</head>
-	<body class="is-loading">
-		<main id="window-stage">
-			<section class="profile-window" aria-label="Umnuar profile">
-				<header class="window-header" id="window-drag-handle">
-					<div class="window-controls" aria-hidden="true">
-						<span class="window-dot"></span>
-						<span class="window-dot"></span>
-						<span class="window-dot"></span>
-					</div>
-					<span class="window-title">~/umnuar</span>
-					<div class="window-meta">
-						<button type="button" id="reset-position" class="window-reset" aria-label="Center window" title="Center window" hidden>
-							<i class="nf nf-md-crosshairs_gps" aria-hidden="true"></i>
+	<body>
+		<main class="page-shell">
+			<div class="bento-grid" id="bento-grid">
+				<section class="bento-card card-hero" aria-label="Profile overview">
+					<div class="card-top">
+						<span class="eyebrow">~/umnuar</span>
+						<button type="button" id="theme-toggle" class="icon-button" aria-label="Toggle color theme" aria-pressed="false" title="Toggle theme">
+							<i class="nf nf-md-weather_sunny" aria-hidden="true"></i>
 						</button>
-						<time id="current-date-time" class="window-clock"></time>
 					</div>
-				</header>
-				<div class="profile-body">
-					<img src="assets/images/avatar.jpg" alt="Umnuar avatar" width="136" height="136" class="profile-avatar" draggable="false" />
-					<div class="profile-bio">
-						<div class="profile-heading">
-							<h1 class="profile-name">Umnuar</h1>
-							<span class="profile-handle">@Umnuar</span>
+					<div class="hero-main">
+						<img src="assets/images/avatar.jpg" alt="Umnuar avatar" width="96" height="96" class="hero-avatar" draggable="false" />
+						<div class="hero-identity">
+							<h1 class="hero-name">Umnuar</h1>
+							<span class="hero-handle">@Umnuar</span>
 						</div>
-						<p class="text-line">Hello, world! My name is <mark><a href="https://facebook.com/Umnuar" target="_blank" rel="noopener noreferrer">Umnuar</a></mark> and I'm <span id="dynamic-age" class="age-pill"></span> years old.</p>
-						<p class="text-line">I create things such as <mark><a href="https://github.com/Umnuar/DDoS" target="_blank" rel="noopener noreferrer">DDoS</a></mark> on the internet using various programming languages.</p>
-						<p class="text-line">You can contact me by sending an email to <mark><a href="mailto:umnuar5088.business@gmail.com">Gmail Business</a></mark><button type="button" id="copy-email" class="copy-button" data-email="umnuar5088.business@gmail.com" aria-label="Copy email address" title="Copy email"><i class="nf nf-md-content_copy" aria-hidden="true"></i><span class="copy-label">Copy</span></button> or by sending a message to <mark><a href="https://facebook.com/Umnuar" target="_blank" rel="noopener noreferrer">@Umnuar</a></mark> on Facebook.</p>
 					</div>
-				</div>
-			</section>
+					<p class="hero-bio">Hello, world! My name is Umnuar. I create things on the internet using various programming languages.</p>
+				</section>
+				<section class="bento-card card-age" aria-label="Live age">
+					<div class="card-top">
+						<span class="eyebrow">AGE</span>
+						<span class="live-dot" aria-hidden="true"></span>
+					</div>
+					<div class="age-display">
+						<span id="age-whole" class="age-whole">--</span>
+						<span id="age-fraction" class="age-fraction">.0000000</span>
+					</div>
+					<p class="card-caption">years old · since 30/03/2011</p>
+				</section>
+				<a class="bento-card card-project" href="https://github.com/Umnuar/DDoS" target="_blank" rel="noopener noreferrer">
+					<div class="card-top">
+						<span class="eyebrow">FEATURED PROJECT</span>
+						<i class="nf nf-md-arrow_top_right card-arrow" aria-hidden="true"></i>
+					</div>
+					<div class="project-content">
+						<h2 class="project-title">DDoS</h2>
+						<p class="project-desc">Open-source repository built across various programming languages.</p>
+					</div>
+					<span class="project-repo">
+						<i class="nf nf-md-github" aria-hidden="true"></i>
+						github.com/Umnuar/DDoS
+					</span>
+				</a>
+				<section class="bento-card card-clock" aria-label="Local time">
+					<div class="card-top">
+						<span class="eyebrow">LOCAL TIME</span>
+						<span id="clock-tz" class="eyebrow-tag"></span>
+					</div>
+					<time id="clock-time" class="clock-time">--:--:--</time>
+					<span id="clock-date" class="card-caption">--/--/----</span>
+				</section>
+				<section class="bento-card card-contact" aria-label="Contact">
+					<div class="card-top">
+						<span class="eyebrow">CONTACT</span>
+						<i class="nf nf-md-email_outline card-icon-muted" aria-hidden="true"></i>
+					</div>
+					<p class="contact-email">umnuar5088.business@gmail.com</p>
+					<div class="contact-actions">
+						<a class="action-pill action-primary" href="mailto:umnuar5088.business@gmail.com">Send Email</a>
+						<button type="button" id="copy-email" class="action-pill" data-email="umnuar5088.business@gmail.com" aria-label="Copy email address">
+							<i class="nf nf-md-content_copy" aria-hidden="true"></i>
+							<span class="copy-label">Copy</span>
+						</button>
+					</div>
+				</section>
+				<a class="bento-card card-social" href="https://github.com/Umnuar" aria-label="GitHub Profile" target="_blank" rel="noopener noreferrer">
+					<div class="card-top">
+						<i class="nf nf-md-github social-icon" aria-hidden="true"></i>
+						<i class="nf nf-md-arrow_top_right card-arrow" aria-hidden="true"></i>
+					</div>
+					<div class="social-meta">
+						<span class="social-name">GitHub</span>
+						<span class="social-sub">@Umnuar</span>
+					</div>
+				</a>
+				<a class="bento-card card-social" href="https://facebook.com/Umnuar" aria-label="Facebook Profile" target="_blank" rel="noopener noreferrer">
+					<div class="card-top">
+						<i class="nf nf-fa-facebook_f social-icon" aria-hidden="true"></i>
+						<i class="nf nf-md-arrow_top_right card-arrow" aria-hidden="true"></i>
+					</div>
+					<div class="social-meta">
+						<span class="social-name">Facebook</span>
+						<span class="social-sub">@Umnuar</span>
+					</div>
+				</a>
+				<a class="bento-card card-social" href="https://discord.gg/h33GtuwkZ9" aria-label="Discord Profile" target="_blank" rel="noopener noreferrer">
+					<div class="card-top">
+						<i class="nf nf-fa-discord social-icon" aria-hidden="true"></i>
+						<i class="nf nf-md-arrow_top_right card-arrow" aria-hidden="true"></i>
+					</div>
+					<div class="social-meta">
+						<span class="social-name">Discord</span>
+						<span class="social-sub">Server</span>
+					</div>
+				</a>
+				<section class="bento-card card-system" aria-label="System status and keys">
+					<div class="card-top">
+						<span class="eyebrow">SYSTEM STATUS</span>
+						<a class="keys-link" href="keys.txt" target="_blank" rel="noopener noreferrer">
+							<i class="nf nf-md-key_variant" aria-hidden="true"></i>
+							<span>keys.txt</span>
+							<i class="nf nf-md-arrow_top_right" aria-hidden="true"></i>
+						</a>
+					</div>
+					<div class="status-frame">
+						<iframe id="status-iframe" src="https://umnuar.betteruptime.com/badge?theme=dark" title="Umnuar service status" width="250" height="30" loading="lazy"></iframe>
+					</div>
+				</section>
+			</div>
 		</main>
-		<nav class="social-links" aria-label="Social links">
-			<a class="social-button" href="https://github.com/Umnuar" aria-label="GitHub Profile" target="_blank" rel="noopener noreferrer">
-				<i class="nf nf-md-github" aria-hidden="true"></i>
-				<span class="social-label">GitHub</span>
-			</a>
-			<a class="social-button" href="https://facebook.com/Umnuar" aria-label="Facebook Profile" target="_blank" rel="noopener noreferrer">
-				<i class="nf nf-fa-facebook_f" aria-hidden="true"></i>
-				<span class="social-label">Facebook</span>
-			</a>
-			<a class="social-button" href="https://discord.gg/h33GtuwkZ9" aria-label="Discord Profile" target="_blank" rel="noopener noreferrer">
-				<i class="nf nf-fa-discord" aria-hidden="true"></i>
-				<span class="social-label">Discord</span>
-			</a>
-		</nav>
-		<aside class="status-badge" aria-label="Service status">
-			<iframe src="https://umnuar.betteruptime.com/badge?theme=dark" title="Umnuar service status" width="250" height="30" loading="lazy"></iframe>
-		</aside>
 		<span id="live-status" class="sr-only" role="status" aria-live="polite"></span>
 	</body>
 </html>

@@ -6,143 +6,120 @@
 	const AGE_INTERVAL_MS = 50;
 	const CLOCK_INTERVAL_MS = 1000;
 	const COPY_FEEDBACK_MS = 1800;
-	const SNAP_FALLBACK_MS = 400;
-	const DESKTOP_MEDIA = window.matchMedia('(min-width: 737px)');
+	const THEME_STORAGE_KEY = 'umnuar-theme';
 
-	function clamp(value, min, max) {
-		return Math.min(Math.max(value, min), max);
+	function readStoredTheme() {
+		try {
+			return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+		} catch {
+			return 'dark';
+		}
 	}
 
-	function initDraggableWindow(stageElement, handleElement, resetButton) {
-		if (!stageElement) return;
-
-		const dragTarget = handleElement || stageElement;
-		let hasMoved = false;
-		let activePointerId = null;
-		let grabOffsetX = 0;
-		let grabOffsetY = 0;
-		let snapTimer = null;
-
-		function setResetVisibility(visible) {
-			if (!resetButton) return;
-			resetButton.hidden = !visible;
+	function saveStoredTheme(theme) {
+		try {
+			window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+		} catch {
 		}
+	}
 
-		function clearSnap() {
-			if (snapTimer) {
-				window.clearTimeout(snapTimer);
-				snapTimer = null;
-			}
-			stageElement.classList.remove('is-snapping');
-		}
+	function initTheme(toggleButton, statusIframe) {
+		let currentTheme = readStoredTheme();
 
-		function setPosition(x, y) {
-			const maxX = Math.max(0, window.innerWidth - stageElement.offsetWidth);
-			const maxY = Math.max(0, window.innerHeight - stageElement.offsetHeight);
+		function applyTheme(theme) {
+			currentTheme = theme;
+			document.documentElement.dataset.theme = theme;
 
-			stageElement.style.left = `${clamp(x, 0, maxX)}px`;
-			stageElement.style.top = `${clamp(y, 0, maxY)}px`;
-		}
-
-		function centerStage(animate) {
-			if (!DESKTOP_MEDIA.matches) {
-				clearSnap();
-				stageElement.style.left = '';
-				stageElement.style.top = '';
-				stageElement.classList.remove('is-dragging');
-				hasMoved = false;
-				setResetVisibility(false);
-				return;
+			if (toggleButton) {
+				const isLight = theme === 'light';
+				toggleButton.setAttribute('aria-pressed', String(isLight));
+				const icon = toggleButton.querySelector('i');
+				if (icon) {
+					icon.className = isLight ? 'nf nf-md-weather_night' : 'nf nf-md-weather_sunny';
+				}
 			}
 
-			clearSnap();
-			if (animate) {
-				stageElement.classList.add('is-snapping');
-				snapTimer = window.setTimeout(clearSnap, SNAP_FALLBACK_MS);
-			}
-
-			const x = (window.innerWidth - stageElement.offsetWidth) / 2;
-			const y = (window.innerHeight - stageElement.offsetHeight) / 2;
-			setPosition(x, y);
-			hasMoved = false;
-			setResetVisibility(false);
-		}
-
-		function handleResize() {
-			if (!DESKTOP_MEDIA.matches) {
-				centerStage(false);
-				return;
-			}
-
-			if (hasMoved) {
-				setPosition(stageElement.offsetLeft, stageElement.offsetTop);
-			} else {
-				centerStage(false);
+			if (statusIframe) {
+				statusIframe.src = `https://umnuar.betteruptime.com/badge?theme=${theme}`;
 			}
 		}
 
-		function releasePointer(event) {
-			if (event.pointerId !== activePointerId) return;
+		applyTheme(currentTheme);
 
-			if (dragTarget.hasPointerCapture(event.pointerId)) {
-				dragTarget.releasePointerCapture(event.pointerId);
-			}
-			activePointerId = null;
-			stageElement.classList.remove('is-dragging');
+		if (toggleButton) {
+			toggleButton.addEventListener('click', () => {
+				const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+				applyTheme(nextTheme);
+				saveStoredTheme(nextTheme);
+			});
+		}
+	}
+
+	function initSpotlight(gridElement) {
+		if (!gridElement || !window.matchMedia('(hover: hover)').matches) return;
+
+		gridElement.addEventListener('pointermove', (event) => {
+			const card = event.target.closest('.bento-card');
+			if (!card) return;
+
+			const rect = card.getBoundingClientRect();
+			card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+			card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+		});
+	}
+
+	function startAgeCounter(wholeElement, fractionElement) {
+		if (!wholeElement || !fractionElement) return;
+
+		function update() {
+			const formatted = ((Date.now() - BIRTH_TIMESTAMP) / MS_PER_YEAR).toFixed(7);
+			const dotIndex = formatted.indexOf('.');
+			wholeElement.textContent = formatted.slice(0, dotIndex);
+			fractionElement.textContent = formatted.slice(dotIndex);
 		}
 
-		stageElement.addEventListener('transitionend', (event) => {
-			if (event.target !== stageElement) return;
-			if (event.propertyName === 'left' || event.propertyName === 'top') {
-				clearSnap();
-			}
+		update();
+		window.setInterval(update, AGE_INTERVAL_MS);
+	}
+
+	function getShortTimeZone() {
+		try {
+			const parts = new Intl.DateTimeFormat('en', { timeZoneName: 'short' }).formatToParts(new Date());
+			const tzPart = parts.find((part) => part.type === 'timeZoneName');
+			return tzPart ? tzPart.value : '';
+		} catch {
+			return '';
+		}
+	}
+
+	function startClock(timeElement, dateElement, tzElement) {
+		if (!timeElement || !dateElement) return;
+
+		if (tzElement) {
+			tzElement.textContent = getShortTimeZone();
+		}
+
+		const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
+			hour: '2-digit',
+			minute: '2-digit',
+			second: '2-digit',
+			hour12: false
+		});
+		const dateFormatter = new Intl.DateTimeFormat('vi-VN', {
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit'
 		});
 
-		dragTarget.addEventListener('pointerdown', (event) => {
-			if (!DESKTOP_MEDIA.matches) return;
-			if (event.target.closest('button')) return;
-			if (event.pointerType === 'mouse' && event.button !== 0) return;
-
-			clearSnap();
-			activePointerId = event.pointerId;
-			const rect = stageElement.getBoundingClientRect();
-			grabOffsetX = event.clientX - rect.left;
-			grabOffsetY = event.clientY - rect.top;
-			stageElement.classList.add('is-dragging');
-			dragTarget.setPointerCapture(event.pointerId);
-		});
-
-		dragTarget.addEventListener('pointermove', (event) => {
-			if (event.pointerId !== activePointerId) return;
-
-			hasMoved = true;
-			setResetVisibility(true);
-			setPosition(event.clientX - grabOffsetX, event.clientY - grabOffsetY);
-		});
-
-		dragTarget.addEventListener('pointerup', releasePointer);
-		dragTarget.addEventListener('pointercancel', releasePointer);
-
-		dragTarget.addEventListener('dblclick', (event) => {
-			if (!DESKTOP_MEDIA.matches) return;
-			if (event.target.closest('button')) return;
-			centerStage(true);
-		});
-
-		if (resetButton) {
-			resetButton.addEventListener('click', () => centerStage(true));
+		function update() {
+			const now = new Date();
+			timeElement.textContent = timeFormatter.format(now);
+			timeElement.dateTime = now.toISOString();
+			dateElement.textContent = dateFormatter.format(now);
 		}
 
-		centerStage(false);
-		window.addEventListener(
-			'load',
-			() => {
-				if (!hasMoved && DESKTOP_MEDIA.matches) centerStage(false);
-			},
-			{ once: true }
-		);
-		window.addEventListener('resize', handleResize);
-		DESKTOP_MEDIA.addEventListener('change', () => centerStage(false));
+		update();
+		window.setInterval(update, CLOCK_INTERVAL_MS);
 	}
 
 	async function copyText(text) {
@@ -207,68 +184,34 @@
 		});
 	}
 
-	function startAgeCounter(element) {
-		if (!element) return;
-
-		function update() {
-			const age = (Date.now() - BIRTH_TIMESTAMP) / MS_PER_YEAR;
-			element.textContent = age.toFixed(7);
-		}
-
-		update();
-		window.setInterval(update, AGE_INTERVAL_MS);
-	}
-
-	function startClock(element) {
-		if (!element) return;
-
-		const dateFormatter = new Intl.DateTimeFormat('vi-VN', {
-			year: 'numeric',
-			month: '2-digit',
-			day: '2-digit'
-		});
-		const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
-			hour: '2-digit',
-			minute: '2-digit',
-			second: '2-digit',
-			hour12: false
-		});
-
-		function update() {
-			const now = new Date();
-			element.textContent = `${dateFormatter.format(now)} ${timeFormatter.format(now)}`;
-			element.dateTime = now.toISOString();
-		}
-
-		update();
-		window.setInterval(update, CLOCK_INTERVAL_MS);
-	}
-
-	function initIntro() {
-		function play() {
-			if (document.body.classList.contains('is-playing')) return;
-			document.body.classList.remove('is-loading');
-			document.body.classList.add('is-playing');
-		}
-
+	function initReveal() {
 		window.requestAnimationFrame(() => {
-			window.requestAnimationFrame(play);
+			window.requestAnimationFrame(() => {
+				document.body.classList.add('is-ready');
+			});
 		});
 	}
 
 	function init() {
-		initDraggableWindow(
-			document.getElementById('window-stage'),
-			document.getElementById('window-drag-handle'),
-			document.getElementById('reset-position')
+		initTheme(
+			document.getElementById('theme-toggle'),
+			document.getElementById('status-iframe')
+		);
+		initSpotlight(document.getElementById('bento-grid'));
+		startAgeCounter(
+			document.getElementById('age-whole'),
+			document.getElementById('age-fraction')
+		);
+		startClock(
+			document.getElementById('clock-time'),
+			document.getElementById('clock-date'),
+			document.getElementById('clock-tz')
 		);
 		initCopyEmail(
 			document.getElementById('copy-email'),
 			document.getElementById('live-status')
 		);
-		startAgeCounter(document.getElementById('dynamic-age'));
-		startClock(document.getElementById('current-date-time'));
-		initIntro();
+		initReveal();
 	}
 
 	init();
