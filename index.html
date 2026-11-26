@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light only" />
+		<meta name="description" content="Umnuar personal profile" />
+		<title>Umnuar</title>
+		<link rel="icon" type="image/png" href="assets/images/logo.png" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600" />
+		<link rel="stylesheet" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+		<link rel="stylesheet" href="assets/css/main.css" />
+		<noscript>
+			<style>
+				body {
+					overflow: auto !important;
+				}
+				body::after {
+					display: none !important;
+				}
+				#window-stage {
+					inset: 0;
+					margin: auto;
+					height: fit-content;
+				}
+				.profile-window,
+				.profile-heading,
+				.text-line,
+				.social-links,
+				.status-badge {
+					opacity: 1 !important;
+					transform: none !important;
+					transition: none !important;
+				}
+			</style>
+		</noscript>
+		<script src="assets/js/main.js" defer></script>
+	</head>
+	<body class="is-loading">
+		<main id="window-stage">
+			<section class="profile-window" aria-label="Umnuar profile">
+				<header class="window-header" id="window-drag-handle">
+					<div class="window-controls" aria-hidden="true">
+						<span class="window-dot"></span>
+						<span class="window-dot"></span>
+						<span class="window-dot"></span>
+					</div>
+					<span class="window-title">~/umnuar</span>
+					<div class="window-meta">
+						<button type="button" id="reset-position" class="window-reset" aria-label="Center window" title="Center window" hidden>
+							<i class="nf nf-md-crosshairs_gps" aria-hidden="true"></i>
+						</button>
+						<time id="current-date-time" class="window-clock"></time>
+					</div>
+				</header>
+				<div class="profile-body">
+					<img src="assets/images/avatar.jpg" alt="Umnuar avatar" width="136" height="136" class="profile-avatar" draggable="false" />
+					<div class="profile-bio">
+						<div class="profile-heading">
+							<h1 class="profile-name">Umnuar</h1>
+							<span class="profile-handle">@Umnuar</span>
+						</div>
+						<p class="text-line">Hello, world! My name is <mark><a href="https://facebook.com/Umnuar" target="_blank" rel="noopener noreferrer">Umnuar</a></mark> and I'm <span id="dynamic-age" class="age-pill"></span> years old.</p>
+						<p class="text-line">I create things such as <mark><a href="https://github.com/Umnuar/DDoS" target="_blank" rel="noopener noreferrer">DDoS</a></mark> on the internet using various programming languages.</p>
+						<p class="text-line">You can contact me by sending an email to <mark><a href="mailto:umnuar5088.business@gmail.com">Gmail Business</a></mark><button type="button" id="copy-email" class="copy-button" data-email="umnuar5088.business@gmail.com" aria-label="Copy email address" title="Copy email"><i class="nf nf-md-content_copy" aria-hidden="true"></i><span class="copy-label">Copy</span></button> or by sending a message to <mark><a href="https://facebook.com/Umnuar" target="_blank" rel="noopener noreferrer">@Umnuar</a></mark> on Facebook.</p>
+					</div>
+				</div>
+			</section>
+		</main>
+		<nav class="social-links" aria-label="Social links">
+			<a class="social-button" href="https://github.com/Umnuar" aria-label="GitHub Profile" target="_blank" rel="noopener noreferrer">
+				<i class="nf nf-md-github" aria-hidden="true"></i>
+				<span class="social-label">GitHub</span>
+			</a>
+			<a class="social-button" href="https://facebook.com/Umnuar" aria-label="Facebook Profile" target="_blank" rel="noopener noreferrer">
+				<i class="nf nf-fa-facebook_f" aria-hidden="true"></i>
+				<span class="social-label">Facebook</span>
+			</a>
+			<a class="social-button" href="https://discord.gg/h33GtuwkZ9" aria-label="Discord Profile" target="_blank" rel="noopener noreferrer">
+				<i class="nf nf-fa-discord" aria-hidden="true"></i>
+				<span class="social-label">Discord</span>
+			</a>
+		</nav>
+		<aside class="status-badge" aria-label="Service status">
+			<iframe src="https://umnuar.betteruptime.com/badge?theme=dark" title="Umnuar service status" width="250" height="30" loading="lazy"></iframe>
+		</aside>
+		<span id="live-status" class="sr-only" role="status" aria-live="polite"></span>
+	</body>
+</html>
