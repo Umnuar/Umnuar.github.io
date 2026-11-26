@@ -55,17 +55,33 @@
 		}
 	}
 
-	function initSpotlight(gridElement) {
-		if (!gridElement || !window.matchMedia('(hover: hover)').matches) return;
+	function initSpotlight(gridElement, ambientElement) {
+		if (!window.matchMedia('(hover: hover)').matches) return;
 
-		gridElement.addEventListener('pointermove', (event) => {
-			const card = event.target.closest('.bento-card');
-			if (!card) return;
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-			const rect = card.getBoundingClientRect();
-			card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-			card.style.setProperty('--my', `${event.clientY - rect.top}px`);
-		});
+		if (gridElement) {
+			gridElement.addEventListener('pointermove', (event) => {
+				const card = event.target.closest('.bento-card');
+				if (!card) return;
+
+				const rect = card.getBoundingClientRect();
+				card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+				card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+			});
+		}
+
+		if (ambientElement && !reduceMotion) {
+			window.addEventListener('pointermove', (event) => {
+				ambientElement.style.setProperty('--px', `${event.clientX}px`);
+				ambientElement.style.setProperty('--py', `${event.clientY}px`);
+				ambientElement.classList.add('has-pointer');
+			});
+
+			document.addEventListener('pointerleave', () => {
+				ambientElement.classList.remove('has-pointer');
+			});
+		}
 	}
 
 	function startAgeCounter(wholeElement, fractionElement) {
@@ -197,7 +213,10 @@
 			document.getElementById('theme-toggle'),
 			document.getElementById('status-iframe')
 		);
-		initSpotlight(document.getElementById('bento-grid'));
+		initSpotlight(
+			document.getElementById('bento-grid'),
+			document.getElementById('ambient-bg')
+		);
 		startAgeCounter(
 			document.getElementById('age-whole'),
 			document.getElementById('age-fraction')

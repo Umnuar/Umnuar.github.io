@@ -1,10 +1,9 @@
 :root {
-	--bg: #09090b;
-	--bg-dot: rgba(255, 255, 255, 0.045);
-	--surface: #111114;
-	--surface-hover: #16161b;
-	--border: #23232a;
-	--border-hover: #383844;
+	--bg: #05080a;
+	--surface: rgba(14, 18, 22, 0.68);
+	--surface-hover: rgba(20, 26, 32, 0.78);
+	--border: rgba(255, 255, 255, 0.1);
+	--border-hover: rgba(74, 222, 128, 0.34);
 	--text: #f4f4f5;
 	--text-secondary: #a1a1aa;
 	--text-muted: #71717a;
@@ -13,7 +12,17 @@
 	--accent-soft: rgba(74, 222, 128, 0.12);
 	--accent-border: rgba(74, 222, 128, 0.32);
 	--spotlight: rgba(74, 222, 128, 0.08);
-	--shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.28);
+	--grid-line: rgba(255, 255, 255, 0.055);
+	--orb-emerald: rgba(34, 197, 94, 0.36);
+	--orb-emerald-mid: rgba(16, 185, 129, 0.14);
+	--orb-teal: rgba(20, 184, 166, 0.32);
+	--orb-teal-mid: rgba(6, 182, 212, 0.11);
+	--orb-gold: rgba(250, 204, 21, 0.18);
+	--orb-gold-mid: rgba(234, 179, 8, 0.06);
+	--cursor-glow: rgba(74, 222, 128, 0.11);
+	--vignette: rgba(3, 6, 9, 0.68);
+	--card-highlight: rgba(255, 255, 255, 0.08);
+	--shadow-card: 0 1px 0 var(--card-highlight) inset, 0 14px 38px rgba(0, 0, 0, 0.42);
 	--font-display: 'Space Grotesk', sans-serif;
 	--font-sans: 'Inter', sans-serif;
 	--font-mono: 'JetBrains Mono', monospace;
@@ -23,12 +32,11 @@
 }
 
 :root[data-theme='light'] {
-	--bg: #f6f6f4;
-	--bg-dot: rgba(0, 0, 0, 0.055);
-	--surface: #ffffff;
-	--surface-hover: #fcfcfb;
-	--border: #e4e4e7;
-	--border-hover: #c8c8d0;
+	--bg: #f1f5f3;
+	--surface: rgba(255, 255, 255, 0.74);
+	--surface-hover: rgba(255, 255, 255, 0.88);
+	--border: rgba(24, 24, 27, 0.1);
+	--border-hover: rgba(22, 163, 74, 0.34);
 	--text: #18181b;
 	--text-secondary: #52525b;
 	--text-muted: #71717a;
@@ -37,7 +45,17 @@
 	--accent-soft: rgba(22, 163, 74, 0.1);
 	--accent-border: rgba(22, 163, 74, 0.3);
 	--spotlight: rgba(22, 163, 74, 0.06);
-	--shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
+	--grid-line: rgba(24, 24, 27, 0.055);
+	--orb-emerald: rgba(74, 222, 128, 0.32);
+	--orb-emerald-mid: rgba(52, 211, 153, 0.14);
+	--orb-teal: rgba(45, 212, 191, 0.28);
+	--orb-teal-mid: rgba(56, 189, 248, 0.12);
+	--orb-gold: rgba(253, 224, 71, 0.28);
+	--orb-gold-mid: rgba(250, 204, 21, 0.1);
+	--cursor-glow: rgba(22, 163, 74, 0.09);
+	--vignette: rgba(218, 228, 223, 0.38);
+	--card-highlight: rgba(255, 255, 255, 0.88);
+	--shadow-card: 0 1px 0 var(--card-highlight) inset, 0 10px 28px rgba(15, 23, 42, 0.07);
 }
 
 *,
@@ -65,8 +83,6 @@ body {
 	min-height: 100vh;
 	min-height: 100svh;
 	background-color: var(--bg);
-	background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
-	background-size: 24px 24px;
 	color: var(--text);
 	font-family: var(--font-sans);
 	line-height: 1.5;
@@ -74,7 +90,114 @@ body {
 	transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+.ambient-bg {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
+	background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 35%, var(--vignette) 100%);
+}
+
+.ambient-bg::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(620px circle at var(--px, 50%) var(--py, 45%), var(--cursor-glow), transparent 65%);
+	opacity: 0;
+	transition: opacity 0.4s ease;
+}
+
+.ambient-bg.has-pointer::after {
+	opacity: 1;
+}
+
+.ambient-orb {
+	position: absolute;
+	border-radius: 50%;
+	filter: blur(64px);
+	will-change: transform;
+}
+
+.orb-emerald {
+	width: 56vmax;
+	height: 56vmax;
+	top: -18vmax;
+	left: -12vmax;
+	background: radial-gradient(circle, var(--orb-emerald) 0%, var(--orb-emerald-mid) 45%, transparent 72%);
+	animation: driftEmerald 22s ease-in-out infinite alternate;
+}
+
+.orb-teal {
+	width: 52vmax;
+	height: 52vmax;
+	bottom: -20vmax;
+	right: -10vmax;
+	background: radial-gradient(circle, var(--orb-teal) 0%, var(--orb-teal-mid) 45%, transparent 72%);
+	animation: driftTeal 26s ease-in-out infinite alternate;
+}
+
+.orb-gold {
+	width: 38vmax;
+	height: 38vmax;
+	top: 8vmax;
+	right: 6vmax;
+	background: radial-gradient(circle, var(--orb-gold) 0%, var(--orb-gold-mid) 48%, transparent 72%);
+	animation: driftGold 30s ease-in-out infinite alternate;
+}
+
+@keyframes driftEmerald {
+	0% {
+		transform: translate3d(0, 0, 0) scale(1);
+	}
+	100% {
+		transform: translate3d(6vw, 4vh, 0) scale(1.08);
+	}
+}
+
+@keyframes driftTeal {
+	0% {
+		transform: translate3d(0, 0, 0) scale(1);
+	}
+	100% {
+		transform: translate3d(-5vw, -5vh, 0) scale(1.06);
+	}
+}
+
+@keyframes driftGold {
+	0% {
+		transform: translate3d(0, 0, 0) scale(1);
+	}
+	100% {
+		transform: translate3d(-4vw, 6vh, 0) scale(0.94);
+	}
+}
+
+.ambient-grid {
+	position: absolute;
+	inset: 0;
+	background-image:
+		linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+	background-size: 48px 48px;
+	-webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 46%, #000 28%, transparent 100%);
+	mask-image: radial-gradient(ellipse 78% 72% at 50% 46%, #000 28%, transparent 100%);
+}
+
+.ambient-noise {
+	position: absolute;
+	inset: 0;
+	opacity: 0.04;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root[data-theme='light'] .ambient-noise {
+	opacity: 0.025;
+}
+
 .page-shell {
+	position: relative;
+	z-index: 1;
 	min-height: 100vh;
 	min-height: 100svh;
 	display: flex;
@@ -100,6 +223,8 @@ body {
 	padding: 1.35rem;
 	border-radius: var(--radius-card);
 	background-color: var(--surface);
+	-webkit-backdrop-filter: blur(20px) saturate(140%);
+	backdrop-filter: blur(20px) saturate(140%);
 	border: 1px solid var(--border);
 	box-shadow: var(--shadow-card);
 	color: inherit;
@@ -644,6 +769,7 @@ a.bento-card:focus-visible .card-arrow {
 
 @media (prefers-reduced-motion: reduce) {
 	body,
+	.ambient-bg::after,
 	.bento-card,
 	.bento-card::before,
 	.icon-button,
@@ -652,6 +778,14 @@ a.bento-card:focus-visible .card-arrow {
 	.social-icon,
 	.keys-link {
 		transition: none;
+	}
+
+	.ambient-bg::after {
+		display: none;
+	}
+
+	.ambient-orb {
+		animation: none;
 	}
 
 	.bento-card {
