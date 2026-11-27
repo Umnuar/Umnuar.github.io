@@ -284,15 +284,17 @@ a.bento-card:focus-visible {
 }
 
 .card-contact {
-	grid-column: 1 / span 6;
+	grid-column: 1 / span 8;
 	grid-row: 4;
+	gap: 0.55rem;
+	padding: 0.9rem 1.15rem;
 }
 
 .card-system {
-	grid-column: 7 / span 6;
+	grid-column: 9 / span 4;
 	grid-row: 4;
-	gap: 0.65rem;
-	padding: 0.95rem 1.15rem;
+	gap: 0.55rem;
+	padding: 0.9rem 1.05rem;
 }
 
 .card-social {
@@ -536,6 +538,14 @@ a.bento-card:focus-visible .card-arrow {
 .card-icon-muted {
 	color: var(--text-muted);
 	font-size: 1rem;
+}
+
+.contact-body {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 0.55rem 0.75rem;
 }
 
 .contact-email {
