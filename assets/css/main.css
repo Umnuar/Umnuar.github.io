@@ -634,29 +634,6 @@ a.bento-card:focus-visible .card-arrow {
 	color: var(--text-muted);
 }
 
-.keys-link {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-	font-family: var(--font-mono);
-	font-size: 0.74rem;
-	color: var(--text-secondary);
-	padding: 0.24rem 0.6rem;
-	border-radius: var(--radius-pill);
-	border: 1px solid var(--border);
-	text-decoration: none;
-	cursor: pointer;
-	transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.keys-link:hover,
-.keys-link:focus-visible {
-	color: var(--accent);
-	border-color: var(--accent-border);
-	background-color: var(--accent-soft);
-	outline: none;
-}
-
 .status-frame {
 	display: flex;
 	align-items: center;
@@ -669,10 +646,6 @@ a.bento-card:focus-visible .card-arrow {
 	overflow: hidden;
 	border-radius: 6px;
 	background: transparent;
-	color-scheme: dark;
-}
-
-:root[data-theme='light'] .status-frame iframe {
 	color-scheme: light;
 }
 
@@ -792,8 +765,7 @@ a.bento-card:focus-visible .card-arrow {
 	.icon-button,
 	.card-arrow,
 	.action-pill,
-	.social-icon,
-	.keys-link {
+	.social-icon {
 		transition: none;
 	}
 
