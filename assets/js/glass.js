@@ -90,60 +90,48 @@ function refract(element, index) {
 }
 if (canRefract) document.querySelectorAll('.glass').forEach(refract);
 
-// Thanh kính trong suốt, lấy luôn màu nền bên dưới. Đang nằm vắt qua hai nền thì chữ đổi màu đúng ở đường ranh.
+// Thanh kính trong suốt. Màu kính và màu chữ đều do trình duyệt lấy từ nền ngay dưới thanh khi dựng từng khung hình
+// (.pane làm mờ, .ink đảo sáng tối, khoét theo nét chữ), nên lướt nhanh cỡ nào cũng không trễ. JavaScript chỉ vẽ khuôn chữ.
 const bar = document.querySelector('.bar');
+const canInvert = CSS.supports('backdrop-filter', 'invert(1)') || CSS.supports('-webkit-backdrop-filter', 'invert(1)');
+const layer = (name) => {
+	const element = document.createElement('span');
+	element.className = name;
+	element.setAttribute('aria-hidden', 'true');
+	element.style.position = 'absolute';
+	return element;
+};
+const inkLayer = layer('ink');
+bar.prepend(layer('pane'));
+bar.append(inkLayer);
+
+// Phần sáng tối này chỉ dành cho giọt kính, thông báo, và thanh đặc màu ở chế độ tương phản cao.
 let groundFrame = 0;
-const ground = { over: null, under: null, cut: 0, dark: [false, false] }; // thứ nằm dưới mép trên và mép dưới thanh, đường ranh cách mép trên bao nhiêu
+const ground = { dark: [false, false], cut: 0, shown: '' }; // sáng tối ở nửa trên và nửa dưới, đường ranh cách mép trên thanh bao nhiêu
 const isLight = (element) => !element.closest('.terminal') && (Boolean(element.closest(innerWidth > 760 ? '.frame, .shot-actions' : '.frame')) || isDark() === Boolean(element.closest('.flip')));
 const behindBar = (y) => document.elementsFromPoint(innerWidth / 2, y).find((element) => !bar.contains(element) && !element.closest('.lens'));
 function readGround() {
 	groundFrame = 0;
 	const { top, height } = bar.getBoundingClientRect();
 	const [over, under] = [behindBar(top + 1), behindBar(top + height - 1)];
-	if (!over || !under) return;
 	// Đang chuyển trang thì ảnh chụp che hết mọi thứ, giữ như cũ rồi xem lại sau.
-	const hidden = over === root || under === root;
-	if (hidden) setTimeout(queueGround, 200);
-	else Object.assign(ground, { over, under });
-	if (!ground.over) return;
-	const dark = [!isLight(ground.over), !isLight(ground.under)];
-	if (dark[0] === dark[1]) ground.cut = height;
-	else if (!hidden) {
-		let [low, high] = [1, height - 1];
-		while (high - low > 0.6) {
-			const middle = (low + high) / 2;
+	if (!over || !under || over === root || under === root) return void setTimeout(queueGround, 200);
+	const dark = [!isLight(over), !isLight(under)];
+	let cut = height;
+	if (dark[0] !== dark[1]) {
+		let low = 1;
+		while (cut - low > 0.6) {
+			const middle = (low + cut) / 2;
 			const element = behindBar(top + middle);
 			if (element && !isLight(element) === dark[0]) low = middle;
-			else high = middle;
+			else cut = middle;
 		}
-		ground.cut = high;
 	}
-	// Chế độ tương phản cao: thanh đặc một màu.
-	if (opaque.matches) {
-		dark[0] = dark[1] = dark[ground.cut > height / 2 ? 0 : 1];
-		ground.cut = height;
-	}
-	ground.dark = dark;
-	const now = `${dark} ${ground.cut.toFixed(1)}`;
+	const now = `${dark} ${cut.toFixed(1)}`;
 	if (now === ground.shown) return;
-	ground.shown = now;
-	bar.dataset.ground = dark[ground.cut > height / 2 ? 0 : 1] ? 'dark' : 'light';
-	const split = dark[0] !== dark[1];
-	bar.classList.toggle('split', split);
-	if (split) {
-		bar.style.setProperty('--cut', `${ground.cut.toFixed(1)}px`);
-		for (const [name, value] of [['over', dark[0]], ['under', dark[1]]]) {
-			bar.style.setProperty(`--ink-${name}`, value ? '#fff' : '#000');
-			bar.style.setProperty(`--veil-${name}`, value ? 'rgb(0 0 0 / 0.34)' : 'rgb(255 255 255 / 0.34)');
-		}
-	}
+	Object.assign(ground, { dark, cut, shown: now });
+	bar.dataset.ground = dark[cut > height / 2 ? 0 : 1] ? 'dark' : 'light';
 	if (bar.classList.contains('flowing')) drawDrop();
-}
-// Hình trên nút cũng tách đôi ở đường ranh: một bản cho nửa trên, một bản cho nửa dưới.
-for (const icon of bar.querySelectorAll('.icon')) {
-	const twin = icon.cloneNode(true);
-	twin.classList.add('twin');
-	icon.after(twin);
 }
 const queueGround = () => {
 	if (groundFrame) return;
@@ -192,6 +180,31 @@ function captureLabels() {
 	const ink = new Uint8Array(canvas.width * canvas.height);
 	for (let i = 0; i < ink.length; i++) ink[i] = pixels[i * 4 + 3];
 	labels = { ink, width: canvas.width, height: canvas.height };
+	cutInk(area);
+}
+// Khuôn chữ của .ink: chữ trên thanh và hình ở nút sáng tối.
+let cutting = 0;
+async function cutInk(area) {
+	const turn = ++cutting;
+	const sharp = Math.min(devicePixelRatio || 1, 3); // chữ phải nét như chữ thường
+	const canvas = document.createElement('canvas');
+	canvas.width = Math.ceil(area.width * sharp);
+	canvas.height = Math.ceil(area.height * sharp);
+	const context = canvas.getContext('2d');
+	context.scale(sharp, sharp);
+	for (const { link } of stops) drawText(context, link, area);
+	const icon = [...bar.querySelectorAll('.icon')].find((one) => one.getBoundingClientRect().width);
+	if (icon) {
+		const box = icon.getBoundingClientRect();
+		const symbol = document.querySelector(icon.firstElementChild.getAttribute('href'));
+		const image = new Image();
+		image.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${box.width * sharp}" height="${box.height * sharp}" color="#000">${symbol.innerHTML}</svg>`)}`;
+		await image.decode().catch(() => {});
+		if (turn !== cutting) return;
+		if (image.naturalWidth) context.drawImage(image, box.left - area.left, box.top - area.top, box.width, box.height);
+	}
+	bar.style.setProperty('--letters', `url(${canvas.toDataURL()}) 0 0 / ${canvas.width / sharp}px ${canvas.height / sharp}px no-repeat`);
+	bar.classList.toggle('live', canInvert && !opaque.matches);
 }
 function drawDrop() {
 	const open = Math.max(0, Math.min(1, swell.x));
@@ -230,8 +243,7 @@ function drawDrop() {
 	const cy = middle * density - 0.5;
 	for (let y = 0, i = 0; y < height; y++) {
 		const py = y + 0.5 - radius;
-		const dark = ground.dark[middle + py / density < ground.cut ? 0 : 1];
-		const [paper, pen] = dark ? [20, 255] : [245, 0];
+		const [paper, pen] = ground.dark[middle + py / density < ground.cut ? 0 : 1] ? [20, 255] : [245, 0];
 		for (let x = 0; x < width; x++, i += 4) {
 			const px = x + 0.5 - width / 2;
 			const nx = px - Math.max(-flat, Math.min(flat, px));
@@ -397,7 +409,11 @@ for (const element of glasses) {
 }
 for (const type of ['scroll', 'resize', 'load']) addEventListener(type, queueGround, { passive: true });
 new ResizeObserver(refreshBar).observe(bar);
-onTheme(readGround);
+onTheme(() => {
+	readGround();
+	refreshBar();
+});
+opaque.addEventListener('change', refreshBar);
 queueGround();
 
 // Nút kính kéo được như gel: đi theo tay một quãng ngắn, giãn dọc hướng kéo, thả ra thì nảy về.
