@@ -40,6 +40,19 @@
 	const canRefract = /Chrome\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#x)');
 	const SVG = 'http://www.w3.org/2000/svg';
 
+	// Khúc xạ theo định luật Snell. Tia sáng rọi thẳng xuống mặt kính vát kiểu squircle;
+	// t đi từ mép (0) tới hết phần vát (1), trả về quãng lệch tính theo bề rộng phần vát.
+	const GLASS_INDEX = 1.5;
+	const GLASS_BASE = 0.35;
+	function snellShift(t) {
+		const x = 1 - Math.max(t, 0.004);
+		const height = (1 - x ** 4) ** 0.25;
+		const incoming = Math.atan((x / height) ** 3);
+		const refracted = Math.asin(Math.sin(incoming) / GLASS_INDEX);
+		return (height + GLASS_BASE) * Math.tan(incoming - refracted);
+	}
+	const MAX_SHIFT = Math.max(...Array.from({ length: 200 }, (_, i) => snellShift(i / 200)));
+
 	// Mỗi điểm ảnh ghi hướng lệch vào kênh đỏ (ngang) và lục (dọc); 128 là đứng yên.
 	function displacementMap(width, height, bezel) {
 		const canvas = document.createElement('canvas');
@@ -55,8 +68,8 @@
 				const nx = px - Math.max(-(width / 2 - radius), Math.min(width / 2 - radius, px));
 				const ny = py - Math.max(-(height / 2 - radius), Math.min(height / 2 - radius, py));
 				const length = Math.hypot(nx, ny) || 1;
-				const edge = Math.max(0, Math.min(1, 1 - (radius - length) / bezel));
-				const bend = edge ** 3;
+				const depth = Math.max(0, (radius - length) / bezel);
+				const bend = depth < 1 ? snellShift(depth) / MAX_SHIFT : 0;
 				const i = (y * width + x) * 4;
 				image.data[i] = 128 - (nx / length) * bend * 127;
 				image.data[i + 1] = 128 - (ny / length) * bend * 127;
@@ -95,8 +108,8 @@
 				node.setAttribute('width', width);
 				node.setAttribute('height', height);
 			}
-			map.setAttribute('href', displacementMap(width, height, size * 0.4));
-			displace.setAttribute('scale', size * 0.6);
+			map.setAttribute('href', displacementMap(width, height, size * 0.45));
+			displace.setAttribute('scale', size * 0.45 * MAX_SHIFT * 2);
 		}).observe(element);
 		element.style.setProperty('--refract', `url(#${filter.id})`);
 		element.classList.add('refracts');
@@ -111,6 +124,10 @@
 	const lensContext = lensCanvas.getContext('2d');
 	const density = Math.min(devicePixelRatio || 1, 2);
 	let position = null;
+	let velocity = { x: 0, y: 0 };
+	let press = 0;
+	let lensTime = 0;
+	let dragging = false;
 	let scene = null; // độ phủ mực của chữ trong phần đầu trang, 0 tới 255
 	let bends = null; // với mỗi điểm trong kính: lấy mẫu ở đâu so với tâm
 	lens.hidden = false;
@@ -214,19 +231,63 @@
 	let lensFrame = 0;
 	function moveLens() {
 		lensFrame = 0;
-		const ease = calm.matches ? 1 : 0.14;
-		position.x += (target.x - position.x) * ease;
-		position.y += (target.y - position.y) * ease;
-		lens.style.transform = `translate(${position.x - lens.offsetLeft}px, ${position.y - lens.offsetTop}px)`;
+		const now = performance.now();
+		// Bước cố định 1/120 giây để lò xo giống nhau trên màn 60 và 120 Hz.
+		let steps = lensTime ? Math.max(1, Math.min(6, Math.round((now - lensTime) / 8.33))) : 2;
+		lensTime = now;
+		if (calm.matches) {
+			position = { ...target };
+			velocity = { x: 0, y: 0 };
+			press = dragging ? 1 : 0;
+			steps = 0;
+		}
+		while (steps--) {
+			for (const axis of ['x', 'y']) {
+				velocity[axis] = (velocity[axis] + (target[axis] - position[axis]) * 0.012) * 0.86;
+				position[axis] += velocity[axis];
+			}
+			press += ((dragging ? 1 : 0) - press) * 0.12;
+		}
+		// Gel: giãn theo hướng chạy, thóp lại theo chiều ngang, thể tích gần như giữ nguyên.
+		const speed = Math.hypot(velocity.x, velocity.y);
+		const stretch = Math.min(0.16, speed / 90);
+		const heading = Math.atan2(velocity.y, velocity.x);
+		const grow = 1 + press * 0.08;
+		lens.style.transform = `translate(${position.x - lens.offsetLeft}px, ${position.y - lens.offsetTop}px) rotate(${heading}rad) scale(${grow * (1 + stretch)}, ${grow * (1 - stretch * 0.8)}) rotate(${-heading}rad)`;
+		lightLens();
 		drawLens();
-		if (Math.hypot(target.x - position.x, target.y - position.y) > 0.3) lensFrame = requestAnimationFrame(moveLens);
+		const settled = Math.hypot(target.x - position.x, target.y - position.y) < 0.3 && speed < 0.05 && Math.abs((dragging ? 1 : 0) - press) < 0.01;
+		if (settled) lensTime = 0;
+		else lensFrame = requestAnimationFrame(moveLens);
 	}
-	let dragging = false;
+	// Đèn đứng yên phía trên bên trái phần đầu trang, nên vệt sáng đổi chỗ khi kính di chuyển.
+	function lightLens() {
+		const dx = hero.offsetWidth * 0.3 - (position.x + lens.offsetWidth / 2);
+		const dy = -hero.offsetHeight * 0.25 - (position.y + lens.offsetHeight / 2);
+		const length = Math.hypot(dx, dy) || 1;
+		lens.style.setProperty('--lx', `${50 + (dx / length) * 32}%`);
+		lens.style.setProperty('--ly', `${50 + (dy / length) * 32}%`);
+		lens.style.setProperty('--press', press.toFixed(3));
+	}
+	function restPosition() {
+		const area = hero.getBoundingClientRect();
+		const box = lens.getBoundingClientRect();
+		return { x: box.left - area.left, y: box.top - area.top };
+	}
+	function wakeLens() {
+		if (!position) position = restPosition();
+		if (!target) target = { ...position };
+		if (!lensFrame) lensFrame = requestAnimationFrame(moveLens);
+	}
 	lens.addEventListener('pointerdown', (event) => {
 		dragging = true;
 		lens.setPointerCapture(event.pointerId);
+		wakeLens();
 	});
-	for (const type of ['pointerup', 'pointercancel']) lens.addEventListener(type, () => (dragging = false));
+	for (const type of ['pointerup', 'pointercancel']) lens.addEventListener(type, () => {
+		dragging = false;
+		wakeLens();
+	});
 	hero.addEventListener(
 		'pointermove',
 		(event) => {
@@ -235,15 +296,12 @@
 			if (!dragging && (event.pointerType !== 'mouse' || calm.matches)) return;
 			const area = hero.getBoundingClientRect();
 			const half = lens.offsetWidth / 2;
-			if (!position) {
-				const box = lens.getBoundingClientRect();
-				position = { x: box.left - area.left, y: box.top - area.top };
-			}
+			if (!position) position = restPosition();
 			target = {
 				x: Math.max(-half, Math.min(area.width - half, event.clientX - area.left - half)),
 				y: Math.max(-half, Math.min(area.height - half, event.clientY - area.top - half))
 			};
-			if (!lensFrame) lensFrame = requestAnimationFrame(moveLens);
+			wakeLens();
 		},
 		{ passive: true }
 	);
@@ -254,7 +312,9 @@
 		lastWidth = innerWidth;
 		cancelAnimationFrame(lensFrame);
 		lensFrame = 0;
-		position = null;
+		position = target = null;
+		velocity = { x: 0, y: 0 };
+		lensTime = 0;
 		refreshLens();
 	});
 
@@ -272,8 +332,62 @@
 		bar.dataset.ground = light ? 'light' : 'dark';
 	}
 	const queueGround = () => {
-		if (!groundFrame) groundFrame = requestAnimationFrame(readGround);
+		if (groundFrame) return;
+		groundFrame = requestAnimationFrame(() => {
+			readGround();
+			followSection();
+		});
 	};
+
+	// Con trượt chỉ mục đang xem. Nó chỉ là lớp màu, không phải kính, để khỏi chồng kính lên kính.
+	const thumb = bar.querySelector('.thumb');
+	const stops = [...bar.querySelectorAll('a')].map((link) => ({ link, section: document.querySelector(link.hash) }));
+	let current = null;
+	function placeThumb() {
+		bar.style.setProperty('--x', `${current.offsetLeft}px`);
+		bar.style.setProperty('--w', `${current.offsetWidth}px`);
+	}
+	function followSection() {
+		const atEnd = innerHeight + scrollY >= root.scrollHeight - 4;
+		const passed = stops.filter(({ section }) => section.getBoundingClientRect().top <= innerHeight * 0.5);
+		const next = (atEnd ? stops : passed).at(-1)?.link ?? stops[0].link;
+		if (next !== current) {
+			const first = !current;
+			current?.removeAttribute('aria-current');
+			current = next;
+			current.setAttribute('aria-current', 'true');
+			if (!first && !calm.matches) {
+				thumb.animate([{ scale: '1 1' }, { scale: '1.14 0.8', offset: 0.3 }, { scale: '0.97 1.05', offset: 0.7 }, { scale: '1 1' }], { duration: 520, easing: 'ease-out' });
+			}
+		}
+		placeThumb();
+		// Khi cuộn, đèn chạy vòng quanh viền kính.
+		if (!calm.matches) root.style.setProperty('--light', `${-45 + (scrollY / innerHeight) * 50}deg`);
+	}
+	document.fonts.ready.then(() => {
+		followSection();
+		requestAnimationFrame(() => bar.classList.add('ready'));
+	});
+
+	// Kính sáng lên dưới con trỏ, viền bắt sáng về phía đó.
+	for (const element of document.querySelectorAll('.glass')) {
+		const shine = (event) => {
+			const box = element.getBoundingClientRect();
+			element.style.setProperty('--mx', `${event.clientX - box.left}px`);
+			element.style.setProperty('--my', `${event.clientY - box.top}px`);
+			const angle = Math.atan2(event.clientY - (box.top + box.height / 2), event.clientX - (box.left + box.width / 2));
+			element.style.setProperty('--light', `${(angle * 180) / Math.PI + 90}deg`);
+			element.classList.add('lit');
+		};
+		element.addEventListener('pointermove', shine, { passive: true });
+		element.addEventListener('pointerdown', shine, { passive: true });
+		for (const type of ['pointerleave', 'pointercancel']) {
+			element.addEventListener(type, () => {
+				element.classList.remove('lit');
+				element.style.removeProperty('--light');
+			});
+		}
+	}
 	for (const type of ['scroll', 'resize', 'load']) addEventListener(type, queueGround, { passive: true });
 	themeButton.addEventListener('click', queueGround);
 	systemDark.addEventListener('change', queueGround);
