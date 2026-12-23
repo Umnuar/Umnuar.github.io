@@ -49,18 +49,20 @@ export function skipClick(element) {
 }
 
 
-// Chép một dòng chữ sang canvas, từng ký tự tại đúng chỗ trình duyệt đặt nó.
+// Chép chữ của một phần tử sang canvas, từng ký tự tại đúng chỗ trình duyệt đặt nó.
 const range = document.createRange();
 export function drawText(context, element, area) {
 	const style = getComputedStyle(element);
 	context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
 	const ascent = context.measureText('U').fontBoundingBoxAscent;
-	const node = element.firstChild;
-	for (let i = 0; i < (node?.length ?? 0); i++) {
-		range.setStart(node, i);
-		range.setEnd(node, i + 1);
-		const box = range.getBoundingClientRect();
-		if (box.width) context.fillText(node.data[i], box.left - area.left, box.top - area.top + ascent);
+	for (const node of element.childNodes) {
+		if (node.nodeType !== Node.TEXT_NODE) continue;
+		for (let i = 0; i < node.length; i++) {
+			range.setStart(node, i);
+			range.setEnd(node, i + 1);
+			const box = range.getBoundingClientRect();
+			if (box.width) context.fillText(node.data[i], box.left - area.left, box.top - area.top + ascent);
+		}
 	}
 	return parseFloat(style.fontSize);
 }

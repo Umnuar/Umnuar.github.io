@@ -42,6 +42,7 @@
 			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
 			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
 			<defs id="glass-filters"></defs>
+			<filter id="goo" x="-10%" y="-60%" width="120%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="12" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" /></filter>
 		</svg>
 
 		<a class="skip" href="#story">Skip to content</a>
@@ -82,6 +83,7 @@
 				<h2>One word, many spellings</h2>
 				<div>
 					<p>Each area writes its vowels differently. Documents from Đăk Tô and from Tu Mơ Rông may spell the same word in two ways. If the app only compared letters, someone typing one spelling would never find a word stored in the other.</p>
+					<div class="merge" role="img" aria-label="The spellings oăng and óang merging into one"><div class="drops"><i></i><i></i></div><div class="names" lang="sed"><span>oăng</span><span>óang</span></div></div>
 					<dl class="pairs" lang="sed"><div><dt>oăng</dt><dd>óang</dd></div><div><dt>eăng</dt><dd>éang</dd></div><div><dt>iâng</dt><dd>íêng</dd></div><div><dt>uăn</dt><dd>úan</dd></div><div><dt>ƀ</dt><dd>'b</dd></div></dl>
 					<p>The dictionary links these pairs, so either spelling finds the word. Vietnamese proper names are left as they are.</p>
 				</div>
@@ -98,6 +100,7 @@
 				<h2>Voices that had to be small</h2>
 				<div>
 					<p>More than 1,260 native recordings started out at over 40 MB. A tool written in Rust squeezes them to about 8 MB and packs them into one file. Learners download it once to listen offline, and later only fetch what changed.</p>
+					<div class="weight" role="img" aria-label="Audio going from over 40 MB down to about 8 MB"><p><span>Original recordings</span><b>40 MB+</b></p><div class="track"></div><p><span>After packing</span><b class="mb"></b></p><div class="track"><i></i></div></div>
 				</div>
 			</section>
 			<section class="part">
