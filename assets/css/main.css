@@ -146,13 +146,23 @@ img { display: block; width: 100%; height: auto; }
 kbd { padding: 2px 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--soft); font: 500 0.82em/1.5 'Inter Tight', system-ui, sans-serif; }
 .clock { min-height: 1.55em; color: var(--soft); font-variant-numeric: tabular-nums; }
 .lead { max-width: 30ch; font-size: clamp(1.2rem, 1.9vw, 1.65rem); line-height: 1.35; }
-.lens { position: absolute; left: 0; top: 0; width: clamp(132px, 19vw, 280px); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 18px 50px rgb(0 0 0 / 0.28); cursor: grab; touch-action: none; will-change: transform; contain: layout style; }
+.lens { position: absolute; left: 0; top: 0; width: clamp(132px, 19vw, 280px); aspect-ratio: 1; border-radius: 50%; box-shadow: var(--shade-x, 0px) var(--shade-y, 18px) 50px rgb(0 0 0 / 0.28); cursor: grab; touch-action: none; will-change: transform; contain: layout style; }
 .lens canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .lens::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background:
 		radial-gradient(circle at var(--lx, 32%) var(--ly, 22%), rgb(255 255 255 / calc(0.22 + var(--press, 0) * 0.3)), transparent 42%),
 		/* Ánh sáng đi xuyên kính tụ lại ở phía đối diện đèn. */
 		radial-gradient(circle at calc(100% - var(--lx, 32%)) calc(112% - var(--ly, 22%)), rgb(255 255 255 / calc(0.36 + var(--press, 0) * 0.3)), rgb(255 255 255 / 0.1) 16%, transparent 34%); box-shadow: inset 2px 2px 2px -0.5px rgb(255 255 255 / 0.95), inset -2px -2px 2px -0.5px rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(128 128 128 / 0.4), inset 0 -14px 34px -10px rgb(128 128 128 / 0.45); }
 .lens:active { cursor: grabbing; }
+
+/* Mỗi ngày một từ Xơ Đăng (daily.js) */
+.daily { position: relative; margin-top: 26px; }
+.daily-label { margin-bottom: 8px; }
+.daily-row { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; }
+.daily .glass { display: flex; align-items: center; gap: 10px; padding: 0 22px 0 18px; }
+.daily b { font-weight: 600; font-size: 1.15rem; }
+.daily .glass .soft { font-weight: 500; }
+.daily .tilt { justify-content: center; width: 52px; padding: 0; }
+.tilt .icon { animation: swing 1.6s infinite ease-in-out alternate; }
 
 /* Trang trí theo mùa (season.js): một lớp sau chữ, một lớp trước mặt kính. */
 .hero, .hero ~ footer, footer:has(.finale) { isolation: isolate; }
@@ -165,7 +175,12 @@ footer:has(.finale) { position: relative; overflow: clip; }
 /* Cành cây lấp khoảng trống bên phải; màn hẹp thì ở khoảng trống phía trên. */
 .branch { --deep: light-dark(#262626, #c4c4c4); position: absolute; z-index: -1; right: 0; bottom: 8svh; width: min(46vw, 90svh, 840px); aspect-ratio: 640 / 300; pointer-events: none; animation: appear 0.9s both, breeze 9s infinite ease-in-out alternate; transform-origin: 100% 12%; }
 @keyframes breeze { from { rotate: -0.35deg; } to { rotate: 0.55deg; } }
-.branch svg, .season svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hang { animation: swing 3.4s infinite ease-in-out alternate; }
+@keyframes swing { from { rotate: -4deg; } to { rotate: 4deg; } }
+/* Trăng đêm: phần tối vẫn thấy mờ như trăng thật. */
+.luna { --deep: light-dark(#262626, #c4c4c4); --dim: light-dark(#4a4a4a, #1c1c1c); position: absolute; z-index: -1; aspect-ratio: 1; pointer-events: none; border-radius: 50%; }
+.luna:has(svg) { box-shadow: 0 0 70px light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.22)); animation: appear 0.9s both; }
+.branch svg, .luna svg, .season svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* Dự án */
 .project { padding: clamp(64px, 9vw, 144px) var(--gutter); background: var(--bg); color: var(--ink); }
@@ -383,10 +398,11 @@ footer li > *:hover { text-decoration: underline; text-underline-offset: 0.25em;
 
 @media (max-width: 760px) {
 	/* Cành cây, tên và lời giới thiệu đi liền thành một cụm giữa màn hình. --air: khoảng trống còn lại ở mỗi phía. */
-	.hero { --air: max(0px, (100svh - 60.6vw - 262px) / 2); grid-template-rows: auto auto auto; align-content: start; padding: 16px var(--gutter) 100px; }
+	.hero { --air: max(0px, (100svh - 60.6vw - 364px) / 2); grid-template-rows: auto auto auto; align-content: start; padding: 16px var(--gutter) 100px; }
 	.hero h1 { margin-top: calc(33vw + var(--air)); font-size: 27.6vw; }
 	.hero .lead { margin-top: 16px; }
 	.hero:has(.lost) { --air: 0px; }
+	.daily { margin-top: 20px; }
 	.branch { bottom: auto; top: calc(58px + var(--air, 0px) * 0.9); width: 88vw; }
 	.lens { width: 24vw; }
 	.project, .rules { padding-block: 52px; }
@@ -431,7 +447,7 @@ footer li > *:hover { text-decoration: underline; text-underline-offset: 0.25em;
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }
 	.bar, .pill, .glass::after, .toast, .toast.shown, .toast.shown path { transition: none; }
-	.palette[open], .palette::backdrop, .playing .icon, .letters, .branch { animation: none; }
+	.palette[open], .palette::backdrop, .playing .icon, .letters, .branch, .hang, .luna, .tilt .icon { animation: none; }
 	.pill:hover, .pill:active, .chips button:active, .listen:active { scale: 1; }
 }
 

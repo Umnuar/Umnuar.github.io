@@ -10,8 +10,8 @@ const SAMPLES = density > 1 ? 1 : 4;
 // Thấu kính trôi theo con trỏ trong vùng chứa; trên màn cảm ứng thì kéo bằng ngón tay.
 // Khúc xạ tự tính (WebGL2, dự phòng canvas 2D) nên trông giống nhau ở mọi trình duyệt.
 // text: những dòng chữ kính nhìn thấy; anchor và at: chỗ kính nằm nghỉ; solid: có khối chữ 3D;
-// picture(): hình nằm sau chữ mà kính cũng nhìn thấy.
-export function createLens(host, { text, anchor, at, solid = false, picture = () => null }) {
+// picture(): những hình nằm sau chữ mà kính cũng nhìn thấy.
+export function createLens(host, { text, anchor, at, solid = false, picture = () => [] }) {
 	const lens = host.querySelector('.lens');
 	const flipped = Boolean(host.closest('.flip'));
 	const dark = () => isDark() !== flipped;
@@ -53,8 +53,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 				bottom: Math.min(canvas.height, Math.ceil((around.bottom - area.top + margin) * density))
 			});
 		}
-		const behind = picture();
-		if (behind) {
+		for (const behind of picture()) {
 			context.globalAlpha = 1;
 			context.drawImage(behind.canvas, behind.x, behind.y, behind.width, behind.height);
 			regions.push({

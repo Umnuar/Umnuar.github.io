@@ -1,4 +1,5 @@
 // Một cành cây kính đi qua bốn mùa: xuân nở hoa, hạ đầy lá đọng mưa, thu còn vài lá, đông phủ tuyết.
+// Tết treo lồng đèn, Trung thu treo đèn ông sao.
 // Vẽ trong khung 640 × 300, gốc cành ở mép phải.
 export const BRANCH = { width: 640, height: 300 };
 // Mỗi nhánh: bốn điểm của đường cong, rồi bề dày ở gốc và ở ngọn.
@@ -59,20 +60,20 @@ export function drawBranch(season, art) {
 	let front = '';
 	const put = (shape, x, y, angle, scale, base = 0) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(angle)}) scale(${scale.toFixed(2)}) translate(0 ${-base})">${art[shape]}</g>`;
 	LIMBS.forEach((limb, index) => {
-		const steps = { xuan: 5, ha: 7, thu: 2, dong: 0 }[season];
+		const steps = { xuan: 5, ha: 7, thu: 2, dong: 0, tet: 5, trungthu: 3 }[season];
 		for (let i = 0; i < steps; i++) {
 			const t = Math.min(1, (index ? 0.3 : 0.45) + ((i + 0.3 + random() * 0.6) / steps) * (index ? 0.72 : 0.55));
 			const [x, y] = at(limb, t);
 			const along = (heading(limb, t) * 180) / Math.PI + 90;
 			const side = i % 2 ? 1 : -1;
-			if (season === 'xuan') {
+			if (season === 'xuan' || season === 'tet') {
 				const away = (random() - 0.5) * 26;
-				const piece = put(random() < 0.2 ? 'bud' : 'blossom', x + away * 0.4, y + away, random() * 360, 0.3 + random() * 0.26);
+				const piece = put(random() < 0.2 ? 'bud' : season === 'tet' && i % 2 ? 'mai' : 'blossom', x + away * 0.4, y + away, random() * 360, 0.3 + random() * 0.26);
 				if (random() < 0.4) back += piece;
 				else front += piece;
 			} else {
 				// Lá mùa thu rũ xuống.
-				const angle = season === 'thu' ? 180 + side * (14 + random() * 26) : along + side * (28 + random() * 40);
+				const angle = season === 'thu' || season === 'trungthu' ? 180 + side * (14 + random() * 26) : along + side * (28 + random() * 40);
 				const piece = put('leaf', x, y, angle, 0.5 + random() * 0.32, 47);
 				if (random() < 0.45) back += piece;
 				else front += piece;
@@ -85,6 +86,12 @@ export function drawBranch(season, art) {
 		if (season === 'dong') {
 			for (const [from, to] of index ? [[0.04, 0.96]] : [[0, 0.56], [0.62, 1]]) front += `<path d="${snow(limb, from, to, index * 1.7 + from * 9)}" fill="url(#ID-snow)" stroke="var(--deep)" stroke-width="1.2" stroke-opacity="0.55" />`;
 		}
+	});
+	// Đèn treo trên cành, mỗi chiếc đung đưa một nhịp.
+	const lamps = { tet: [['lantern', 0, 0.42, 1], ['lantern', 1, 0.3, 1.2], ['lantern', 1, 0.86, 0.78]], trungthu: [['starlamp', 0, 0.44, 1.05], ['starlamp', 1, 0.34, 1.35], ['starlamp', 1, 0.9, 0.8]] }[season] ?? [];
+	lamps.forEach(([shape, limb, t, scale], index) => {
+		const [x, y] = at(LIMBS[limb], t);
+		front += `<g transform="translate(${n(x)} ${n(y)}) scale(${scale})"><g class="hang" style="animation-delay: ${-index * 1.3}s">${art[shape]}</g></g>`;
 	});
 	return back + wood + front;
 }
