@@ -1,32 +1,13 @@
 import { byId, english, plain, t } from './theme.js';
-import { showToast } from './glass.js';
+import { SITE, play } from './sound.js';
 
 // Hai phần dùng thử lấy dữ liệu và giọng đọc thẳng từ hai trang thật.
-const SITE = 'https://umnuar.github.io';
 const make = (tag, text, attributes = {}) => {
 	const element = document.createElement(tag);
 	element.textContent = text;
 	for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
 	return element;
 };
-const audio = new Audio();
-let playing = null;
-function play(url, button) {
-	const quiet = () => {
-		playing?.classList.remove('playing');
-		playing = null;
-	};
-	quiet();
-	playing = button;
-	button.classList.add('playing');
-	audio.onended = quiet;
-	audio.src = url;
-	audio.play().catch((error) => {
-		if (error.name === 'AbortError') return;
-		quiet();
-		showToast(t('Chưa phát được giọng đọc', 'Could not play the audio'), false);
-	});
-}
 
 // Tra một từ tiếng Việt sang tiếng Xơ Đăng.
 const word = byId('try-word');

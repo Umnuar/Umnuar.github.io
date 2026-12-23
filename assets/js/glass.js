@@ -96,9 +96,9 @@ let groundFrame = 0;
 let beneath = null; // thứ nằm dưới thanh kính ở lần xem gần nhất
 function readGround() {
 	groundFrame = 0;
-	const box = bar.getBoundingClientRect();
+	// Chỗ thanh kính đậu, kể cả lúc nó đang lặn dưới mép màn hình.
 	let under = document
-		.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+		.elementsFromPoint(innerWidth / 2, bar.offsetTop + bar.offsetHeight / 2)
 		.find((element) => !bar.contains(element) && !element.closest('.lens'));
 	if (!under) return;
 	// Đang chuyển trang thì ảnh chụp che hết mọi thứ, chờ xong rồi xem lại.
@@ -108,7 +108,7 @@ function readGround() {
 		if (!under) return;
 	}
 	beneath = under;
-	const light = under.closest('.frame, .shot-actions') ? true : isDark() === Boolean(under.closest('.flip'));
+	const light = under.closest(innerWidth > 760 ? '.frame, .shot-actions' : '.frame') ? true : isDark() === Boolean(under.closest('.flip'));
 	bar.dataset.ground = light ? 'light' : 'dark';
 }
 const queueGround = () => {
@@ -314,6 +314,23 @@ for (const { link } of stops) {
 	});
 }
 addEventListener('scrollend', () => chosen && release());
+
+// Điện thoại: cuộn xuống thì thanh kính lặn đi để không che chữ, cuộn ngược lên hoặc tới cuối trang thì hiện lại.
+let turned = scrollY;
+let falling = false;
+addEventListener(
+	'scroll',
+	() => {
+		const down = scrollY > turned;
+		if (down !== falling && Math.abs(scrollY - turned) < 12) return; // đổi hướng phải rõ ràng
+		falling = down;
+		turned = scrollY;
+		const atEnd = innerHeight + scrollY >= root.scrollHeight - 60;
+		bar.classList.toggle('away', down && scrollY > 120 && !atEnd && !chosen && !hold && !bar.contains(document.activeElement));
+	},
+	{ passive: true }
+);
+bar.addEventListener('focusin', () => bar.classList.remove('away'));
 
 // Kéo giọt kính bằng chuột hoặc ngón tay, thả ở đâu thì tới mục đó.
 bar.addEventListener('dragstart', (event) => event.preventDefault());

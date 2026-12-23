@@ -1,4 +1,6 @@
 import { calm, drawText, isDark, onTheme, opaque, spring } from './theme.js';
+import { onSky, sky } from './sky.js';
+import { onTilt, tilt } from './tilt.js';
 
 // Tên thành khối kính 3D. Nét chữ được đổi thành trường khoảng cách (mỗi điểm cách mép chữ bao xa),
 // rồi shader dò tia qua khối chữ dày lên từ trường đó: khúc xạ lúc vào, lúc ra, và tách màu.
@@ -20,6 +22,7 @@ uniform float pixel;    // một điểm ảnh rộng bao nhiêu px CSS
 uniform float em;       // cỡ chữ
 uniform mat3 turn;      // khối chữ xoay thế nào
 uniform vec2 lamp;      // hướng đèn chính
+uniform vec3 sun;       // chỗ mặt trời (hoặc trăng) và độ mạnh, để đổ bóng
 uniform float dark;
 out vec4 color;
 
@@ -48,7 +51,7 @@ float behind(vec3 d) {
 float lights(vec3 d) {
 	float main_ = panel(d.xy - lamp, vec2(0.34, 0.1), 0.07);
 	float strip = panel(d.xy - vec2(0.72, -0.25), vec2(0.04, 0.5), 0.06);
-	return (main_ * 1.25 + strip * 0.55) * step(0.0, d.z);
+	return (main_ * 1.25 * sun.z + strip * 0.55) * step(0.0, d.z);
 }
 void main() {
 	DEPTH = em * 0.085;
@@ -60,7 +63,9 @@ void main() {
 
 	// Bóng đổ mềm xuống nền.
 	vec2 floor_ = (from - ray * from.z / ray.z).xy;
-	float shade = smoothstep(-0.12, 0.06, inside(floor_ + vec2(-0.012, 0.05) * em) / em);
+	// Mặt trời càng thấp thì bóng càng dài và càng nhòe.
+	vec2 shadow = vec2(sun.x * 0.24, 0.1 - sun.y * 0.12);
+	float shade = smoothstep(-0.12 - abs(sun.x) * 0.08, 0.06, inside(floor_ + shadow * em) / em);
 	vec4 ground = vec4(vec3(0.0), shade * (dark > 0.5 ? 0.0 : 0.17));
 
 	// Chỉ dò trong lát dày chứa khối chữ.
@@ -192,6 +197,7 @@ export function createLetters(hero, changed, lost) {
 	const yaw = { x: -0.55, v: 0 };
 	const pitch = { x: 0.3, v: 0 };
 	const goal = { ...REST };
+	const sun = { x: sky.x, y: sky.y };
 	const uniforms = {};
 	let ready = false;
 	let stopped = false;
@@ -262,7 +268,8 @@ export function createLetters(hero, changed, lost) {
 		gl.uniform1f(uniforms.pixel, letters.box.width / canvas.width);
 		gl.uniform1f(uniforms.em, em);
 		gl.uniform1f(uniforms.dark, isDark() ? 1 : 0);
-		gl.uniform2f(uniforms.lamp, -0.3 + yaw.x * 0.9, 0.46 - pitch.x * 0.9);
+		gl.uniform2f(uniforms.lamp, sun.x + yaw.x * 0.9, sun.y - pitch.x * 0.9);
+		gl.uniform3f(uniforms.sun, sun.x, sun.y, sky.power);
 		gl.uniformMatrix3fv(uniforms.turn, false, [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 		letters.active = true;
@@ -302,10 +309,13 @@ export function createLetters(hero, changed, lost) {
 		last = now;
 		spring(yaw, goal.yaw, TILT, dt);
 		spring(pitch, goal.pitch, TILT, dt);
+		const ease = 1 - Math.exp(-dt * 3);
+		sun.x += (sky.x - sun.x) * ease;
+		sun.y += (sky.y - sun.y) * ease;
 		draw();
 		if (gap && gap < 1000) judge(gap);
 		if (frozen || stopped) return;
-		const rest = Math.abs(yaw.x - goal.yaw) + Math.abs(pitch.x - goal.pitch) + (Math.abs(yaw.v) + Math.abs(pitch.v)) * 0.1 < 0.0008;
+		const rest = Math.abs(yaw.x - goal.yaw) + Math.abs(pitch.x - goal.pitch) + (Math.abs(yaw.v) + Math.abs(pitch.v)) * 0.1 + Math.abs(sky.x - sun.x) * 0.1 < 0.0008;
 		if (rest) last = 0;
 		else wake();
 	}
@@ -327,18 +337,21 @@ export function createLetters(hero, changed, lost) {
 		Object.assign(goal, REST);
 		if (!calm.matches) wake();
 	});
-	// Màn cảm ứng không có con trỏ: chữ ngửa dần theo tay cuộn.
-	addEventListener(
-		'scroll',
-		() => {
-			if (!coarse.matches || calm.matches || !letters.active || scrollY > innerHeight) return;
-			goal.pitch = REST.pitch - (scrollY / innerHeight) * 0.75;
-			goal.yaw = REST.yaw + (scrollY / innerHeight) * 0.5;
-			wake();
-		},
-		{ passive: true }
-	);
+	// Màn cảm ứng không có con trỏ: chữ ngửa dần theo tay cuộn và nghiêng theo điện thoại.
+	const handheld = () => {
+		if (!coarse.matches || calm.matches || !letters.active || scrollY > innerHeight) return;
+		goal.pitch = REST.pitch - (scrollY / innerHeight) * 0.75 + tilt.y * 0.42;
+		goal.yaw = REST.yaw + (scrollY / innerHeight) * 0.5 - tilt.x * 0.6;
+		wake();
+	};
+	addEventListener('scroll', handheld, { passive: true });
+	onTilt(handheld);
 	onTheme(draw);
+	onSky(() => {
+		if (!calm.matches && !frozen) return wake();
+		Object.assign(sun, { x: sky.x, y: sky.y });
+		if (ready) draw();
+	});
 
 	// Chờ trình duyệt dịch shader xong ở luồng khác rồi mới thay chữ phẳng.
 	const started = performance.now();
@@ -347,7 +360,7 @@ export function createLetters(hero, changed, lost) {
 		if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) && performance.now() - started < 8000) return setTimeout(settle, 60);
 		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return stop();
 		gl.useProgram(program);
-		for (const key of ['size', 'pixel', 'em', 'turn', 'lamp', 'dark']) uniforms[key] = gl.getUniformLocation(program, key);
+		for (const key of ['size', 'pixel', 'em', 'turn', 'lamp', 'sun', 'dark']) uniforms[key] = gl.getUniformLocation(program, key);
 		gl.bindTexture(gl.TEXTURE_2D, texture);
 		for (const [key, value] of [
 			[gl.TEXTURE_MIN_FILTER, gl.LINEAR],
