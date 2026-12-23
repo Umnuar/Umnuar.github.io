@@ -105,9 +105,9 @@ const inkLayer = layer('ink');
 bar.prepend(layer('pane'));
 bar.append(inkLayer);
 
-// Phần sáng tối này chỉ dành cho giọt kính, thông báo, và thanh đặc màu ở chế độ tương phản cao.
+// Phần sáng tối này dành cho giọt kính, thông báo, thanh đặc màu ở chế độ tương phản cao, và chữ trên thanh lúc chuyển cảnh.
 let groundFrame = 0;
-const ground = { dark: [false, false], cut: 0, shown: '' }; // sáng tối ở nửa trên và nửa dưới, đường ranh cách mép trên thanh bao nhiêu
+const ground = { over: null, under: null, dark: [false, false], cut: 0, shown: '' }; // thứ nằm dưới mép trên và mép dưới, sáng tối ở nửa trên và nửa dưới, đường ranh cách mép trên thanh bao nhiêu
 const isLight = (element) => !element.closest('.terminal') && (Boolean(element.closest(innerWidth > 760 ? '.frame, .shot-actions' : '.frame')) || isDark() === Boolean(element.closest('.flip')));
 const behindBar = (y) => document.elementsFromPoint(innerWidth / 2, y).find((element) => !bar.contains(element) && !element.closest('.lens'));
 function readGround() {
@@ -127,10 +127,16 @@ function readGround() {
 			else cut = middle;
 		}
 	}
+	Object.assign(ground, { over, under });
+	setGround(dark, cut, height);
+}
+function setGround(dark, cut, height) {
 	const now = `${dark} ${cut.toFixed(1)}`;
 	if (now === ground.shown) return;
 	Object.assign(ground, { dark, cut, shown: now });
 	bar.dataset.ground = dark[cut > height / 2 ? 0 : 1] ? 'dark' : 'light';
+	bar.style.setProperty('--cut', `${cut.toFixed(1)}px`);
+	['over', 'under'].forEach((half, index) => bar.style.setProperty(`--ink-${half}`, dark[index] ? '#fff' : '#000'));
 	if (bar.classList.contains('flowing')) drawDrop();
 }
 const queueGround = () => {
@@ -182,28 +188,35 @@ function captureLabels() {
 	labels = { ink, width: canvas.width, height: canvas.height };
 	cutInk(area);
 }
-// Khuôn chữ của .ink: chữ trên thanh và hình ở nút sáng tối.
+// Khuôn chữ của .ink: chữ trên thanh và hình ở nút sáng tối. Vẽ sẵn cả bản có mặt trăng lẫn mặt trời để đổi sáng tối là có ngay.
 let cutting = 0;
 async function cutInk(area) {
 	const turn = ++cutting;
 	const sharp = Math.min(devicePixelRatio || 1, 3); // chữ phải nét như chữ thường
-	const canvas = document.createElement('canvas');
-	canvas.width = Math.ceil(area.width * sharp);
-	canvas.height = Math.ceil(area.height * sharp);
-	const context = canvas.getContext('2d');
-	context.scale(sharp, sharp);
-	for (const { link } of stops) drawText(context, link, area);
-	const icon = [...bar.querySelectorAll('.icon')].find((one) => one.getBoundingClientRect().width);
-	if (icon) {
-		const box = icon.getBoundingClientRect();
-		const symbol = document.querySelector(icon.firstElementChild.getAttribute('href'));
-		const image = new Image();
-		image.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${box.width * sharp}" height="${box.height * sharp}" color="#000">${symbol.innerHTML}</svg>`)}`;
-		await image.decode().catch(() => {});
-		if (turn !== cutting) return;
-		if (image.naturalWidth) context.drawImage(image, box.left - area.left, box.top - area.top, box.width, box.height);
-	}
-	bar.style.setProperty('--letters', `url(${canvas.toDataURL()}) 0 0 / ${canvas.width / sharp}px ${canvas.height / sharp}px no-repeat`);
+	const shown = [...bar.querySelectorAll('.icon')].map((icon) => icon.getBoundingClientRect()).find(({ width }) => width);
+	const cuts = await Promise.all(
+		['moon', 'sun'].map(async (name) => {
+			const canvas = document.createElement('canvas');
+			canvas.width = Math.ceil(area.width * sharp);
+			canvas.height = Math.ceil(area.height * sharp);
+			const context = canvas.getContext('2d');
+			context.scale(sharp, sharp);
+			for (const { link } of stops) drawText(context, link, area);
+			const symbol = byId(`icon-${name}`);
+			if (shown && symbol) {
+				const image = new Image();
+				image.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${shown.width * sharp}" height="${shown.height * sharp}" color="#000">${symbol.innerHTML}</svg>`)}`;
+				await image.decode().catch(() => {});
+				if (image.naturalWidth) context.drawImage(image, shown.left - area.left, shown.top - area.top, shown.width, shown.height);
+			}
+			const ready = new Image();
+			ready.src = canvas.toDataURL();
+			await ready.decode().catch(() => {});
+			return [name, `url(${ready.src}) 0 0 / ${canvas.width / sharp}px ${canvas.height / sharp}px no-repeat`];
+		})
+	);
+	if (turn !== cutting) return;
+	for (const [name, cut] of cuts) bar.style.setProperty(`--with-${name}`, cut);
 	bar.classList.toggle('live', canInvert && !opaque.matches);
 }
 function drawDrop() {
@@ -410,7 +423,9 @@ for (const element of glasses) {
 for (const type of ['scroll', 'resize', 'load']) addEventListener(type, queueGround, { passive: true });
 new ResizeObserver(refreshBar).observe(bar);
 onTheme(() => {
-	readGround();
+	// Đổi sáng tối thì thứ nằm dưới thanh vẫn vậy, chỉ đổi màu. Tính ngay để ảnh chụp trang mới có chữ đúng màu.
+	if (ground.over) setGround([!isLight(ground.over), !isLight(ground.under)], ground.cut, bar.offsetHeight);
+	queueGround();
 	refreshBar();
 });
 opaque.addEventListener('change', refreshBar);
