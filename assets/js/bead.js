@@ -22,7 +22,7 @@ if (mouse.matches) {
 	let last = 0;
 
 	const find = (element) => {
-		if (!(element instanceof Element) || element.closest('.hero, .bar, dialog')) return undefined;
+		if (!(element instanceof Element) || element.closest('.hero, .finale, .bar, dialog')) return undefined;
 		return element.closest('a, button');
 	};
 	const goal = () => {
