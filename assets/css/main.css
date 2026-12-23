@@ -362,6 +362,7 @@ footer { padding: clamp(64px, 9vw, 144px) var(--gutter) 128px; background: var(-
 .email { margin: clamp(20px, 3vw, 44px) 0 0 -0.04em; font-size: 8.9vw; font-weight: 600; letter-spacing: -0.05em; line-height: 1.06; }
 /* Kính không được chắn đường bấm vào email. */
 .finale .lens { touch-action: pan-y; }
+.finale .lens.waiting { opacity: 0; }
 @media (hover: hover) and (pointer: fine) { .finale .lens { pointer-events: none; } }
 footer ul { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: clamp(40px, 6vw, 88px); padding-top: 12px; border-top: 1px solid var(--line); }
 footer li > * { display: flex; align-items: center; min-height: 44px; }
