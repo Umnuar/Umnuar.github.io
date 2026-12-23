@@ -1,4 +1,4 @@
-import { byId, plain } from './theme.js';
+import { byId, english, plain, t } from './theme.js';
 import { showToast } from './glass.js';
 
 // Hai phần dùng thử lấy dữ liệu và giọng đọc thẳng từ hai trang thật.
@@ -24,7 +24,7 @@ function play(url, button) {
 	audio.play().catch((error) => {
 		if (error.name === 'AbortError') return;
 		quiet();
-		showToast('Chưa phát được giọng đọc', false);
+		showToast(t('Chưa phát được giọng đọc', 'Could not play the audio'), false);
 	});
 }
 
@@ -66,29 +66,29 @@ const word = byId('try-word');
 	function show() {
 		const text = field.value;
 		if (!entries) {
-			result.replaceChildren(make('p', 'Chưa tải được từ điển. Kiểm tra mạng rồi thử lại.'));
+			result.replaceChildren(make('p', t('Chưa tải được từ điển. Kiểm tra mạng rồi thử lại.', 'The dictionary did not load. Check your connection and try again.')));
 			return;
 		}
-		if (!text.trim()) return result.replaceChildren(make('p', 'Gõ một từ tiếng Việt, có dấu hay không đều được.'));
+		if (!text.trim()) return result.replaceChildren(make('p', t('Gõ một từ tiếng Việt, có dấu hay không đều được.', 'Type a Vietnamese word, with or without accents.')));
 		const entry = search(text);
 		if (!entry) {
-			const line = make('p', 'Phần dùng thử chưa có từ này. ');
-			line.append(make('a', 'Mở từ điển để dịch cả câu', { href: `${SITE}/xodang/` }));
+			const line = make('p', t('Phần dùng thử chưa có từ này. ', 'This word is not in the demo. '));
+			line.append(make('a', t('Mở từ điển để dịch cả câu', 'Open the dictionary to translate whole sentences'), { href: `${SITE}/xodang/` }));
 			return result.replaceChildren(line);
 		}
 		const [source, target, sound, voice, from, to] = entry;
 		const big = make('p', '', { class: 'big' });
 		big.append(make('span', target, { lang: 'sed' }));
 		if (voice) {
-			const button = make('button', '', { type: 'button', class: 'listen', 'aria-label': `Nghe ${target}` });
+			const button = make('button', '', { type: 'button', class: 'listen', 'aria-label': `${t('Nghe', 'Listen to')} ${target}` });
 			button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#icon-sound" /></svg>';
 			button.addEventListener('click', () => play(`${SITE}/xodang/audio/${voice}.webm`, button));
 			big.append(button);
 		}
-		const lines = [big, make('p', `${source}, đọc là ${sound || target}`, { class: 'soft' })];
+		const lines = [big, make('p', english ? `Vietnamese: ${source}` : `${source}, đọc là ${sound || target}`, { class: 'soft' })];
 		if (from && to && !from.includes('|') && !from.startsWith('(')) {
 			const example = make('p', '', { class: 'example' });
-			example.append(make('span', to, { lang: 'sed' }), make('br', ''), make('span', from, { class: 'soft' }));
+			example.append(make('span', to, { lang: 'sed' }), make('br', ''), make('span', from, { class: 'soft', lang: 'vi' }));
 			lines.push(example);
 		}
 		result.replaceChildren(...lines);
@@ -104,7 +104,7 @@ const word = byId('try-word');
 	});
 	for (const chip of word.querySelectorAll('.chips button')) {
 		chip.addEventListener('click', () => {
-			field.value = chip.textContent;
+			field.value = chip.dataset.word ?? chip.textContent;
 			answer();
 		});
 	}
@@ -139,9 +139,9 @@ const dictation = byId('try-listen');
 		passed = false;
 		field.value = '';
 		field.readOnly = false;
-		submit.textContent = 'Kiểm tra';
-		count.textContent = `Câu ${index + 1} trên ${LINES.length}`;
-		result.replaceChildren(make('p', 'Bấm nghe, rồi gõ lại câu bạn nghe được. Không cần viết hoa hay chấm câu.'));
+		submit.textContent = t('Kiểm tra', 'Check');
+		count.textContent = t(`Câu ${index + 1} trên ${LINES.length}`, `Sentence ${index + 1} of ${LINES.length}`);
+		result.replaceChildren(make('p', t('Bấm nghe, rồi gõ lại câu bạn nghe được. Không cần viết hoa hay chấm câu.', 'Press Listen, then type the sentence you hear. Capitals and punctuation don’t matter.')));
 	};
 	const hear = () => play(`${SITE}/hoc-may/dictation/1/${index + 1}.mp3`, listen);
 	listen.addEventListener('click', () => {
@@ -169,17 +169,21 @@ const dictation = byId('try-listen');
 			if (i) line.append(' ');
 			if (i < right) line.append(make('span', raw));
 			else if (i === right) line.append(make('mark', raw));
-			else line.append(make('span', '•'.repeat(raw.length), { class: 'soft', 'aria-label': 'từ còn ẩn' }));
+			else line.append(make('span', '•'.repeat(raw.length), { class: 'soft', 'aria-label': t('từ còn ẩn', 'hidden word') }));
 		});
 		const last = index === LINES.length - 1;
-		const note = passed ? meaning : right === wanted.length ? 'Đủ câu rồi, nhưng bạn gõ dư từ ở cuối.' : `Đúng ${right} từ đầu. Từ gạch chân là chỗ cần sửa.`;
+		const note = passed
+			? t(meaning, 'Every word is right.')
+			: right === wanted.length
+				? t('Đủ câu rồi, nhưng bạn gõ dư từ ở cuối.', 'That is the whole sentence, but there are extra words at the end.')
+				: t(`Đúng ${right} từ đầu. Từ gạch chân là chỗ cần sửa.`, `${right} right so far. Fix the underlined word.`);
 		result.replaceChildren(line, make('p', note, { class: 'soft' }));
 		if (!passed) return;
 		field.readOnly = true;
-		submit.textContent = last ? 'Làm lại từ đầu' : 'Câu tiếp';
+		submit.textContent = last ? t('Làm lại từ đầu', 'Start over') : t('Câu tiếp', 'Next');
 		if (last) {
-			const more = make('p', 'Xong bốn câu đầu. ');
-			more.append(make('a', 'Học tiếp 26 bài ở Học Mây', { href: `${SITE}/hoc-may/exercises/` }));
+			const more = make('p', t('Xong bốn câu đầu. ', 'That was the first four sentences. '));
+			more.append(make('a', t('Học tiếp 26 bài ở Học Mây', 'See all 26 lessons on Học Mây'), { href: `${SITE}/hoc-may/exercises/` }));
 			result.append(more);
 		}
 	});

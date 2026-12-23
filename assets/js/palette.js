@@ -1,41 +1,62 @@
-import { byId, home, plain, sweepTheme } from './theme.js';
+import { byId, english, home, plain, sweepTheme, t } from './theme.js';
 import { showToast } from './glass.js';
 
 const EMAIL = 'umnuar5088.business@gmail.com';
 export async function copyEmail() {
 	try {
 		await navigator.clipboard.writeText(EMAIL);
-		showToast('Đã chép email', true);
+		showToast(t('Đã chép email', 'Email copied'), true);
 	} catch {
-		showToast('Chưa chép được email', false);
+		showToast(t('Chưa chép được email', 'Could not copy the email'), false);
 	}
 }
 
 // Bảng lệnh: Ctrl K (hoặc ⌘ K) rồi gõ vài chữ, có dấu hay không đều được.
 const go = (path) => () => location.assign(new URL(path, home));
-const COMMANDS = [
-	['Về đầu trang', 'Trang chủ', go('./#top'), 'umnuar home'],
-	['Xem các dự án', 'Trang chủ', go('./#du-an'), 'project'],
-	['Liên hệ', 'Trang chủ', go('./#lien-he'), 'contact'],
-	['Mở Từ Điển Xơ Đăng', 'Ứng dụng', go('/xodang/'), 'xodang dich tra tu'],
-	['Vào Học Mây', 'Ứng dụng', go('/hoc-may/'), 'tieng anh nghe dictation'],
-	['Chuyện làm Từ Điển Xơ Đăng', 'Bài viết', go('du-an/tu-dien-xo-dang/'), 'xodang'],
-	['Chuyện làm Học Mây', 'Bài viết', go('du-an/hoc-may/'), 'tieng anh'],
-	['Chuyện làm agent-rules', 'Bài viết', go('du-an/agent-rules/'), 'ai quy tac claude codex gemini'],
-	['Đổi sáng tối', 'Thao tác', sweepTheme, 'giao dien theme dark light nen den trang'],
-	['Chép email', 'Thao tác', copyEmail, 'mail lien he'],
-	['GitHub', 'Liên kết', go('https://github.com/Umnuar'), 'ma nguon code'],
-	['Facebook', 'Liên kết', go('https://facebook.com/Umnuar'), ''],
-	['Discord', 'Liên kết', go('https://discord.gg/h33GtuwkZ9'), ''],
-	['Trạng thái dịch vụ', 'Liên kết', go('https://umnuar.betteruptime.com'), 'uptime status']
-].map(([label, group, run, more]) => ({ label, group, run, words: plain(`${label} ${group} ${more}`) }));
+const switchLanguage = () => location.assign(document.querySelector('.tools [hreflang]').href);
+const COMMANDS = (english
+	? [
+			['Back to top', 'Home', go('./#top'), 'umnuar'],
+			['See the projects', 'Home', go('./#projects'), 'work'],
+			['Contact', 'Home', go('./#contact'), 'mail'],
+			['Open the Xơ Đăng Dictionary', 'App', go('/xodang/'), 'sedang xodang translate'],
+			['Open Học Mây', 'App', go('/hoc-may/'), 'english listening dictation'],
+			['How the Xơ Đăng Dictionary was made', 'Story', go('projects/xo-dang-dictionary/'), 'sedang xodang'],
+			['How Học Mây was made', 'Story', go('projects/hoc-may/'), 'english listening'],
+			['How agent-rules was made', 'Story', go('projects/agent-rules/'), 'ai claude codex gemini'],
+			['Switch light and dark', 'Action', sweepTheme, 'theme mode black white'],
+			['Tiếng Việt', 'Action', switchLanguage, 'vietnamese language'],
+			['Copy email', 'Action', copyEmail, 'mail contact'],
+			['GitHub', 'Link', go('https://github.com/Umnuar'), 'source code'],
+			['Facebook', 'Link', go('https://facebook.com/Umnuar'), ''],
+			['Discord', 'Link', go('https://discord.gg/h33GtuwkZ9'), ''],
+			['Service status', 'Link', go('https://umnuar.betteruptime.com'), 'uptime']
+		]
+	: [
+			['Về đầu trang', 'Trang chủ', go('./#top'), 'umnuar home'],
+			['Xem các dự án', 'Trang chủ', go('./#du-an'), 'project'],
+			['Liên hệ', 'Trang chủ', go('./#lien-he'), 'contact'],
+			['Mở Từ Điển Xơ Đăng', 'Ứng dụng', go('/xodang/'), 'xodang dich tra tu'],
+			['Vào Học Mây', 'Ứng dụng', go('/hoc-may/'), 'tieng anh nghe dictation'],
+			['Chuyện làm Từ Điển Xơ Đăng', 'Bài viết', go('du-an/tu-dien-xo-dang/'), 'xodang'],
+			['Chuyện làm Học Mây', 'Bài viết', go('du-an/hoc-may/'), 'tieng anh'],
+			['Chuyện làm agent-rules', 'Bài viết', go('du-an/agent-rules/'), 'ai quy tac claude codex gemini'],
+			['Đổi sáng tối', 'Thao tác', sweepTheme, 'giao dien theme dark light nen den trang'],
+			['Chép email', 'Thao tác', copyEmail, 'mail lien he'],
+			['English', 'Thao tác', switchLanguage, 'tieng anh ngon ngu language'],
+			['GitHub', 'Liên kết', go('https://github.com/Umnuar'), 'ma nguon code'],
+			['Facebook', 'Liên kết', go('https://facebook.com/Umnuar'), ''],
+			['Discord', 'Liên kết', go('https://discord.gg/h33GtuwkZ9'), ''],
+			['Trạng thái dịch vụ', 'Liên kết', go('https://umnuar.betteruptime.com'), 'uptime status']
+		]
+).map(([label, group, run, more]) => ({ label, group, run, words: plain(`${label} ${group} ${more}`) }));
 
 const dialog = document.createElement('dialog');
 dialog.className = 'palette';
-dialog.setAttribute('aria-label', 'Tìm nhanh');
-dialog.innerHTML = `<input type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="Tìm nhanh" placeholder="Gõ để tìm" autocomplete="off" spellcheck="false" enterkeyhint="go" />
-	<ul id="palette-list" role="listbox" aria-label="Kết quả"></ul>
-	<p class="none" hidden>Không có mục nào khớp. Thử “dự án” hoặc “email”.</p>`;
+dialog.setAttribute('aria-label', t('Tìm nhanh', 'Search'));
+dialog.innerHTML = `<input type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="${t('Tìm nhanh', 'Search')}" placeholder="${t('Gõ để tìm', 'Type to search')}" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+	<ul id="palette-list" role="listbox" aria-label="${t('Kết quả', 'Results')}"></ul>
+	<p class="none" hidden>${t('Không có mục nào khớp. Thử “dự án” hoặc “email”.', 'Nothing matches. Try “projects” or “email”.')}</p>`;
 document.body.append(dialog);
 const input = dialog.querySelector('input');
 const list = dialog.querySelector('ul');

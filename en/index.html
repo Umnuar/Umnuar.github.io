@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Umnuar</title>
+		<meta name="description" content="The personal site of Umnuar: a Vietnamese – Xơ Đăng (Sedang) dictionary, Học Mây and other web projects." />
+		<meta property="og:title" content="Umnuar" />
+		<meta property="og:description" content="I make websites, apps and useful tools." />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://umnuar.github.io/en/" />
+		<meta property="og:site_name" content="Umnuar" />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:locale:alternate" content="vi_VN" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/share/home-en.jpg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="The name Umnuar in glass on black" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="canonical" href="https://umnuar.github.io/en/" />
+		<link rel="alternate" hreflang="vi" href="https://umnuar.github.io/" />
+		<link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/" />
+		<link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="../assets/images/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
+		<link rel="stylesheet" href="../assets/css/main.css" />
+		<script src="../assets/js/main.js" type="module"></script>
+	</head>
+	<body>
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
+			<defs id="glass-filters"></defs>
+		</svg>
+
+		<a class="skip" href="#projects">Skip to projects</a>
+
+		<nav class="glass bar" aria-label="Main">
+			<span class="thumb" aria-hidden="true"></span>
+			<span class="drop" aria-hidden="true"><canvas></canvas></span>
+			<a href="#top">Umnuar</a>
+			<a href="#projects">Projects</a>
+			<a href="#contact">Contact</a>
+			<button type="button" id="theme-toggle" aria-label="Switch between light and dark" hidden>
+				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+			</button>
+		</nav>
+
+		<header class="hero" id="top">
+			<div class="topline"><p class="clock" id="clock"></p><div class="tools"><a href="../" lang="vi" hreflang="vi">Tiếng Việt</a><button type="button" class="quick" id="open-palette" hidden>Search <kbd>Ctrl K</kbd></button></div></div>
+			<h1>Umnuar</h1>
+			<p class="lead">I make websites, apps and useful tools, from a dictionary for the Xơ Đăng language to a place to practise English listening.</p>
+			<div class="lens" id="lens" aria-hidden="true" hidden><canvas></canvas></div>
+		</header>
+
+		<main id="projects">
+			<section class="project flip" id="xodang">
+				<div class="info">
+					<h2>Xơ Đăng Dictionary</h2>
+					<p class="fill"><span>Look up words and translate both ways between Vietnamese and Xơ Đăng (Sedang), with native voices, quizzes and games. It works offline too.</span></p>
+					<ul><li>Over 1,260 entries with audio</li><li>2,415 practice questions</li><li>TypeScript, Rust, Supabase</li></ul>
+				</div>
+				<div class="stage">
+					<div class="shot">
+						<a class="frame" href="projects/xo-dang-dictionary/" aria-label="How the Xơ Đăng Dictionary was made">
+						<picture>
+							<source media="(max-width: 760px) and (orientation: portrait)" srcset="../assets/images/xodang-phone.webp" width="1170" height="2532" />
+							<img src="../assets/images/xodang.webp" alt="The translator turning the Vietnamese “đi học” (go to school) into Xơ Đăng" width="2000" height="1250" loading="lazy" />
+						</picture>
+						</a>
+						<div class="shot-actions">
+							<a class="glass pill" href="https://umnuar.github.io/xodang/">Open dictionary</a>
+							<a class="glass pill" href="projects/xo-dang-dictionary/">How it was made</a>
+							<a class="glass pill" href="https://github.com/Umnuar/xodang">Source code</a>
+						</div>
+					</div>
+				</div>
+				<form class="try" id="try-word" hidden>
+					<div>
+						<label for="try-word-field">Try a Vietnamese word</label>
+						<input id="try-word-field" type="text" lang="vi" value="nhà" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+						<div class="chips"><button type="button" data-word="cơm">rice</button><button type="button" data-word="cảm ơn">thank you</button><button type="button" data-word="núi">mountain</button><button type="button" data-word="lửa">fire</button><button type="button" data-word="con mèo">cat</button></div>
+					</div>
+					<div class="answer" aria-live="polite"></div>
+				</form>
+			</section>
+
+			<section class="project" id="hoc-may">
+				<div class="info">
+					<h2>Học Mây</h2>
+					<p class="fill"><span>English practice for Vietnamese speakers: listen and type each sentence back, or translate one from Vietnamese. Pick any word to hear it and see its phonetics.</span></p>
+					<ul><li>26 listening lessons</li><li>24 writing lessons</li><li>React, TypeScript, Vite</li></ul>
+				</div>
+				<div class="stage">
+					<div class="shot">
+						<a class="frame" href="projects/hoc-may/" aria-label="How Học Mây was made">
+						<picture>
+							<source media="(max-width: 760px) and (orientation: portrait)" srcset="../assets/images/hoc-may-phone.webp" width="1170" height="2532" />
+							<img src="../assets/images/hoc-may.webp" alt="The dictation topics page of Học Mây" width="2000" height="1250" loading="lazy" />
+						</picture>
+						</a>
+						<div class="shot-actions">
+							<a class="glass pill" href="https://umnuar.github.io/hoc-may/">Start learning</a>
+							<a class="glass pill" href="projects/hoc-may/">How it was made</a>
+							<a class="glass pill" href="https://github.com/Umnuar/hoc-may">Source code</a>
+						</div>
+					</div>
+				</div>
+				<form class="try" id="try-listen" hidden>
+					<div>
+						<div class="listen-line">
+							<button type="button" class="listen"><svg class="icon" aria-hidden="true"><use href="#icon-sound" /></svg>Listen</button>
+							<span class="count soft"></span>
+						</div>
+						<label class="sr" for="try-listen-field">Type the sentence you hear</label>
+						<input id="try-listen-field" type="text" lang="en" placeholder="What did you hear?" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+						<div class="chips"><button type="submit">Check</button></div>
+					</div>
+					<div class="answer" aria-live="polite"></div>
+				</form>
+			</section>
+
+			<section class="project rules">
+				<div class="info">
+					<h2><a href="projects/agent-rules/">agent-rules</a></h2>
+					<p class="fill"><span>A short set of rules for AI coding assistants. Copy the same file into Claude Code, Codex CLI or Gemini CLI and it works.</span></p>
+				</div>
+			</section>
+		</main>
+
+		<footer class="flip" id="contact">
+			<h2>Contact</h2>
+			<p class="email"><a href="mailto:umnuar5088.business@gmail.com">umnuar5088.business<wbr />@gmail.com</a></p>
+			<ul>
+				<li><button type="button" id="copy-email" data-email="umnuar5088.business@gmail.com" hidden>Copy email</button></li>
+				<li><a href="https://github.com/Umnuar">GitHub</a></li>
+				<li><a href="https://facebook.com/Umnuar">Facebook</a></li>
+				<li><a href="https://discord.gg/h33GtuwkZ9">Discord</a></li>
+				<li><a href="https://umnuar.betteruptime.com">Service status</a></li>
+			</ul>
+		</footer>
+	</body>
+</html>

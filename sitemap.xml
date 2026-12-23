@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+	<url>
+		<loc>https://umnuar.github.io/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/" />
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/en/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/" />
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/du-an/tu-dien-xo-dang/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/tu-dien-xo-dang/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/xo-dang-dictionary/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/tu-dien-xo-dang/" />
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/en/projects/xo-dang-dictionary/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/tu-dien-xo-dang/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/xo-dang-dictionary/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/tu-dien-xo-dang/" />
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/du-an/hoc-may/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/hoc-may/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/hoc-may/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/hoc-may/" />
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/en/projects/hoc-may/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/hoc-may/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/hoc-may/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/hoc-may/" />
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/du-an/agent-rules/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/agent-rules/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/agent-rules/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/agent-rules/" />
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/en/projects/agent-rules/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/agent-rules/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/agent-rules/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/agent-rules/" />
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/hoc-may/</loc>
+	</url>
+</urlset>

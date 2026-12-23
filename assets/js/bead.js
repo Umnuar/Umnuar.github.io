@@ -1,4 +1,4 @@
-import { calm, opaque, spring } from './theme.js';
+import { calm, opaque, spring, t } from './theme.js';
 
 // Giọt kính đi theo con trỏ, tới nút hay liên kết thì dính vào và ôm lấy nó.
 // Con trỏ thật vẫn hiện. Đầu trang và thanh điều hướng đã có kính riêng nên giọt này ẩn đi.
@@ -11,7 +11,7 @@ if (mouse.matches) {
 	const bead = document.createElement('div');
 	bead.className = 'bead';
 	bead.setAttribute('aria-hidden', 'true');
-	bead.innerHTML = '<span>Xem chuyện</span>';
+	bead.innerHTML = `<span>${t('Xem chuyện', 'Read more')}</span>`;
 	document.body.append(bead);
 	const state = Object.fromEntries(['x', 'y', 'w', 'h', 'r'].map((key) => [key, { x: 0, v: 0 }]));
 	state.w.x = state.h.x = SIZE;
