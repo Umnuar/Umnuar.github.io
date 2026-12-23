@@ -1,0 +1,90 @@
+// Một cành cây kính đi qua bốn mùa: xuân nở hoa, hạ đầy lá đọng mưa, thu còn vài lá, đông phủ tuyết.
+// Vẽ trong khung 640 × 300, gốc cành ở mép phải.
+export const BRANCH = { width: 640, height: 300 };
+// Mỗi nhánh: bốn điểm của đường cong, rồi bề dày ở gốc và ở ngọn.
+const LIMBS = [
+	[[660, 38], [560, 44], [470, 104], [350, 118], 15, 9],
+	[[350, 118], [250, 130], [160, 150], [64, 214], 9, 2.5],
+	[[500, 80], [462, 46], [410, 26], [346, 24], 7, 2],
+	[[418, 108], [396, 150], [360, 192], [300, 222], 7, 2],
+	[[268, 130], [226, 98], [184, 84], [128, 86], 5.5, 2],
+	[[196, 152], [188, 190], [160, 226], [124, 252], 5, 2],
+	[[572, 54], [552, 104], [520, 150], [470, 178], 7, 2]
+];
+const at = ([a, b, c, d], t) => [0, 1].map((k) => (1 - t) ** 3 * a[k] + 3 * (1 - t) ** 2 * t * b[k] + 3 * (1 - t) * t * t * c[k] + t ** 3 * d[k]);
+const heading = (limb, t) => {
+	const [p, q] = [at(limb, Math.max(0, t - 0.02)), at(limb, Math.min(1, t + 0.02))];
+	return Math.atan2(q[1] - p[1], q[0] - p[0]);
+};
+const n = (value) => value.toFixed(1);
+const thick = (limb, t) => limb[4] + (limb[5] - limb[4]) * t;
+// Viền của một nhánh thon dần.
+function outline(limb) {
+	const sides = [[], []];
+	for (let i = 0; i <= 16; i++) {
+		const [x, y] = at(limb, i / 16);
+		const angle = heading(limb, i / 16);
+		const half = thick(limb, i / 16) / 2;
+		sides[0].push(`${n(x - Math.sin(angle) * half)} ${n(y + Math.cos(angle) * half)}`);
+		sides[1].unshift(`${n(x + Math.sin(angle) * half)} ${n(y - Math.cos(angle) * half)}`);
+	}
+	return `M${sides.flat().join('L')}Z`;
+}
+// Tuyết chất trên lưng cành: đáy theo cành, mặt trên nhấp nhô, cành càng dốc tuyết càng mỏng.
+function snow(limb, from, to, seed) {
+	const top = [];
+	const under = [];
+	for (let i = 0; i <= 40; i++) {
+		const t = from + ((to - from) * i) / 40;
+		const [x, y] = at(limb, t);
+		const level = Math.abs(Math.cos(heading(limb, t)));
+		const ends = Math.sqrt(Math.max(0, 1 - (i / 20 - 1) ** 4));
+		const swell = 1 + 0.28 * Math.sin(i * 0.55 + seed) + 0.14 * Math.sin(i * 1.2 + seed * 2);
+		const pile = (6 + limb[4] * 0.75) * (1 - t * 0.35) * (0.35 + 0.65 * level) * ends * swell;
+		top.push(`${n(x)} ${n(y - thick(limb, t) * 0.4 - pile)}`);
+		under.unshift(`${n(x)} ${n(y - thick(limb, t) * 0.4 + 2.5 * ends)}`);
+	}
+	return `M${top.concat(under).join('L')}Z`;
+}
+// Ngẫu nhiên nhưng lần nào cũng như nhau, để cành cây không đổi dáng mỗi lần mở trang.
+const seeded = (seed) => () => {
+	seed = (seed * 16807) % 2147483647;
+	return seed / 2147483647;
+};
+
+export function drawBranch(season, art) {
+	const random = seeded(77);
+	const wood = LIMBS.map((limb) => `<path d="${outline(limb)}" fill="url(#ID-wood)" stroke="var(--deep)" stroke-width="1" /><path d="M${Array.from({ length: 13 }, (_, i) => at(limb, i / 12)).map(([x, y], i) => `${n(x)} ${n(y - thick(limb, i / 12) * 0.2)}`).join('L')}" stroke="#fff" stroke-width="1.6" opacity="0.75" />`).join('');
+	let back = '';
+	let front = '';
+	const put = (shape, x, y, angle, scale, base = 0) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(angle)}) scale(${scale.toFixed(2)}) translate(0 ${-base})">${art[shape]}</g>`;
+	LIMBS.forEach((limb, index) => {
+		const steps = { xuan: 5, ha: 7, thu: 2, dong: 0 }[season];
+		for (let i = 0; i < steps; i++) {
+			const t = Math.min(1, (index ? 0.3 : 0.45) + ((i + 0.3 + random() * 0.6) / steps) * (index ? 0.72 : 0.55));
+			const [x, y] = at(limb, t);
+			const along = (heading(limb, t) * 180) / Math.PI + 90;
+			const side = i % 2 ? 1 : -1;
+			if (season === 'xuan') {
+				const away = (random() - 0.5) * 26;
+				const piece = put(random() < 0.2 ? 'bud' : 'blossom', x + away * 0.4, y + away, random() * 360, 0.3 + random() * 0.26);
+				if (random() < 0.4) back += piece;
+				else front += piece;
+			} else {
+				// Lá mùa thu rũ xuống.
+				const angle = season === 'thu' ? 180 + side * (14 + random() * 26) : along + side * (28 + random() * 40);
+				const piece = put('leaf', x, y, angle, 0.5 + random() * 0.32, 47);
+				if (random() < 0.45) back += piece;
+				else front += piece;
+			}
+		}
+		if (season === 'ha' && index % 2) {
+			const [x, y] = at(limb, 0.97);
+			front += put('drop', x, y + 12, 0, 0.17) + put('drop', x + 26, y + 2, 0, 0.12);
+		}
+		if (season === 'dong') {
+			for (const [from, to] of index ? [[0.04, 0.96]] : [[0, 0.56], [0.62, 1]]) front += `<path d="${snow(limb, from, to, index * 1.7 + from * 9)}" fill="url(#ID-snow)" stroke="var(--deep)" stroke-width="1.2" stroke-opacity="0.55" />`;
+		}
+	});
+	return back + wood + front;
+}

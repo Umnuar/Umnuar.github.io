@@ -169,8 +169,8 @@ function signedDistance(alpha, width, height) {
 	return field;
 }
 
-// changed() được gọi mỗi khi khối chữ vẽ lại, để thấu kính chép theo.
-export function createLetters(hero, changed) {
+// changed() được gọi mỗi khi khối chữ vẽ lại, để thấu kính chép theo; lost() khi máy thu hồi bộ nhớ đồ họa.
+export function createLetters(hero, changed, lost) {
 	const name = hero.querySelector('h1');
 	const canvas = document.createElement('canvas');
 	canvas.className = 'letters';
@@ -200,6 +200,9 @@ export function createLetters(hero, changed) {
 	let frame = 0;
 	let last = 0;
 	let slow = [];
+	let pace = 24; // khung hình lâu hơn ngần này mili giây thì coi là chậm
+	let before = 0;
+	let frozen = false;
 
 	function stop() {
 		if (stopped) return;
@@ -210,7 +213,15 @@ export function createLetters(hero, changed) {
 		canvas.remove();
 		changed(true);
 	}
-	canvas.addEventListener('webglcontextlost', stop, { once: true });
+	canvas.addEventListener(
+		'webglcontextlost',
+		() => {
+			if (stopped) return;
+			stop();
+			lost();
+		},
+		{ once: true }
+	);
 
 	function resize() {
 		if (!ready || stopped) return;
@@ -257,6 +268,33 @@ export function createLetters(hero, changed) {
 		letters.active = true;
 		changed();
 	}
+	// Máy không theo kịp thì giảm độ nét; vẫn không kịp thì khối chữ đứng yên, chỉ máy quá yếu mới về chữ phẳng.
+	function judge(gap) {
+		slow.push(gap);
+		if (slow.length < 14) return;
+		const typical = slow.sort((a, b) => a - b)[7];
+		slow = [];
+		if (typical <= pace) return;
+		if (before && typical > before * 0.88 && typical < 45) {
+			// Bớt nét mà không nhanh hơn: máy đang tự giới hạn 30 hình mỗi giây để tiết kiệm pin, không phải yếu.
+			pace = 48;
+			quality = Math.min(1, quality / 0.7);
+			fit();
+			return;
+		}
+		before = typical;
+		if (quality >= 0.5) {
+			quality *= 0.7;
+			return fit();
+		}
+		if (typical > 150) return stop();
+		frozen = true;
+		quality = 0.85;
+		Object.assign(yaw, { x: REST.yaw, v: 0 });
+		Object.assign(pitch, { x: REST.pitch, v: 0 });
+		fit();
+		draw();
+	}
 	function step(now) {
 		frame = 0;
 		const gap = last ? now - last : 0;
@@ -265,23 +303,14 @@ export function createLetters(hero, changed) {
 		spring(yaw, goal.yaw, TILT, dt);
 		spring(pitch, goal.pitch, TILT, dt);
 		draw();
-		// Máy không theo kịp thì giảm độ nét, vẫn không kịp thì trả lại chữ phẳng.
-		if (gap) slow.push(gap);
-		if (slow.length === 14) {
-			const typical = slow.sort((a, b) => a - b)[7];
-			slow = [];
-			if (typical > 24) {
-				if (quality < 0.5) return stop();
-				quality *= 0.7;
-				fit();
-			}
-		}
+		if (gap && gap < 1000) judge(gap);
+		if (frozen || stopped) return;
 		const rest = Math.abs(yaw.x - goal.yaw) + Math.abs(pitch.x - goal.pitch) + (Math.abs(yaw.v) + Math.abs(pitch.v)) * 0.1 < 0.0008;
 		if (rest) last = 0;
 		else wake();
 	}
 	function wake() {
-		if (!frame && ready && !stopped) frame = requestAnimationFrame(step);
+		if (!frame && ready && !stopped && !frozen) frame = requestAnimationFrame(step);
 	}
 
 	hero.addEventListener(

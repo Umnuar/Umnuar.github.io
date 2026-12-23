@@ -1,5 +1,6 @@
 import { byId, english, home, plain, sweepTheme, t } from './theme.js';
 import { showToast } from './glass.js';
+import { nextSeason, toggleSeason } from './season.js';
 
 const EMAIL = 'umnuar5088.business@gmail.com';
 export async function copyEmail() {
@@ -13,6 +14,10 @@ export async function copyEmail() {
 
 // Bảng lệnh: Ctrl K (hoặc ⌘ K) rồi gõ vài chữ, có dấu hay không đều được.
 const go = (path) => () => location.assign(new URL(path, home));
+// Trang trí theo mùa chỉ có ở những trang có phần đầu trang lớn.
+const seasonal = document.querySelector('.hero');
+const changeSeason = () => showToast(t('Đang xem ', 'Now showing ') + nextSeason(), true);
+const switchSeason = () => showToast(toggleSeason() ? t('Đã bật trang trí theo mùa', 'Seasonal decorations are on') : t('Đã tắt trang trí theo mùa', 'Seasonal decorations are off'), true);
 const switchLanguage = () => location.assign(document.querySelector('.tools [hreflang]').href);
 const COMMANDS = (english
 	? [
@@ -25,6 +30,8 @@ const COMMANDS = (english
 			['How Học Mây was made', 'Story', go('projects/hoc-may/'), 'english listening'],
 			['How agent-rules was made', 'Story', go('projects/agent-rules/'), 'ai claude codex gemini'],
 			['Switch light and dark', 'Action', sweepTheme, 'theme mode black white'],
+			['Change season', 'Action', seasonal && changeSeason, 'spring summer autumn winter snow rain leaves flowers'],
+			['Seasonal decorations on or off', 'Action', seasonal && switchSeason, 'stop hide'],
 			['Tiếng Việt', 'Action', switchLanguage, 'vietnamese language'],
 			['Copy email', 'Action', copyEmail, 'mail contact'],
 			['GitHub', 'Link', go('https://github.com/Umnuar'), 'source code'],
@@ -43,13 +50,15 @@ const COMMANDS = (english
 			['Chuyện làm agent-rules', 'Bài viết', go('du-an/agent-rules/'), 'ai quy tac claude codex gemini'],
 			['Đổi sáng tối', 'Thao tác', sweepTheme, 'giao dien theme dark light nen den trang'],
 			['Chép email', 'Thao tác', copyEmail, 'mail lien he'],
+			['Đổi mùa', 'Thao tác', seasonal && changeSeason, 'xuan ha thu dong tuyet mua la hoa trang tri'],
+			['Bật tắt trang trí mùa', 'Thao tác', seasonal && switchSeason, 'an hien'],
 			['English', 'Thao tác', switchLanguage, 'tieng anh ngon ngu language'],
 			['GitHub', 'Liên kết', go('https://github.com/Umnuar'), 'ma nguon code'],
 			['Facebook', 'Liên kết', go('https://facebook.com/Umnuar'), ''],
 			['Discord', 'Liên kết', go('https://discord.gg/h33GtuwkZ9'), ''],
 			['Trạng thái dịch vụ', 'Liên kết', go('https://umnuar.betteruptime.com'), 'uptime status']
 		]
-).map(([label, group, run, more]) => ({ label, group, run, words: plain(`${label} ${group} ${more}`) }));
+).filter(([, , action]) => action).map(([label, group, run, more]) => ({ label, group, run, words: plain(`${label} ${group} ${more}`) }));
 
 const dialog = document.createElement('dialog');
 dialog.className = 'palette';
