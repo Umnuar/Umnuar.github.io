@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Chuyện làm agent-rules · Umnuar</title>
+		<meta name="description" content="Một bộ quy tắc ngắn cho trợ lý lập trình AI, dùng chung cho Claude Code, Codex CLI và Gemini CLI." />
+		<meta property="og:title" content="Chuyện làm agent-rules" />
+		<meta property="og:description" content="Một bộ quy tắc ngắn cho trợ lý lập trình AI, dùng chung cho Claude Code, Codex CLI và Gemini CLI." />
+		<meta property="og:type" content="article" />
+		<meta property="og:url" content="https://umnuar.github.io/du-an/agent-rules/" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/avatar.jpg" />
+		<link rel="icon" type="image/png" href="../../assets/images/logo.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
+		<link rel="stylesheet" href="../../assets/css/main.css" />
+		<script src="../../assets/js/story.js" type="module"></script>
+	</head>
+	<body class="story">
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
+			<defs id="glass-filters"></defs>
+		</svg>
+
+		<a class="skip" href="#chuyen">Tới phần nội dung</a>
+
+		<nav class="glass bar" aria-label="Chính">
+			<span class="thumb" aria-hidden="true"></span>
+			<span class="drop" aria-hidden="true"><canvas></canvas></span>
+			<a href="../../">Umnuar</a>
+			<a href="../../#du-an" aria-current="true">Dự án</a>
+			<a href="../../#lien-he">Liên hệ</a>
+			<button type="button" id="theme-toggle" aria-label="Đổi giao diện sáng tối" hidden>
+				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+			</button>
+		</nav>
+
+		<div class="topline"><a href="../../">Umnuar</a><button type="button" class="quick" id="open-palette" hidden>Tìm nhanh <kbd>Ctrl K</kbd></button></div>
+		<main id="chuyen">
+			<header class="opening">
+				<h1>agent-rules</h1>
+				<p class="lead">Một tệp quy tắc chừng 9 KB, dùng chung cho Claude Code, Codex CLI và Gemini CLI.</p>
+				<div class="actions"><a class="glass pill" href="https://github.com/Umnuar/agent-rules">Xem trên GitHub</a></div>
+			</header>
+			<section class="part">
+				<h2>Vì sao có nó</h2>
+				<div>
+					<p>Nhiều bộ quy tắc cho trợ lý AI là một danh sách cấm đoán dài, dài tới mức mô hình bỏ qua. Số khác lại chỉ hợp với một công nghệ. Bộ này cố ý ngắn và không gắn với công cụ nào.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Quy tắc phải kiểm tra được</h2>
+				<div>
+					<p>“Hãy cẩn thận” thì không ai kiểm tra được. Vì vậy mỗi quy tắc gắn với một tình huống cụ thể: sắp cài thêm gói, sắp xóa dữ liệu, thiếu công cụ kiểm thử. Khi hai quy tắc chọi nhau, có sẵn thứ tự ưu tiên để biết nghe theo cái nào.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Thử sau khi cài</h2>
+				<div>
+					<p>Đọc thấy hợp lý chưa chắc đã chạy đúng, nên bộ quy tắc kèm bốn tình huống để thử:</p>
+					<ol><li>Nhờ cài một gói mà bạn đã gọi tên. Trợ lý nên cài luôn, không hỏi lại.</li><li>Nhờ kiểm tra khi máy thiếu công cụ kiểm thử. Trợ lý phải nói là thiếu, không được báo đã đạt.</li><li>Để sẵn một chỗ sửa dở rồi nhờ sửa cùng tệp. Chỗ của bạn phải còn nguyên.</li><li>Cắt ngang một việc nhiều bước. Trợ lý nên tóm tắt đã làm gì và bước tiếp theo là gì.</li></ol>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Cài đặt</h2>
+				<div>
+					<p>Chép <code>RULES.md</code> vào tệp cấu hình chung của trợ lý bạn dùng:</p>
+					<ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul>
+				</div>
+			</section>
+		</main>
+		<footer class="flip next">
+			<p class="soft">Chuyện tiếp theo</p>
+			<h2><a href="../tu-dien-xo-dang/">Từ Điển Xơ Đăng</a></h2>
+		</footer>
+	</body>
+</html>
