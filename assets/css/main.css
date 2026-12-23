@@ -77,8 +77,8 @@ img { display: block; width: 100%; height: auto; }
 
 .bar { position: fixed; z-index: 10; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50%; display: flex; align-items: center; padding: 6px; color: var(--ink); font-weight: 600; white-space: nowrap; }
 /* main.js đặt data-ground theo nền đang nằm dưới thanh kính. */
-.bar[data-ground='light'], .shot-actions { color-scheme: light; }
-.bar[data-ground='dark'] { color-scheme: dark; }
+.bar[data-ground='light'], .toast[data-ground='light'], .shot-actions { color-scheme: light; }
+.bar[data-ground='dark'], .toast[data-ground='dark'] { color-scheme: dark; }
 .bar { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .bar > * { display: grid; place-items: center; min-height: 46px; padding: 0 18px; border-radius: 999px; }
 .bar > * { position: relative; }
@@ -101,6 +101,31 @@ img { display: block; width: 100%; height: auto; }
 .icon { width: 19px; height: 19px; }
 .is-dark .moon, :root:not(.is-dark) .sun { display: none; }
 
+/* Thông báo: trồi lên từ thanh điều hướng như một giọt kính. */
+.toast { position: fixed; z-index: 9; left: 50%; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 72px); display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px 0 17px; color: var(--ink); font-weight: 600; white-space: nowrap; pointer-events: none;
+	translate: -50% 62px; scale: 0.5 0.7; opacity: 0; visibility: hidden; transition: translate 0.3s ease-in, scale 0.3s ease-in, opacity 0.2s 0.08s, visibility 0s 0.3s; }
+.toast.shown { translate: -50%; scale: 1; opacity: 1; visibility: visible; transition: translate 0.7s var(--spring), scale 0.8s var(--spring), opacity 0.15s, visibility 0s; }
+.toast path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.toast.failed .done, .toast:not(.failed) .fail { display: none; }
+.toast.shown path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.35s 0.25s ease-out; }
+
+/* Sóng kính khi đổi sáng tối. main.js cho --sweep (bán kính) chạy từ nút ra hết màn hình. */
+@property --sweep { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.sweep { position: fixed; inset: 0; pointer-events: none; }
+.sweeping { view-transition-name: root; }
+.sweeping .sweep { view-transition-name: sweep; }
+.sweeping::view-transition-image-pair(root) { isolation: auto; }
+.sweeping::view-transition-old(root), .sweeping::view-transition-new(root) { animation: none; mix-blend-mode: normal; transform-origin: var(--sweep-x) var(--sweep-y); }
+/* Bấm dồn dập vẫn tới được nút, sóng mới thay sóng cũ. */
+.sweeping::view-transition { pointer-events: none; }
+.sweeping::view-transition-group(sweep) { z-index: 1;
+	background: radial-gradient(circle at var(--sweep-x) var(--sweep-y),
+		transparent calc(var(--sweep) - 56px), rgb(255 255 255 / 0.22) calc(var(--sweep) - 10px),
+		rgb(255 240 0 / 0.85) calc(var(--sweep) - 5px), rgb(255 40 40 / 0.85) calc(var(--sweep) - 3px), #fff calc(var(--sweep) - 1px) calc(var(--sweep) + 1px),
+		rgb(0 240 255 / 0.85) calc(var(--sweep) + 3px), rgb(20 40 255 / 0.85) calc(var(--sweep) + 5px), rgb(128 128 128 / 0.25) calc(var(--sweep) + 8px), transparent calc(var(--sweep) + 40px));
+	mask: radial-gradient(circle at var(--sweep-x) var(--sweep-y), transparent calc(var(--sweep) - 64px), #000 calc(var(--sweep) - 24px) calc(var(--sweep) + 16px), transparent calc(var(--sweep) + 46px)); }
+.sweeping.frosted::view-transition-group(sweep) { backdrop-filter: blur(7px); }
+
 /* Đầu trang */
 .hero { position: relative; display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; padding: 28px var(--gutter) 112px; overflow: clip; }
 .hero h1 { align-self: center; margin-left: -0.05em; font-size: 28.8vw; font-weight: 600; letter-spacing: -0.065em; line-height: 1; white-space: nowrap; user-select: none; }
@@ -122,7 +147,7 @@ img { display: block; width: 100%; height: auto; }
 .shot { position: relative; margin-top: 28px; }
 .shot img { border-radius: clamp(14px, 2vw, 28px); outline: 1px solid var(--line); }
 .shot-actions { position: absolute; left: clamp(12px, 2vw, 28px); bottom: clamp(12px, 2vw, 28px); display: flex; gap: 10px; color: #000; }
-.pill { display: grid; place-items: center; min-height: 52px; padding: 0 26px; font-weight: 600; position: relative; transition: scale 0.6s var(--spring); }
+.pill { display: grid; place-items: center; min-height: 52px; padding: 0 26px; font-weight: 600; position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: scale 0.6s var(--spring); }
 .pill:hover { scale: 1.05; }
 .pill:active { scale: 0.95 1.04; transition-duration: 0.15s; }
 .rules { padding-block: clamp(56px, 7vw, 104px); }
@@ -147,11 +172,12 @@ footer li > *:hover { text-decoration: underline; text-underline-offset: 0.25em;
 /* Kính đặc lại khi người xem cần độ tương phản hoặc tắt độ trong suốt. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
 	.bar, .pill { background: light-dark(#fff, #000); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px light-dark(#000, #fff); }
+	.toast { background: light-dark(#fff, #000); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px light-dark(#000, #fff); }
 	.lens, .glass::before, .glass::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }
-	.pill, .glass::after { transition: none; }
+	.pill, .glass::after, .toast, .toast.shown, .toast.shown path { transition: none; }
 	.pill:hover, .pill:active { scale: 1; }
 }
 
