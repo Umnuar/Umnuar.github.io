@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Chuyện làm Học Mây · Umnuar</title>
+		<meta name="description" content="Học Mây chấm bài nghe chép tiếng Anh thế nào, và chạy ra sao khi không có máy chủ." />
+		<meta property="og:title" content="Chuyện làm Học Mây" />
+		<meta property="og:description" content="Học Mây chấm bài nghe chép tiếng Anh thế nào, và chạy ra sao khi không có máy chủ." />
+		<meta property="og:type" content="article" />
+		<meta property="og:url" content="https://umnuar.github.io/du-an/hoc-may/" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/hoc-may.webp" />
+		<link rel="icon" type="image/png" href="../../assets/images/logo.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
+		<link rel="stylesheet" href="../../assets/css/main.css" />
+		<script src="../../assets/js/story.js" type="module"></script>
+	</head>
+	<body class="story">
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
+			<defs id="glass-filters"></defs>
+		</svg>
+
+		<a class="skip" href="#chuyen">Tới phần nội dung</a>
+
+		<nav class="glass bar" aria-label="Chính">
+			<span class="thumb" aria-hidden="true"></span>
+			<span class="drop" aria-hidden="true"><canvas></canvas></span>
+			<a href="../../">Umnuar</a>
+			<a href="../../#du-an" aria-current="true">Dự án</a>
+			<a href="../../#lien-he">Liên hệ</a>
+			<button type="button" id="theme-toggle" aria-label="Đổi giao diện sáng tối" hidden>
+				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+			</button>
+		</nav>
+
+		<div class="topline"><a href="../../">Umnuar</a><button type="button" class="quick" id="open-palette" hidden>Tìm nhanh <kbd>Ctrl K</kbd></button></div>
+		<main id="chuyen">
+			<div class="cover frame-hoc-may">
+				<picture>
+					<source media="(max-width: 760px) and (orientation: portrait)" srcset="../../assets/images/hoc-may-phone.webp" width="1170" height="2532" />
+					<img src="../../assets/images/hoc-may.webp" alt="Trang chọn chủ đề nghe chép chính tả của Học Mây" width="2000" height="1250" />
+				</picture>
+			</div>
+			<header class="opening">
+				<h1>Học Mây</h1>
+				<p class="lead">Nghe một câu tiếng Anh, gõ lại cho đúng từng từ, rồi mới sang câu tiếp.</p>
+				<div class="actions"><a class="glass pill" href="https://umnuar.github.io/hoc-may/">Vào học</a><a class="glass pill" href="https://github.com/Umnuar/hoc-may">Mã nguồn</a></div>
+			</header>
+			<section class="part">
+				<h2>Ý tưởng</h2>
+				<div>
+					<p>Nghe cả bài một lượt thì dễ tưởng là mình đã hiểu. Gõ lại từng câu mới thấy hụt ở đâu. Học Mây chia mỗi bài thành những câu ngắn, có 26 bài nghe với 110 câu, từ trình độ A1 tới C2.</p>
+					<p>Phần Writing đi chiều ngược lại: đọc câu tiếng Việt rồi viết bằng tiếng Anh.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Chấm mà không bắt bẻ</h2>
+				<div>
+					<p>Người học nghe đúng nhưng quên viết hoa hay thiếu dấu chấm thì vẫn là đúng. Vì vậy bài chấm bỏ qua chữ hoa và dấu câu, chỉ so từng từ.</p>
+					<p>Khi sai, nó dừng ở từ sai đầu tiên, cho xem từ đó và che phần còn lại. Bạn có gợi ý vừa đủ để nghe lại, mà chưa bị lộ cả câu.</p>
+				</div>
+			</section>
+			<figure><img src="../../assets/images/hoc-may-dictation.webp" alt="Bài First Snowfall báo chưa khớp ở từ thứ 3 và hé lộ từ November" width="2000" height="1250" loading="lazy" /></figure>
+			<section class="part">
+				<h2>Nghe cả bài vẫn biết đang ở câu nào</h2>
+				<div>
+					<p>Mỗi câu là một tệp âm thanh riêng, và cả bài là một tệp ghép từ các câu đó. Lúc ghép, thời điểm bắt đầu của từng câu được ghi lại, nên phần lời sáng đúng câu đang đọc.</p>
+					<p>Giọng đọc là giọng máy, được tạo sẵn thành MP3 nên máy nào cũng nghe giống nhau.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Không có máy chủ</h2>
+				<div>
+					<p>Trang công khai nằm trên GitHub Pages, nơi chỉ phát được tệp tĩnh. Nên phần chấm bài chạy ngay trong trình duyệt, và tiến độ cũng được lưu ở đó. Bạn không cần tài khoản, đổi lại nếu xóa dữ liệu trình duyệt thì tiến độ cũng mất.</p>
+				</div>
+			</section>
+		</main>
+		<footer class="flip next">
+			<p class="soft">Chuyện tiếp theo</p>
+			<h2><a href="../agent-rules/">agent-rules</a></h2>
+		</footer>
+	</body>
+</html>

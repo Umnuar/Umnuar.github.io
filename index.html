@@ -21,12 +21,13 @@
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
 		<link rel="stylesheet" href="assets/css/main.css" />
-		<script src="assets/js/main.js" defer></script>
+		<script src="assets/js/main.js" type="module"></script>
 	</head>
 	<body>
 		<svg class="sprite" aria-hidden="true">
 			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
 			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
 			<defs id="glass-filters"></defs>
 		</svg>
 
@@ -44,54 +45,84 @@
 			</button>
 		</nav>
 
-		<div class="glass toast" id="toast" aria-hidden="true">
-			<svg class="icon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="done" pathLength="1" d="m5 12.5 4.5 4.5L19 7.5" /><path class="fail" pathLength="1" d="M12 6v7m0 4.5v.1" /></g></svg>
-			<span></span>
-		</div>
-		<div class="sweep" aria-hidden="true"></div>
-
 		<header class="hero" id="top">
-			<p class="clock" id="clock"></p>
+			<div class="topline"><p class="clock" id="clock"></p><button type="button" class="quick" id="open-palette" hidden>Tìm nhanh <kbd>Ctrl K</kbd></button></div>
 			<h1>Umnuar</h1>
 			<p class="lead">Mình làm web, ứng dụng và công cụ hữu ích, từ cuốn từ điển tiếng Xơ Đăng tới chỗ luyện nghe tiếng Anh.</p>
 			<div class="lens" id="lens" aria-hidden="true" hidden><canvas></canvas></div>
 		</header>
 
 		<main id="du-an">
-			<section class="project flip">
+			<section class="project flip" id="xodang">
 				<div class="info">
 					<h2>Từ Điển Xơ Đăng</h2>
-					<p>Tra từ và dịch hai chiều Việt – Xơ Đăng, có giọng đọc bản địa, trắc nghiệm và trò chơi. Mở được cả khi mất mạng.</p>
+					<p class="fill"><span>Tra từ và dịch hai chiều Việt – Xơ Đăng, có giọng đọc bản địa, trắc nghiệm và trò chơi. Mở được cả khi mất mạng.</span></p>
 					<ul><li>Hơn 1.260 mục có giọng đọc</li><li>2.415 câu ôn tập</li><li>TypeScript, Rust, Supabase</li></ul>
 				</div>
-				<div class="shot">
-					<img src="assets/images/xodang.webp" alt="Trang dịch Việt – Xơ Đăng đang dịch từ “đi học”" width="2000" height="1250" loading="lazy" />
-					<div class="shot-actions">
-						<a class="glass pill" href="https://umnuar.github.io/xodang/">Mở từ điển</a>
-						<a class="glass pill" href="https://github.com/Umnuar/xodang">Mã nguồn</a>
+				<div class="stage">
+					<div class="shot">
+						<a class="frame" href="du-an/tu-dien-xo-dang/" aria-label="Chuyện làm Từ Điển Xơ Đăng">
+						<picture>
+							<source media="(max-width: 760px) and (orientation: portrait)" srcset="assets/images/xodang-phone.webp" width="1170" height="2532" />
+							<img src="assets/images/xodang.webp" alt="Trang dịch Việt – Xơ Đăng đang dịch từ “đi học”" width="2000" height="1250" loading="lazy" />
+						</picture>
+						</a>
+						<div class="shot-actions">
+							<a class="glass pill" href="https://umnuar.github.io/xodang/">Mở từ điển</a>
+							<a class="glass pill" href="du-an/tu-dien-xo-dang/">Chuyện làm</a>
+							<a class="glass pill" href="https://github.com/Umnuar/xodang">Mã nguồn</a>
+						</div>
 					</div>
 				</div>
+				<form class="try" id="try-word" hidden>
+					<div>
+						<label for="try-word-field">Thử tra một từ</label>
+						<input id="try-word-field" type="text" value="nhà" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+						<div class="chips"><button type="button">cơm</button><button type="button">cảm ơn</button><button type="button">núi</button><button type="button">lửa</button><button type="button">con mèo</button></div>
+					</div>
+					<div class="answer" aria-live="polite"></div>
+				</form>
 			</section>
 
-			<section class="project ">
+			<section class="project" id="hoc-may">
 				<div class="info">
 					<h2>Học Mây</h2>
-					<p>Luyện tiếng Anh bằng cách nghe rồi chép lại từng câu, hoặc dịch từng câu từ tiếng Việt. Chọn một từ để nghe cách đọc và xem phiên âm.</p>
+					<p class="fill"><span>Luyện tiếng Anh bằng cách nghe rồi chép lại từng câu, hoặc dịch từng câu từ tiếng Việt. Chọn một từ để nghe cách đọc và xem phiên âm.</span></p>
 					<ul><li>26 bài nghe</li><li>24 bài viết</li><li>React, TypeScript, Vite</li></ul>
 				</div>
-				<div class="shot">
-					<img src="assets/images/hoc-may.webp" alt="Trang chọn chủ đề nghe chép chính tả của Học Mây" width="2000" height="1250" loading="lazy" />
-					<div class="shot-actions">
-						<a class="glass pill" href="https://umnuar.github.io/hoc-may/">Vào học</a>
-						<a class="glass pill" href="https://github.com/Umnuar/hoc-may">Mã nguồn</a>
+				<div class="stage">
+					<div class="shot">
+						<a class="frame" href="du-an/hoc-may/" aria-label="Chuyện làm Học Mây">
+						<picture>
+							<source media="(max-width: 760px) and (orientation: portrait)" srcset="assets/images/hoc-may-phone.webp" width="1170" height="2532" />
+							<img src="assets/images/hoc-may.webp" alt="Trang chọn chủ đề nghe chép chính tả của Học Mây" width="2000" height="1250" loading="lazy" />
+						</picture>
+						</a>
+						<div class="shot-actions">
+							<a class="glass pill" href="https://umnuar.github.io/hoc-may/">Vào học</a>
+							<a class="glass pill" href="du-an/hoc-may/">Chuyện làm</a>
+							<a class="glass pill" href="https://github.com/Umnuar/hoc-may">Mã nguồn</a>
+						</div>
 					</div>
 				</div>
+				<form class="try" id="try-listen" hidden>
+					<div>
+						<div class="listen-line">
+							<button type="button" class="listen"><svg class="icon" aria-hidden="true"><use href="#icon-sound" /></svg>Nghe</button>
+							<span class="count soft"></span>
+						</div>
+						<label class="sr" for="try-listen-field">Gõ lại câu bạn nghe được</label>
+						<input id="try-listen-field" type="text" lang="en" placeholder="Bạn nghe được gì?" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+						<div class="chips"><button type="submit">Kiểm tra</button></div>
+					</div>
+					<div class="answer" aria-live="polite"></div>
+				</form>
 			</section>
 
 			<section class="project rules">
 				<div class="info">
-					<h2><a href="https://github.com/Umnuar/agent-rules">agent-rules</a></h2>
-					<p>Một bộ quy tắc ngắn cho trợ lý lập trình AI. Chép cùng một file vào Claude Code, Codex CLI hoặc Gemini CLI là dùng được.</p>
+					<h2><a href="du-an/agent-rules/">agent-rules</a></h2>
+					<p class="fill"><span>Một bộ quy tắc ngắn cho trợ lý lập trình AI. Chép cùng một file vào Claude Code, Codex CLI hoặc Gemini CLI là dùng được.</span></p>
 				</div>
 			</section>
 		</main>
@@ -106,7 +137,6 @@
 				<li><a href="https://discord.gg/h33GtuwkZ9">Discord</a></li>
 				<li><a href="https://umnuar.betteruptime.com">Trạng thái dịch vụ</a></li>
 			</ul>
-			<p class="sr" id="live" role="status"></p>
 		</footer>
 	</body>
 </html>

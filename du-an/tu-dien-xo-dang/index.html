@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Chuyện làm Từ Điển Xơ Đăng · Umnuar</title>
+		<meta name="description" content="Vì sao có cuốn từ điển Việt – Xơ Đăng chạy được khi mất mạng, và những chỗ khó khi làm." />
+		<meta property="og:title" content="Chuyện làm Từ Điển Xơ Đăng" />
+		<meta property="og:description" content="Vì sao có cuốn từ điển Việt – Xơ Đăng chạy được khi mất mạng, và những chỗ khó khi làm." />
+		<meta property="og:type" content="article" />
+		<meta property="og:url" content="https://umnuar.github.io/du-an/tu-dien-xo-dang/" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/xodang.webp" />
+		<link rel="icon" type="image/png" href="../../assets/images/logo.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
+		<link rel="stylesheet" href="../../assets/css/main.css" />
+		<script src="../../assets/js/story.js" type="module"></script>
+	</head>
+	<body class="story">
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
+			<defs id="glass-filters"></defs>
+		</svg>
+
+		<a class="skip" href="#chuyen">Tới phần nội dung</a>
+
+		<nav class="glass bar" aria-label="Chính">
+			<span class="thumb" aria-hidden="true"></span>
+			<span class="drop" aria-hidden="true"><canvas></canvas></span>
+			<a href="../../">Umnuar</a>
+			<a href="../../#du-an" aria-current="true">Dự án</a>
+			<a href="../../#lien-he">Liên hệ</a>
+			<button type="button" id="theme-toggle" aria-label="Đổi giao diện sáng tối" hidden>
+				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+			</button>
+		</nav>
+
+		<div class="topline"><a href="../../">Umnuar</a><button type="button" class="quick" id="open-palette" hidden>Tìm nhanh <kbd>Ctrl K</kbd></button></div>
+		<main id="chuyen">
+			<div class="cover frame-xodang">
+				<picture>
+					<source media="(max-width: 760px) and (orientation: portrait)" srcset="../../assets/images/xodang-phone.webp" width="1170" height="2532" />
+					<img src="../../assets/images/xodang.webp" alt="Trang dịch Việt – Xơ Đăng đang dịch từ “đi học”" width="2000" height="1250" />
+				</picture>
+			</div>
+			<header class="opening">
+				<h1>Từ Điển Xơ Đăng</h1>
+				<p class="lead">Tra từ và dịch hai chiều Việt – Xơ Đăng, có giọng người bản ngữ, mở được cả khi mất mạng.</p>
+				<div class="actions"><a class="glass pill" href="https://umnuar.github.io/xodang/">Mở từ điển</a><a class="glass pill" href="https://github.com/Umnuar/xodang">Mã nguồn</a></div>
+			</header>
+			<section class="part">
+				<h2>Vì sao có nó</h2>
+				<div>
+					<p>Tiếng Xơ Đăng là tiếng nói của người Xơ Đăng ở Tây Nguyên. Lớp trẻ ngày càng dùng tiếng Việt nhiều hơn, cả ở trường lẫn ở nhà, còn tài liệu số cho tiếng Xơ Đăng thì rất hiếm. Lúc tìm hiểu để làm từ điển, Google Dịch và các kho câu song ngữ lớn như OPUS hay Tatoeba đều chưa có thứ tiếng này.</p>
+					<p>Nhiều người học lại dùng điện thoại cũ, ở nơi mạng chập chờn. Vậy nên ứng dụng phải nhẹ, miễn phí và mở được khi không có mạng.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Một từ, nhiều cách viết</h2>
+				<div>
+					<p>Mỗi vùng ghi vần một kiểu. Tài liệu ở Đăk Tô và ở Tu Mơ Rông có thể viết cùng một từ theo hai cách. Nếu chỉ so từng chữ, người gõ theo cách này sẽ không tìm ra từ ghi theo cách kia.</p>
+					<dl class="pairs" lang="sed"><div><dt>oăng</dt><dd>óang</dd></div><div><dt>eăng</dt><dd>éang</dd></div><div><dt>iâng</dt><dd>íêng</dd></div><div><dt>uăn</dt><dd>úan</dd></div><div><dt>ƀ</dt><dd>'b</dd></div></dl>
+					<p>Từ điển nối các cặp vần này với nhau, nên gõ cách nào cũng ra. Tên riêng tiếng Việt thì được giữ nguyên.</p>
+				</div>
+			</section>
+			<figure><img src="../../assets/images/xodang-quiz.webp" alt="Trang chọn chủ đề ôn tập với các chủ đề như gia đình, con vật, ẩm thực" width="2000" height="1250" loading="lazy" /></figure>
+			<section class="part">
+				<h2>Câu chào bị dịch sai</h2>
+				<div>
+					<p>Bản đầu ghép nghĩa từng từ một. Gặp “xin chào”, nó hiểu “xin” là đi xin, thế là cả câu chào sai nghĩa.</p>
+					<p>Sửa riêng câu đó thì nhanh, nhưng câu khác sẽ lại sai. Nên cách dịch được làm lại: tìm cả câu trước, rồi tới cụm dài nhất, cuối cùng mới tới từng từ. Khi có mạng, người dùng có thể nhờ AI viết lại đoạn dài cho mượt hơn.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Giọng đọc phải nhẹ</h2>
+				<div>
+					<p>Hơn 1.260 đoạn ghi âm giọng bản ngữ ban đầu nặng hơn 40 MB. Một công cụ viết bằng Rust nén chúng còn khoảng 8 MB rồi gói vào một tệp. Người học tải một lần là nghe được khi mất mạng, lần sau chỉ tải phần thay đổi.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Còn dang dở</h2>
+				<div>
+					<p>Dịch cả câu vẫn chưa đều, vì kho câu mẫu còn ít. Một phần mục từ mới cũng đang chờ người bản ngữ duyệt lần cuối. Ai biết tiếng Xơ Đăng có thể góp từ và thu âm ngay trong ứng dụng.</p>
+				</div>
+			</section>
+		</main>
+		<footer class="flip next">
+			<p class="soft">Chuyện tiếp theo</p>
+			<h2><a href="../hoc-may/">Học Mây</a></h2>
+		</footer>
+	</body>
+</html>
