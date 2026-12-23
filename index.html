@@ -3,212 +3,130 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="color-scheme" content="dark light" />
-		<meta name="description" content="Umnuar personal profile" />
 		<title>Umnuar</title>
+		<meta name="description" content="Trang cá nhân của Umnuar: Từ Điển Xơ Đăng, Học Mây và các dự án web khác." />
+		<meta property="og:title" content="Umnuar" />
+		<meta property="og:description" content="Mình làm web, ứng dụng và công cụ hữu ích." />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://umnuar.github.io/" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/avatar.jpg" />
 		<link rel="icon" type="image/png" href="assets/images/logo.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link rel="preconnect" href="https://images.pexels.com" />
-		<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=swap&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700" />
-		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700" media="print" onload="this.media='all'" />
-		<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700" /></noscript>
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" />
 		<link rel="stylesheet" href="assets/css/main.css" />
 		<script src="assets/js/main.js" defer></script>
 	</head>
 	<body>
-		<svg class="icon-sprite" aria-hidden="true">
-			<symbol id="icon-restore" viewBox="0 0 24 24">
-				<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-					<path d="M3 3v5h5" />
-				</g>
-			</symbol>
-			<symbol id="icon-sun" viewBox="0 0 24 24">
-				<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<circle cx="12" cy="12" r="4" />
-					<path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-				</g>
-			</symbol>
-			<symbol id="icon-moon" viewBox="0 0 24 24">
-				<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-				</g>
-			</symbol>
-			<symbol id="icon-arrow" viewBox="0 0 24 24">
-				<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<path d="M7 7h10v10" />
-					<path d="M7 17 17 7" />
-				</g>
-			</symbol>
-			<symbol id="icon-mail" viewBox="0 0 24 24">
-				<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<rect width="20" height="16" x="2" y="4" rx="2" />
-					<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-				</g>
-			</symbol>
-			<symbol id="icon-copy" viewBox="0 0 24 24">
-				<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<rect width="14" height="14" x="8" y="8" rx="2" />
-					<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-				</g>
-			</symbol>
-			<symbol id="icon-check" viewBox="0 0 24 24">
-				<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<path d="M20 6 9 17l-5-5" />
-				</g>
-			</symbol>
-			<symbol id="icon-github" viewBox="0 0 24 24">
-				<path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-			</symbol>
-			<symbol id="icon-facebook" viewBox="0 0 24 24">
-				<path fill="currentColor" d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4z" />
-			</symbol>
-			<symbol id="icon-discord" viewBox="0 0 24 24">
-				<path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-			</symbol>
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></symbol>
+			<symbol id="icon-facebook" viewBox="0 0 24 24"><path fill="currentColor" d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4z" /></symbol>
+			<symbol id="icon-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" /></symbol>
+			<defs><g id="clover"><g fill="currentColor"><path d="M0-1C-6-7-13-14-11-21C-9-27-2-27 0-22C2-27 9-27 11-21C13-14 6-7 0-1Z" transform="rotate(0)"/><path d="M0-1C-6-7-13-14-11-21C-9-27-2-27 0-22C2-27 9-27 11-21C13-14 6-7 0-1Z" transform="rotate(90)"/><path d="M0-1C-6-7-13-14-11-21C-9-27-2-27 0-22C2-27 9-27 11-21C13-14 6-7 0-1Z" transform="rotate(180)"/><path d="M0-1C-6-7-13-14-11-21C-9-27-2-27 0-22C2-27 9-27 11-21C13-14 6-7 0-1Z" transform="rotate(270)"/></g><path d="M0 0Q3 16-2 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g></defs>
 		</svg>
-		<div class="ambient-bg" id="ambient-bg" aria-hidden="true">
-			<div class="ambient-glow" id="ambient-glow"></div>
-		</div>
-		<main class="page-shell">
-			<div class="bento-grid" id="bento-grid">
-				<section class="bento-card card-hero" aria-label="Profile overview">
-					<div class="card-top">
-						<span class="eyebrow">~/umnuar</span>
-						<div class="card-top-actions">
-							<button type="button" id="reset-layout" class="icon-button" aria-label="Reset card layout" title="Reset layout" hidden>
-								<svg class="icon" aria-hidden="true"><use href="#icon-restore"></use></svg>
-							</button>
-							<button type="button" id="theme-toggle" class="icon-button" aria-label="Toggle color theme" aria-pressed="false" title="Toggle theme">
-								<svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
-								<svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
-							</button>
-						</div>
-					</div>
-					<div class="hero-main">
-						<img src="assets/images/avatar-160.jpg" alt="Umnuar avatar" width="76" height="76" class="hero-avatar" draggable="false" decoding="async" fetchpriority="high" />
-						<div class="hero-identity">
-							<h1 class="hero-name">Umnuar</h1>
-							<span class="hero-handle">@Umnuar</span>
-						</div>
-					</div>
-					<p class="hero-bio">Hello, world! My name is Umnuar. I create things on the internet using various programming languages.</p>
-				</section>
-				<section class="bento-card card-age" aria-label="Live age">
-					<div class="card-top">
-						<span class="eyebrow">AGE</span>
-						<span class="live-dot" aria-hidden="true"></span>
-					</div>
-					<div class="age-display">
-						<span id="age-whole" class="age-whole">--</span>
-						<span id="age-fraction" class="age-fraction">.0000000</span>
-					</div>
-					<p class="card-caption">years old · since 30/03/2011</p>
-				</section>
-				<section class="bento-card card-clock" aria-label="Local time">
-					<div class="card-top">
-						<span class="eyebrow">LOCAL TIME</span>
-						<span id="clock-tz" class="eyebrow-tag"></span>
-					</div>
-					<div class="clock-row">
-						<time id="clock-time" class="clock-time">--:--:--</time>
-						<span id="clock-date" class="card-caption">--/--/----</span>
-					</div>
-				</section>
-				<a class="bento-card card-project" href="https://github.com/Umnuar/xodang" target="_blank" rel="noopener noreferrer" draggable="false">
-					<div class="card-top">
-						<span class="eyebrow">PROJECT · PWA</span>
-						<svg class="icon card-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg>
-					</div>
-					<div class="project-content">
-						<h2 class="project-title">Từ Điển Xơ Đăng</h2>
-						<p class="project-desc">Từ điển song ngữ &amp; PWA học tiếng Xơ Đăng offline-first.</p>
-					</div>
-					<span class="project-repo">
-						<svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>
-						Umnuar/xodang
-					</span>
-				</a>
-				<a class="bento-card card-project" href="https://github.com/Umnuar/QLHK" target="_blank" rel="noopener noreferrer" draggable="false">
-					<div class="card-top">
-						<span class="eyebrow">PROJECT · DESKTOP</span>
-						<svg class="icon card-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg>
-					</div>
-					<div class="project-content">
-						<h2 class="project-title">QLHK</h2>
-						<p class="project-desc">Quản lý Hộ khẩu &amp; Dữ liệu Dân cư — UBND Xã Đăk Hà.</p>
-					</div>
-					<span class="project-repo">
-						<svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>
-						Umnuar/QLHK
-					</span>
-				</a>
-				<a class="bento-card card-project" href="https://github.com/Umnuar/QLNN" target="_blank" rel="noopener noreferrer" draggable="false">
-					<div class="card-top">
-						<span class="eyebrow">PROJECT · DESKTOP</span>
-						<svg class="icon card-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg>
-					</div>
-					<div class="project-content">
-						<h2 class="project-title">QLNN</h2>
-						<p class="project-desc">Quản lý Nông nghiệp &amp; Hộ sản xuất — UBND Xã Đăk Hà.</p>
-					</div>
-					<span class="project-repo">
-						<svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>
-						Umnuar/QLNN
-					</span>
-				</a>
-				<section class="bento-card card-contact" aria-label="Contact">
-					<div class="card-top">
-						<span class="eyebrow">CONTACT</span>
-						<svg class="icon card-icon-muted" aria-hidden="true"><use href="#icon-mail"></use></svg>
-					</div>
-					<div class="contact-body">
-						<p class="contact-email">umnuar5088.business@gmail.com</p>
-						<div class="contact-actions">
-							<a class="action-pill action-primary" href="mailto:umnuar5088.business@gmail.com">Send Email</a>
-							<button type="button" id="copy-email" class="action-pill" data-email="umnuar5088.business@gmail.com" aria-label="Copy email address">
-								<svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"></use></svg>
-								<svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"></use></svg>
-								<span class="copy-label">Copy</span>
-							</button>
-						</div>
-					</div>
-				</section>
-				<section class="bento-card card-system" aria-label="System status">
-					<div class="card-top">
-						<span class="eyebrow">SYSTEM STATUS</span>
-					</div>
-					<div class="status-frame">
-						<iframe id="status-iframe" src="https://umnuar.betteruptime.com/badge?theme=dark" title="Umnuar service status" width="220" height="30" loading="lazy"></iframe>
-					</div>
-				</section>
-				<a class="bento-card card-social" href="https://github.com/Umnuar" aria-label="GitHub Profile" target="_blank" rel="noopener noreferrer" draggable="false">
-					<svg class="icon social-icon" aria-hidden="true"><use href="#icon-github"></use></svg>
-					<div class="social-meta">
-						<span class="social-name">GitHub</span>
-						<span class="social-sub">@Umnuar</span>
-					</div>
-					<svg class="icon card-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg>
-				</a>
-				<a class="bento-card card-social" href="https://facebook.com/Umnuar" aria-label="Facebook Profile" target="_blank" rel="noopener noreferrer" draggable="false">
-					<svg class="icon social-icon" aria-hidden="true"><use href="#icon-facebook"></use></svg>
-					<div class="social-meta">
-						<span class="social-name">Facebook</span>
-						<span class="social-sub">@Umnuar</span>
-					</div>
-					<svg class="icon card-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg>
-				</a>
-				<a class="bento-card card-social" href="https://discord.gg/h33GtuwkZ9" aria-label="Discord Profile" target="_blank" rel="noopener noreferrer" draggable="false">
-					<svg class="icon social-icon" aria-hidden="true"><use href="#icon-discord"></use></svg>
-					<div class="social-meta">
-						<span class="social-name">Discord</span>
-						<span class="social-sub">Server</span>
-					</div>
-					<svg class="icon card-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg>
-				</a>
+
+		<a class="skip" href="#du-an">Tới phần dự án</a>
+
+		<header class="hero">
+			<nav class="nav" aria-label="Chính">
+				<a class="brand" href="#top"><img src="assets/images/avatar-160.jpg" alt="" width="40" height="40" />Umnuar</a>
+				<div class="nav-links">
+					<a href="#du-an">Dự án</a>
+					<a href="#lien-he">Liên hệ</a>
+					<button type="button" id="theme-toggle" class="round" aria-label="Đổi giao diện sáng tối" hidden>
+						<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+						<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+					</button>
+				</div>
+			</nav>
+
+			<div class="intro" id="top">
+				<h1>Chào, mình là Umnuar.</h1>
+				<p>Mình làm web, ứng dụng và công cụ hữu ích, từ cuốn từ điển tiếng Xơ Đăng tới chỗ luyện nghe tiếng Anh.</p>
+				<a class="button" href="#du-an">Xem dự án</a>
+				<p class="clock" id="clock" hidden></p>
 			</div>
+
+			<div class="scene" aria-hidden="true">
+				<div class="orb"></div>
+				<svg class="hill back" viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="M0 190C240 70 430 90 660 170S1130 30 1440 120V320H0Z" /></svg>
+				<svg class="cat" id="cat" viewBox="0 0 440 400">
+					<defs><clipPath id="head"><path d="M42 400C24 270 34 170 54 62C60 34 80 34 98 52L156 108C196 95 244 95 284 108L342 52C360 34 380 34 386 62C406 170 416 270 398 400Z" /></clipPath></defs>
+					<g clip-path="url(#head)">
+						<rect width="440" height="400" class="fur" />
+						<path d="M0 0H130C70 120 66 270 104 400H0Z" class="fur-shade" />
+						<path d="M66 82L126 126L64 160Z" class="ear" /><path d="M374 82L314 126L376 160Z" class="ear" />
+					</g>
+					<g class="open">
+						<ellipse cx="146" cy="232" rx="50" ry="55" class="iris" /><ellipse cx="294" cy="232" rx="50" ry="55" class="iris" />
+						<g class="pupils"><ellipse cx="146" cy="232" rx="33" ry="43" /><ellipse cx="294" cy="232" rx="33" ry="43" /><ellipse cx="157" cy="213" rx="9" ry="15" class="glint" /><ellipse cx="305" cy="213" rx="9" ry="15" class="glint" /></g>
+					</g>
+					<g class="shut"><path d="M102 236Q146 272 190 236M250 236Q294 272 338 236" /></g>
+					<path d="M209 290h22l-11 12Z" class="nose" /><path d="M220 302c-3 17-22 18-28 7M220 302c3 17 22 18 28 7" class="mouth" />
+					<g class="hat"><use href="#clover" transform="translate(222 122) rotate(14) scale(1.8)" /></g>
+				</svg>
+				<svg class="hill front" viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="M0 110C300 30 560 130 820 110S1220 20 1440 70V320H0Z" /></svg>
+				<svg class="field" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice"><use href="#clover" class="c1" transform="translate(60 150) rotate(-12) scale(1.5)"/><use href="#clover" class="c2" transform="translate(150 205) rotate(18) scale(1.1)"/><use href="#clover" class="c1" transform="translate(262 165) rotate(6) scale(1.3)"/><use href="#clover" class="c2" transform="translate(395 215) rotate(-20) scale(1.6)"/><use href="#clover" class="c1" transform="translate(520 190) rotate(14) scale(1)"/><use href="#clover" class="c2" transform="translate(650 226) rotate(-8) scale(1.35)"/><use href="#clover" class="c1" transform="translate(800 196) rotate(22) scale(1.1)"/><use href="#clover" class="c2" transform="translate(935 222) rotate(-14) scale(1.6)"/><use href="#clover" class="c1" transform="translate(1085 176) rotate(8) scale(1.2)"/><use href="#clover" class="c2" transform="translate(1200 215) rotate(-18) scale(1.5)"/><use href="#clover" class="c1" transform="translate(1330 160) rotate(12) scale(1.7)"/><use href="#clover" class="c2" transform="translate(1420 215) rotate(-6) scale(1.2)"/></svg>
+			</div>
+		</header>
+
+		<main id="du-an">
+			<section class="project xodang">
+				<div class="text">
+					<h2>Từ Điển Xơ Đăng</h2>
+					<p>Tra từ và dịch hai chiều Việt – Xơ Đăng, có giọng đọc bản địa, trắc nghiệm và trò chơi. Mở được cả khi mất mạng.</p>
+					<dl>
+						<div><dt>mục có giọng đọc</dt><dd>1.260+</dd></div>
+						<div><dt>câu ôn tập</dt><dd>2.415</dd></div>
+					</dl>
+					<p class="tech">TypeScript, Rust, Supabase, Cloudflare Workers</p>
+					<p class="actions"><a class="button" href="https://umnuar.github.io/xodang/">Mở từ điển</a> <a class="link" href="https://github.com/Umnuar/xodang">Mã nguồn</a></p>
+				</div>
+				<a class="shot" href="https://umnuar.github.io/xodang/" tabindex="-1" aria-hidden="true"><img src="assets/images/xodang.webp" alt="" width="1440" height="900" loading="lazy" /></a>
+			</section>
+
+			<section class="project hocmay">
+				<div class="text">
+					<h2>Học Mây</h2>
+					<p>Luyện tiếng Anh bằng cách nghe rồi chép lại từng câu, hoặc dịch từng câu từ tiếng Việt. Chọn một từ để nghe cách đọc và xem phiên âm.</p>
+					<dl>
+						<div><dt>bài nghe</dt><dd>26</dd></div>
+						<div><dt>bài viết</dt><dd>24</dd></div>
+					</dl>
+					<p class="tech">React, TypeScript, Vite</p>
+					<p class="actions"><a class="button" href="https://umnuar.github.io/hoc-may/">Vào học</a> <a class="link" href="https://github.com/Umnuar/hoc-may">Mã nguồn</a></p>
+				</div>
+				<a class="shot" href="https://umnuar.github.io/hoc-may/" tabindex="-1" aria-hidden="true"><img src="assets/images/hoc-may.webp" alt="" width="1440" height="900" loading="lazy" /></a>
+			</section>
+
+			<section class="project rules">
+				<div class="text">
+					<h2>agent-rules</h2>
+					<p>Một bộ quy tắc ngắn cho trợ lý lập trình AI. Chép cùng một file vào Claude Code, Codex CLI hoặc Gemini CLI là dùng được.</p>
+				</div>
+				<p class="actions"><a class="button" href="https://github.com/Umnuar/agent-rules">Đọc trên GitHub</a></p>
+			</section>
 		</main>
-		<span id="live-status" class="sr-only" role="status" aria-live="polite"></span>
+
+		<footer id="lien-he">
+			<h2>Viết cho mình nhé</h2>
+			<p class="email"><a href="mailto:umnuar5088.business@gmail.com">umnuar5088.business<wbr />@gmail.com</a>
+				<button type="button" id="copy-email" class="button" data-email="umnuar5088.business@gmail.com" hidden>Chép email</button></p>
+			<ul>
+				<li><a href="https://github.com/Umnuar"><svg class="icon" aria-hidden="true"><use href="#icon-github" /></svg>GitHub</a></li>
+				<li><a href="https://facebook.com/Umnuar"><svg class="icon" aria-hidden="true"><use href="#icon-facebook" /></svg>Facebook</a></li>
+				<li><a href="https://discord.gg/h33GtuwkZ9"><svg class="icon" aria-hidden="true"><use href="#icon-discord" /></svg>Discord</a></li>
+				<li><a href="https://umnuar.betteruptime.com">Trạng thái dịch vụ</a></li>
+			</ul>
+			<p class="sr" id="live" role="status"></p>
+		</footer>
 	</body>
 </html>
