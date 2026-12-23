@@ -32,7 +32,9 @@
 	setInterval(() => {
 		const before = clock.textContent;
 		updateClock();
-		if (scene && clock.textContent !== before) captureScene();
+		if (!scene || clock.textContent === before) return;
+		captureScene();
+		drawLens();
 	}, 10000);
 
 	// Kính khúc xạ: chỉ nhân Chromium áp được bộ lọc SVG lên backdrop-filter.
@@ -117,11 +119,12 @@
 	if (canRefract) document.querySelectorAll('.glass').forEach(refract);
 
 	// Thấu kính trôi theo con trỏ; trên màn cảm ứng thì kéo bằng ngón tay.
-	// Khúc xạ tính trên canvas nên trông giống nhau ở mọi trình duyệt.
+	// Khúc xạ tự tính (WebGL2, dự phòng canvas 2D) nên trông giống nhau ở mọi trình duyệt.
 	const lens = byId('lens');
 	const hero = lens.parentElement;
-	const lensCanvas = lens.querySelector('canvas');
-	const lensContext = lensCanvas.getContext('2d');
+	let lensCanvas = lens.querySelector('canvas');
+	let gpu = null; // vẽ bằng card đồ họa; không có thì vẽ bằng CPU trên canvas 2D
+	let lensContext = null;
 	const density = Math.min(devicePixelRatio || 1, 2);
 	let position = null;
 	let velocity = { x: 0, y: 0 };
@@ -139,37 +142,46 @@
 
 	const TILE = 8;
 
-	// Vẽ lại chữ của phần đầu trang vào bộ nhớ, từng ký tự tại đúng chỗ trình duyệt đặt nó.
+	// Chép một dòng chữ sang canvas, từng ký tự tại đúng chỗ trình duyệt đặt nó.
+	const range = document.createRange();
+	function drawText(context, element, area) {
+		const style = getComputedStyle(element);
+		context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+		const ascent = context.measureText('U').fontBoundingBoxAscent;
+		const node = element.firstChild;
+		for (let i = 0; i < (node?.length ?? 0); i++) {
+			range.setStart(node, i);
+			range.setEnd(node, i + 1);
+			const box = range.getBoundingClientRect();
+			if (box.width) context.fillText(node.data[i], box.left - area.left, box.top - area.top + ascent);
+		}
+		return parseFloat(style.fontSize);
+	}
+
+	// Vẽ lại chữ của phần đầu trang vào bộ nhớ.
 	function captureScene() {
 		const area = hero.getBoundingClientRect();
 		const canvas = document.createElement('canvas');
 		canvas.width = Math.round(area.width * density);
 		canvas.height = Math.round(area.height * density);
-		const context = canvas.getContext('2d', { willReadFrequently: true });
+		const context = canvas.getContext('2d', { willReadFrequently: !gpu });
 		context.scale(density, density);
-		const range = document.createRange();
 		const regions = []; // chỉ quét quanh các dòng chữ, bỏ qua khoảng trống
 		for (const element of hero.querySelectorAll('h1, .lead, .clock')) {
-			const style = getComputedStyle(element);
-			context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-			const ascent = context.measureText('U').fontBoundingBoxAscent;
 			context.globalAlpha = element.matches('.clock') ? 0.65 : 1;
-			const node = element.firstChild;
-			if (!node) continue;
+			const margin = drawText(context, element, area) * 0.35;
 			const around = element.getBoundingClientRect();
-			const margin = parseFloat(style.fontSize) * 0.35;
 			regions.push({
 				left: Math.max(0, Math.floor((around.left - area.left - margin) * density)),
 				top: Math.max(0, Math.floor((around.top - area.top - margin) * density)),
 				right: Math.min(canvas.width, Math.ceil((around.right - area.left + margin) * density)),
 				bottom: Math.min(canvas.height, Math.ceil((around.bottom - area.top + margin) * density))
 			});
-			for (let i = 0; i < node.length; i++) {
-				range.setStart(node, i);
-				range.setEnd(node, i + 1);
-				const box = range.getBoundingClientRect();
-				if (box.width) context.fillText(node.data[i], box.left - area.left, box.top - area.top + ascent);
-			}
+		}
+		if (gpu) {
+			scene = { width: canvas.width, height: canvas.height };
+			gpu.upload(canvas);
+			return;
 		}
 		// Chừa lề trống quanh cảnh để lúc vẽ khỏi phải kiểm tra điểm nào nằm ngoài.
 		const pad = Math.ceil(sizes.lens * density) + TILE;
@@ -215,8 +227,91 @@
 	// Tán sắc: thủy tinh bẻ ánh sáng xanh mạnh hơn ánh sáng đỏ, nên gần mép kính viền chữ tách màu.
 	const DISPERSION = 0.09;
 	const SAMPLES = density > 1 ? 1 : 4;
+
+	// Cùng phép khúc xạ như bản CPU bên dưới, nhưng card đồ họa tính mọi điểm cùng lúc.
+	function createGpu() {
+		// Máy không có card đồ họa thật thì bản CPU nhanh hơn, nên từ chối WebGL giả lập.
+		const gl = lensCanvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, failIfMajorPerformanceCaveat: true });
+		const info = gl?.getExtension('WEBGL_debug_renderer_info');
+		if (!gl || /swiftshader|llvmpipe|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '')) return null;
+		const program = gl.createProgram();
+		for (const [type, source] of [
+			[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0); }'],
+			[
+				gl.FRAGMENT_SHADER,
+				`#version 300 es
+				precision highp float;
+				uniform sampler2D scene;
+				uniform vec2 centre, sceneSize;
+				uniform float size, paper, ink;
+				out vec4 color;
+				float cover(vec2 bend) { return texture(scene, (centre + bend) / sceneSize).a; }
+				void main() {
+					float radius = size / 2.0;
+					vec2 at = vec2(gl_FragCoord.x, size - gl_FragCoord.y) - radius;
+					float fringe = ${DISPERSION} * pow(max(0.0, length(at) / radius - 0.5) * 2.0, 1.5);
+					vec3 sum = vec3(0.0);
+					for (int k = 0; k < ${SAMPLES}; k++) {
+						vec2 d = (at + ${SAMPLES === 1 ? 'vec2(0.0)' : 'vec2(k & 1, k >> 1) * 0.5 - 0.25'}) / radius;
+						vec2 bend = d * (0.74 + 0.62 * pow(min(1.0, length(d)), 7.0)) * radius;
+						sum += vec3(cover(bend * (1.0 - fringe)), cover(bend), cover(bend * (1.0 + fringe)));
+					}
+					color = vec4(mix(vec3(paper), vec3(ink), sum / ${SAMPLES}.0), 1.0);
+				}`
+			]
+		]) {
+			const shader = gl.createShader(type);
+			gl.shaderSource(shader, source);
+			gl.compileShader(shader);
+			gl.attachShader(program, shader);
+		}
+		gl.linkProgram(program);
+		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+		gl.useProgram(program);
+		const uniform = (name) => gl.getUniformLocation(program, name);
+		const [centre, sceneSize, size, paper, ink] = ['centre', 'sceneSize', 'size', 'paper', 'ink'].map(uniform);
+		gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+		for (const [key, value] of [
+			[gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+			[gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+			[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+			[gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]
+		]) gl.texParameteri(gl.TEXTURE_2D, key, value);
+		lensCanvas.addEventListener('webglcontextlost', useCpu, { once: true });
+		return {
+			limit: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+			upload(canvas) {
+				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+			},
+			draw(x, y, dark) {
+				gl.viewport(0, 0, lensCanvas.width, lensCanvas.height);
+				gl.uniform2f(centre, x, y);
+				gl.uniform2f(sceneSize, scene.width, scene.height);
+				gl.uniform1f(size, lensCanvas.width);
+				gl.uniform1f(paper, (dark ? 14 : 246) / 255);
+				gl.uniform1f(ink, dark ? 1 : 0);
+				gl.drawArrays(gl.TRIANGLES, 0, 3);
+			}
+		};
+	}
+	// Một canvas đã dùng WebGL thì không đổi sang 2D được, nên thay canvas mới.
+	function useCpu() {
+		const fresh = document.createElement('canvas');
+		lensCanvas.replaceWith(fresh);
+		lensCanvas = fresh;
+		gpu = null;
+		lensContext = lensCanvas.getContext('2d');
+		if (sizes) refreshLens();
+	}
+	gpu = createGpu();
+	if (!gpu) useCpu();
+
 	function buildLens() {
 		const size = Math.round(Math.round(sizes.lens) * density);
+		if (gpu) {
+			if (lensCanvas.width !== size) lensCanvas.width = lensCanvas.height = size;
+			return;
+		}
 		if (frame?.width === size) return;
 		frame = lensContext.createImageData(size, size);
 		lensCanvas.width = lensCanvas.height = size;
@@ -244,13 +339,19 @@
 	}
 
 	function drawLens() {
-		if (!scene || !bends) return;
+		if (!scene || !(gpu || bends)) return;
 		const { ink, gaps, width, columns, pad } = scene;
 		const place = position ?? rest;
 		const half = sizes.lens / 2;
-		const within = (value, end) => Math.max(-half / 2, Math.min(end + half / 2, value + half)) * density - 0.5 + pad;
-		const cx = within(place.x, sizes.width);
-		const cy = within(place.y, sizes.height);
+		const within = (value, end) => Math.max(-half / 2, Math.min(end + half / 2, value + half)) * density;
+		const centreX = within(place.x, sizes.width);
+		const centreY = within(place.y, sizes.height);
+		if (gpu) {
+			gpu.draw(centreX, centreY, isDark());
+			return;
+		}
+		const cx = centreX - 0.5 + pad;
+		const cy = centreY - 0.5 + pad;
 		const paper = isDark() ? 14 : 246;
 		const span = ((isDark() ? 255 : 0) - paper) / 255;
 		const sample = (x, y) => {
@@ -294,6 +395,7 @@
 	function refreshLens() {
 		sizes = { width: hero.offsetWidth, height: hero.offsetHeight, lens: parseFloat(getComputedStyle(lens).width) };
 		if (!(sizes.lens > 0)) return;
+		if (gpu && Math.max(sizes.width, sizes.height) * density > gpu.limit) return useCpu();
 		captureScene();
 		buildLens();
 		// Chưa ai chạm vào thì kính nằm trên chữ “u” của tên.
@@ -417,38 +519,241 @@
 		});
 	};
 
-	// Con trượt chỉ mục đang xem. Nó chỉ là lớp màu, không phải kính, để khỏi chồng kính lên kính.
+	// Con trượt chỉ mục đang xem. Đứng yên nó là lớp màu phẳng; khi chạy hoặc bị kéo nó phồng
+	// thành giọt kính trong, phóng to và bẻ cong chữ nó lướt qua, rồi trở lại phẳng.
 	const thumb = bar.querySelector('.thumb');
+	const drop = bar.querySelector('.drop');
+	const dropCanvas = drop.querySelector('canvas');
+	const dropContext = dropCanvas.getContext('2d');
 	const stops = [...bar.querySelectorAll('a')].map((link) => ({ link, section: document.querySelector(link.hash) }));
 	const glasses = document.querySelectorAll('.glass');
+	const opaque = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
+	// Nhịp lò xo theo Liquid Glass UI (MIT, github.com/bilalgursen/liquid-glass).
+	const SLIDE = { omega: 14, zeta: 0.75 };
+	const FOLLOW = { omega: 40, zeta: 1 };
+	const SWELL = { omega: 16, zeta: 0.6 };
+	const centre = { x: 0, v: 0 };
+	const span = { x: 0, v: 0 };
+	const swell = { x: 0, v: 0 };
+	let labels = null; // chữ trên thanh, để giọt kính bẻ cong
+	let dropFrame = 0;
+	let dropTime = 0;
+	let hold = null; // { x, start, moved } khi đang nhấn trên thanh
+	let chosen = null; // mục vừa bấm; giữ tới khi trang cuộn xong
 	let ambient = '-45deg';
 	let current = null;
+
+	function spring(state, goal, { omega, zeta }, dt) {
+		for (let left = dt; left > 0; left -= 1 / 240) {
+			const step = Math.min(left, 1 / 240);
+			state.v += (omega * omega * (goal - state.x) - 2 * zeta * omega * state.v) * step;
+			state.x += state.v * step;
+		}
+	}
+	function captureLabels() {
+		const area = bar.getBoundingClientRect();
+		const canvas = document.createElement('canvas');
+		canvas.width = Math.ceil(area.width * density);
+		canvas.height = Math.ceil(area.height * density);
+		const context = canvas.getContext('2d', { willReadFrequently: true });
+		context.scale(density, density);
+		for (const { link } of stops) {
+			drawText(context, link, area);
+			link.style.setProperty('--at', `${link.offsetLeft}px`);
+		}
+		const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+		const ink = new Uint8Array(canvas.width * canvas.height);
+		for (let i = 0; i < ink.length; i++) ink[i] = pixels[i * 4 + 3];
+		labels = { ink, width: canvas.width, height: canvas.height };
+	}
+	function drawDrop() {
+		const open = Math.max(0, Math.min(1, swell.x));
+		const wide = span.x * (1 + swell.x * 0.12);
+		const tall = 46 * (1 + swell.x * 0.35);
+		const middle = bar.offsetHeight / 2;
+		drop.style.width = `${wide}px`;
+		drop.style.height = `${tall}px`;
+		drop.style.transform = `translate(${centre.x - wide / 2}px, ${middle - tall / 2}px)`;
+		drop.style.setProperty('--open', open.toFixed(3));
+		// Chữ thật nằm dưới giọt kính được khoét đi, chỉ còn bản bị bẻ cong.
+		bar.style.setProperty('--from', `${centre.x - wide / 2 + 3}px`);
+		bar.style.setProperty('--to', `${centre.x + wide / 2 - 3}px`);
+
+		const width = Math.max(1, Math.round(wide * density));
+		const height = Math.max(1, Math.round(tall * density));
+		if (dropCanvas.width !== width) dropCanvas.width = width;
+		if (dropCanvas.height !== height) dropCanvas.height = height;
+		const image = dropContext.createImageData(width, height);
+		const { data } = image;
+		const { ink, width: inkWidth, height: inkHeight } = labels;
+		const read = (x, y) => {
+			const left = Math.floor(x);
+			const top = Math.floor(y);
+			if (left < 0 || top < 0 || left >= inkWidth - 1 || top >= inkHeight - 1) return 0;
+			const i = top * inkWidth + left;
+			const fx = x - left;
+			const upper = ink[i] + (ink[i + 1] - ink[i]) * fx;
+			return upper + (ink[i + inkWidth] + (ink[i + inkWidth + 1] - ink[i + inkWidth]) * fx - upper) * (y - top);
+		};
+		const radius = height / 2;
+		const flat = Math.max(0, width / 2 - radius);
+		const zoom = 1 / (1 + 0.16 * open);
+		const push = radius * 0.42 * open;
+		const dark = bar.dataset.ground === 'dark';
+		const paper = dark ? 20 : 245;
+		const pen = dark ? 255 : 0;
+		const cx = centre.x * density - 0.5;
+		const cy = middle * density - 0.5;
+		for (let y = 0, i = 0; y < height; y++) {
+			const py = y + 0.5 - radius;
+			for (let x = 0; x < width; x++, i += 4) {
+				const px = x + 0.5 - width / 2;
+				const nx = px - Math.max(-flat, Math.min(flat, px));
+				const reach = Math.hypot(nx, py) / radius;
+				if (reach > 1.05) continue;
+				// Giữa kính phóng to, sát viền đẩy ra ngoài và tách màu như thấu kính lớn.
+				const bend = (push * Math.min(1, reach) ** 5) / (reach * radius || 1);
+				const at = (strength) => read(cx + px * zoom + nx * bend * strength, cy + py * zoom + py * bend * strength);
+				const green = at(1);
+				const red = open && reach > 0.5 ? at(0.72) : green;
+				const blue = open && reach > 0.5 ? at(1.28) : green;
+				// Nền trong suốt: độ đặc theo kênh đậm nhất, các kênh kia bù bằng màu nền của thanh.
+				const peak = Math.max(red, green, blue);
+				const cover = peak * Math.min(1, Math.max(0, ((1 - reach) * radius) / (3 * density)));
+				if (!cover) continue;
+				const tone = (value) => paper + ((pen - paper) * value) / peak;
+				data[i] = tone(red);
+				data[i + 1] = tone(green);
+				data[i + 2] = tone(blue);
+				data[i + 3] = cover;
+			}
+		}
+		dropContext.putImageData(image, 0, 0);
+	}
+	const seat = () => ({ x: current.offsetLeft + current.offsetWidth / 2, width: current.offsetWidth });
+	const nearest = (x) => stops.reduce((best, { link }) => (Math.abs(link.offsetLeft + link.offsetWidth / 2 - x) < Math.abs(best.offsetLeft + best.offsetWidth / 2 - x) ? link : best), stops[0].link);
+	function moveDrop(now) {
+		const dt = dropTime ? Math.min(0.05, (now - dropTime) / 1000) : 1 / 60;
+		dropTime = now;
+		const goal = seat();
+		const pulled = hold?.moved;
+		if (pulled) {
+			const ends = [stops[0].link, stops.at(-1).link].map((link) => link.offsetLeft + link.offsetWidth / 2);
+			goal.x = Math.max(ends[0], Math.min(ends[1], hold.x));
+			goal.width = nearest(goal.x).offsetWidth;
+		}
+		spring(centre, goal.x, pulled ? FOLLOW : SLIDE, dt);
+		spring(span, goal.width, SLIDE, dt);
+		const travelling = Math.abs(centre.x - goal.x) > goal.width * 0.06;
+		spring(swell, hold?.open || pulled || travelling ? 1 : 0, SWELL, dt);
+		const resting = !hold && !travelling && Math.abs(centre.x - goal.x) + Math.abs(centre.v) / 20 < 0.3 && Math.abs(span.x - goal.width) < 0.3 && Math.abs(swell.x) + Math.abs(swell.v) / 20 < 0.02;
+		if (resting) return stopDrop();
+		drawDrop();
+		bar.classList.add('flowing');
+		dropFrame = requestAnimationFrame(moveDrop);
+	}
+	function stopDrop() {
+		cancelAnimationFrame(dropFrame);
+		dropFrame = dropTime = 0;
+		bar.classList.remove('flowing');
+	}
+	function startDrop() {
+		if (dropFrame || !labels || calm.matches || opaque.matches) return;
+		dropFrame = requestAnimationFrame(moveDrop);
+	}
 	function placeThumb() {
-		bar.style.setProperty('--x', `${current.offsetLeft}px`);
-		bar.style.setProperty('--w', `${current.offsetWidth}px`);
+		const { x, width } = seat();
+		bar.style.setProperty('--x', `${x - width / 2}px`);
+		bar.style.setProperty('--w', `${width}px`);
+		if (dropFrame) {
+			// Giọt kính đang chạy từ chỗ cũ tới, con trượt phẳng ẩn đi chờ nó.
+			drawDrop();
+			bar.classList.add('flowing');
+			return;
+		}
+		Object.assign(centre, { x, v: 0 });
+		Object.assign(span, { x: width, v: 0 });
+		Object.assign(swell, { x: 0, v: 0 });
+	}
+	function select(link) {
+		if (link === current) return;
+		const first = !current;
+		current?.removeAttribute('aria-current');
+		current = link;
+		current.setAttribute('aria-current', 'true');
+		if (!first) startDrop();
+		placeThumb();
 	}
 	function followSection() {
 		const atEnd = innerHeight + scrollY >= root.scrollHeight - 4;
 		const passed = stops.filter(({ section }) => section.getBoundingClientRect().top <= innerHeight * 0.5);
-		const next = (atEnd ? stops : passed).at(-1)?.link ?? stops[0].link;
-		if (next !== current) {
-			const first = !current;
-			current?.removeAttribute('aria-current');
-			current = next;
-			placeThumb();
-			current.setAttribute('aria-current', 'true');
-			if (!first && !calm.matches) {
-				thumb.animate([{ scale: '1 1' }, { scale: '1.14 0.8', offset: 0.3 }, { scale: '0.97 1.05', offset: 0.7 }, { scale: '1 1' }], { duration: 520, easing: 'ease-out' });
-			}
-		}
+		const seen = (atEnd ? stops : passed).at(-1)?.link ?? stops[0].link;
+		if (seen === chosen) chosen = null;
+		if (!chosen && !hold) select(seen);
 		// Khi cuộn, đèn chạy vòng quanh viền kính.
 		if (!calm.matches) ambient = `${-45 + (scrollY / innerHeight) * 50}deg`;
 		for (const element of glasses) if (!element.classList.contains('lit')) element.style.setProperty('--light', ambient);
 	}
+	function refreshBar() {
+		if (!current) return;
+		stopDrop();
+		captureLabels();
+		placeThumb();
+	}
 	document.fonts.ready.then(() => {
 		followSection();
-		placeThumb();
-		requestAnimationFrame(() => bar.classList.add('ready'));
+		refreshBar();
+	});
+
+	let chosenTimer = 0;
+	const release = () => {
+		clearTimeout(chosenTimer);
+		chosen = null;
+		followSection();
+	};
+	for (const { link } of stops) {
+		link.addEventListener('click', () => {
+			chosen = link;
+			select(link);
+			clearTimeout(chosenTimer);
+			chosenTimer = setTimeout(release, 1500);
+		});
+	}
+	addEventListener('scrollend', () => chosen && release());
+
+	// Kéo giọt kính bằng chuột hoặc ngón tay, thả ở đâu thì tới mục đó.
+	bar.addEventListener('dragstart', (event) => event.preventDefault());
+	bar.addEventListener('pointerdown', (event) => {
+		const link = event.target.closest('a');
+		if (!link || event.button || hold || !event.isPrimary) return;
+		const local = (at) => at.clientX - bar.getBoundingClientRect().left;
+		const start = local(event);
+		hold = { x: start, moved: false, open: link === current };
+		if (hold.open) startDrop();
+		const move = (at) => {
+			hold.x = local(at);
+			if (Math.abs(hold.x - start) > 5) hold.moved = true;
+			if (hold.moved) startDrop();
+		};
+		const end = (at) => {
+			for (const type of ['pointerup', 'pointercancel']) removeEventListener(type, end);
+			removeEventListener('pointermove', move);
+			const { moved, x } = hold;
+			hold = null;
+			if (!moved) return;
+			// Chặn cú bấm mà trình duyệt tự phát ngay sau khi thả.
+			const swallow = (click) => {
+				if (!click.isTrusted) return;
+				click.preventDefault();
+				click.stopPropagation();
+			};
+			bar.addEventListener('click', swallow, true);
+			setTimeout(() => bar.removeEventListener('click', swallow, true));
+			const target = nearest(x);
+			if (at.type === 'pointerup' && target !== current) target.click();
+		};
+		addEventListener('pointermove', move, { passive: true });
+		for (const type of ['pointerup', 'pointercancel']) addEventListener(type, end);
 	});
 
 	// Kính sáng lên dưới con trỏ, viền bắt sáng về phía đó.
@@ -471,7 +776,7 @@
 		}
 	}
 	for (const type of ['scroll', 'resize', 'load']) addEventListener(type, queueGround, { passive: true });
-	new ResizeObserver(() => current && placeThumb()).observe(bar);
+	new ResizeObserver(refreshBar).observe(bar);
 	themeButton.addEventListener('click', queueGround);
 	systemDark.addEventListener('change', queueGround);
 	queueGround();
