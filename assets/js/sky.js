@@ -1,21 +1,18 @@
 import { t } from './theme.js';
-import { dayNumber, feast } from './lunar.js';
+import { dayNumber, feast, hours } from './calendar.js';
 
 // Đèn chiếu lên kính đi theo mặt trời ở Việt Nam: sáng ở bên trái, trưa ở trên đầu, chiều sang phải. Ban đêm là ánh trăng.
 const SUNRISE = 5.75;
 const SUNSET = 18;
 const TIMES = [[6.6, 'buổi sáng', 'morning light'], [12, 'buổi trưa', 'midday light'], [17.2, 'buổi chiều', 'late afternoon light'], [21, 'ban đêm', 'moonlight'], [null, 'giờ hiện tại', 'the light right now']];
-const wanted = parseFloat(new URLSearchParams(location.search).get('gio')); // ?gio=21 để xem thử
-let chosen = wanted >= 0 && wanted < 24 ? wanted : null;
+let chosen = null; // giờ người xem chọn trong bảng lệnh
 let picked = -1;
-const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
 
 export const sky = { x: 0, y: 0, power: 1, night: false, along: 0 };
 const listeners = [];
 export const onSky = (listener) => listeners.push(listener);
 export function readSky() {
-	const [hour, minute] = clock.format(new Date()).split(':').map(Number);
-	const now = chosen ?? hour + minute / 60;
+	const now = chosen ?? hours();
 	const night = now < SUNRISE || now >= SUNSET;
 	const along = night ? ((now - SUNSET + 24) % 24) / (24 - SUNSET + SUNRISE) : (now - SUNRISE) / (SUNSET - SUNRISE);
 	const next = { x: -0.5 + along, y: 0.2 + (night ? 0.3 : 0.36) * Math.sin(Math.PI * along), power: night ? 0.72 : 1, night, along };

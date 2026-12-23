@@ -1,29 +1,24 @@
 import { calm, onTheme, opaque, t } from './theme.js';
 import { ART, GRADIENTS } from './art.js';
 import { BRANCH, drawBranch } from './branch.js';
+import { FEAST_KEYS, feast, feastName, feastText, month, nextDate, readDay } from './calendar.js';
+import { createFireworks } from './fireworks.js';
 import { inkCopy } from './ink.js';
-import { feast, today, yearName } from './lunar.js';
+import { LOOKS } from './looks.js';
+import { PIECES } from './pieces.js';
 import { drawMoon, onSky, sky } from './sky.js';
 import { tilt } from './tilt.js';
 
-// Trang trí theo mùa, tính theo tháng ở Việt Nam. Vật trang trí cùng chất kính trắng đen với chữ:
-// xuân có hoa và cánh đào, hạ có giọt mưa, thu có lá bàng, đông có tuyết. Tết có hoa mai, hoa đào và lồng đèn; Trung thu có trăng và đèn ông sao.
+// Trang trí theo mùa và theo ngày lễ ở Việt Nam, cùng chất kính trắng đen với chữ. Mỗi kiểu được tả trong looks.js.
 const KEY = 'umnuar-season';
-const ORDER = ['xuan', 'ha', 'thu', 'dong', 'tet', 'trungthu'];
-const NAMES = { xuan: ['mùa xuân', 'spring'], ha: ['mùa hạ', 'summer'], thu: ['mùa thu', 'autumn'], dong: ['mùa đông', 'winter'], tet: ['Tết', 'Tết'], trungthu: ['Trung thu', 'Mid-Autumn'] };
-// fall: px mỗi giây; sway: đưa ngang; spin: xoay; tumble: lật nghiêng.
-const LOOKS = {
-	xuan: { shapes: ['petal', 'petal', 'blossom', 'petal'], back: 16, front: 3, fall: [20, 38], wind: -16, sway: 26, spin: 24, tumble: 0.6 },
-	ha: { shapes: ['drop'], back: 0, front: 22, fall: [0, 0] },
-	thu: { shapes: ['leaf'], back: 13, front: 3, fall: [28, 50], wind: -10, sway: 54, spin: 34, tumble: 0.6 },
-	dong: { shapes: ['flake', 'dot', 'star', 'dot'], back: 22, front: 3, fall: [18, 36], wind: 6, sway: 14, spin: 16, tumble: 0.45 },
-	tet: { shapes: ['round', 'petal', 'mai', 'round'], back: 16, front: 3, fall: [20, 38], wind: -16, sway: 26, spin: 24, tumble: 0.6 },
-	trungthu: { shapes: ['leaf', 'dot'], back: 9, front: 1, fall: [22, 40], wind: -10, sway: 44, spin: 30, tumble: 0.6 }
-};
-
-const byMonth = ORDER[Math.floor(((today.month + 10) % 12) / 3)]; // tháng 2 đến 4 là xuân
-const asked = new URLSearchParams(location.search).get('mua'); // ?mua=tet để xem thử
-let season = ORDER.includes(asked) ? asked : (feast?.key ?? byMonth);
+const NAMES = { xuan: ['mùa xuân', 'spring'], ha: ['mùa hạ', 'summer'], thu: ['mùa thu', 'autumn'], dong: ['mùa đông', 'winter'] };
+const ORDER = Object.keys(NAMES);
+const nameOf = (key) => (NAMES[key] ? t(...NAMES[key]) : feastName(key));
+const wanted = new URLSearchParams(location.search).get('mua'); // ?mua=tet để xem thử
+const asked = Object.hasOwn(LOOKS, wanted ?? '') ? wanted : null;
+const natural = () => feast?.key ?? ORDER[Math.floor(((month + 10) % 12) / 3)]; // tháng 2 đến 4 là xuân
+let season = asked ?? natural();
+let chosen = Boolean(asked); // người xem tự chọn thì qua ngày mới cũng giữ nguyên
 let off = false;
 try {
 	off = !asked && localStorage.getItem(KEY) === 'off';
@@ -32,20 +27,40 @@ const listeners = [];
 export const onSeason = (listener) => listeners.push(listener);
 export const seasonName = () => {
 	if (off) return '';
-	if (feast?.key !== season) return t(...NAMES[season]);
-	if (feast.left === 1) return t(`mai là ${NAMES[season][0]}`, `${NAMES[season][1]} is tomorrow`);
-	if (feast.left) return t(`${feast.left} ngày nữa là ${NAMES[season][0]}`, `${NAMES[season][1]} in ${feast.left} days`);
-	return season === 'tet' ? t(`Tết ${yearName(feast.year)[0]}`, `Tết, ${yearName(feast.year)[1]}`) : t(...NAMES[season]);
+	return feast?.key === season ? feastText() : nameOf(season);
 };
 const announce = () => {
 	for (const listener of listeners) listener();
 };
-export function nextSeason() {
-	if (!off) season = ORDER[(ORDER.indexOf(season) + 1) % ORDER.length];
+function show(key) {
+	season = key;
+	chosen = true;
 	off = false;
 	announce();
-	return t(...NAMES[season]);
 }
+export function nextSeason() {
+	show(off && NAMES[season] ? season : ORDER[(ORDER.indexOf(season) + 1) % ORDER.length]);
+	return nameOf(season);
+}
+// Xem thử lần lượt các ngày lễ, bắt đầu từ lễ sắp tới.
+let coming = null;
+export function nextFeast() {
+	coming ??= FEAST_KEYS.map((key) => ({ key, ...nextDate(key) })).sort((a, b) => a.left - b.left);
+	const { key, text } = coming[(coming.findIndex((one) => one.key === season) + 1) % coming.length];
+	show(key);
+	return `${nameOf(key)}, ${text}`;
+}
+// Qua nửa đêm thì trang trí đổi theo ngày mới. Trả về true nếu vừa sang năm mới.
+export function newDay() {
+	const eve = feast?.key === 'nammoi' && feast.left === 1;
+	if (!readDay()) return false;
+	if (!chosen && season !== natural()) season = natural();
+	announce();
+	return eve;
+}
+// Loạt pháo hoa mừng năm mới.
+let volley = () => {};
+export const celebrate = () => volley();
 export function toggleSeason() {
 	off = !off;
 	try {
@@ -82,6 +97,10 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 	branch.className = 'branch';
 	const moon = document.createElement('div');
 	moon.className = 'luna';
+	const canvas = document.createElement('canvas');
+	canvas.className = 'fireworks';
+	canvas.setAttribute('aria-hidden', 'true');
+	let rockets = null;
 	const copies = { branch: null, moon: null };
 	let round = 0;
 	async function copyForLens() {
@@ -93,11 +112,11 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 	}
 	// Trăng đi ngang bầu trời theo giờ, mọc bên trái và lặn bên phải. Rằm tháng tám thì lúc nào cũng có trăng tròn.
 	function placeMoon() {
-		const full = season === 'trungthu';
+		const full = Boolean(look.moon);
 		const shown = !off && (sky.night || full);
 		if (!shown) moon.replaceChildren();
 		else {
-			const along = sky.night ? sky.along : 0.3;
+			const along = (sky.night ? sky.along : 0.3) * (look.piece ? 0.5 : 1); // không đi vào chỗ của hình lớn
 			const small = innerWidth < 760;
 			const width = Math.min(innerWidth * (small ? 0.19 : 0.11), 140) * (full ? 1.5 : 1);
 			moon.style.width = `${width}px`;
@@ -106,8 +125,17 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 			moon.innerHTML = `<svg viewBox="-46.4 -46.4 92.8 92.8" fill="none">${drawMoon(full).replaceAll('ID', id)}</svg>`;
 		}
 	}
+	// Pháo hoa chỉ có ở phần đầu trang.
+	function light() {
+		rockets?.clear();
+		rockets = !off && look.fireworks ? createFireworks(canvas, calmNear) : null;
+		canvas.hidden = !rockets;
+		rockets?.resize(size);
+		volley = () => !calm.matches && rockets?.volley();
+	}
 	function measure() {
 		size = { width: host.clientWidth, height: host.clientHeight };
+		rockets?.resize(size);
 		const area = host.getBoundingClientRect();
 		quiet = [...host.querySelectorAll('.lead, .daily, .topline > *, .lost, h2, .offer, li')].map((element) => {
 			const box = element.getBoundingClientRect();
@@ -128,7 +156,8 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 		item.resting = 0;
 		item.fade = first ? 1 : 0;
 		item.push = { x: 0, y: 0 };
-		if (look !== LOOKS.ha) return;
+		if (look.upright) item.turn = pick(-9, 9);
+		if (!look.rain) return;
 		item.y = pick(0.02, 0.92) * height;
 		item.fade = first ? 1 : 0;
 		item.wait = pick(first ? 0.5 : 2, 9);
@@ -143,7 +172,11 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 		}
 		items = [];
 		if (branched) {
-			branch.innerHTML = off ? '' : `<svg viewBox="0 0 ${BRANCH.width} ${BRANCH.height}" fill="none" stroke-linecap="round" stroke-linejoin="round">${drawBranch(season, ART).replaceAll('ID', id)}</svg>`;
+			const frame = look.piece ? '-150 -150 300 300' : `0 0 ${BRANCH.width} ${BRANCH.height}`;
+			const drawing = off ? '' : look.piece ? PIECES[look.piece]() : look.tree ? drawBranch(look.tree, ART) : '';
+			branch.className = `branch ${look.piece ?? ''} ${look.piece ? 'whole' : ''}`;
+			branch.innerHTML = drawing && `<svg viewBox="${frame}" fill="none" stroke-linecap="round" stroke-linejoin="round">${drawing.replaceAll('ID', id)}</svg>`;
+			light();
 			placeMoon();
 			copyForLens();
 		}
@@ -177,7 +210,7 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 		for (const item of items) {
 			const half = item.size / 2;
 			let pose = `rotate(${item.turn}deg)`;
-			if (look === LOOKS.ha) pose = `scale(${1 - Math.min(0.14, item.speed / 900)}, ${1 + Math.min(0.5, item.speed / 260)})`;
+			if (look.rain) pose = `scale(${1 - Math.min(0.14, item.speed / 900)}, ${1 + Math.min(0.5, item.speed / 260)})`;
 			else {
 				const lean = 1 - item.resting; // đậu xuống thì nằm bẹp
 				pose = `perspective(500px) rotateX(${look.tumble * 62 * Math.sin(item.phase) * lean + 62 * item.resting}deg) rotateY(${look.tumble * 58 * Math.cos(item.phase * 0.8) * lean}deg) ${pose}`;
@@ -231,21 +264,24 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 		for (const item of items) {
 			item.phase += item.rate * dt;
 			if (!item.landed) item.fade = Math.min(1, item.fade + dt * 1.4);
-			(look === LOOKS.ha ? rain : drift)(item, dt, ledge);
+			(look.rain ? rain : drift)(item, dt, ledge);
 			const slow = Math.exp(-dt * 1.8);
 			item.push.x *= slow;
 			item.push.y *= slow;
 			if (item.y > size.height + item.size) place(item);
+			if (item.y < -item.size * 2 && look.upright) item.y = size.height + item.size;
 			if (item.x > size.width + item.size) item.x = -item.size;
 			if (item.x < -item.size * 1.5) item.x = size.width + item.size;
 		}
 		draw();
+		rockets?.step(dt, feast?.key !== season || !feast.left);
 		wake();
 	}
 	// Chỉ chạy khi đang nhìn thấy. Bật giảm chuyển động thì vật trang trí đứng yên.
 	function wake() {
 		if (calm.matches) {
 			for (const item of items) item.fade = 1;
+			rockets?.still();
 			return draw();
 		}
 		if (!frame && seen && items.length && !document.hidden) frame = requestAnimationFrame(step);
@@ -295,7 +331,7 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 			defs.className = 'sprite';
 			defs.innerHTML = `<svg><defs>${GRADIENTS.replaceAll('ID', id)}</defs></svg>`;
 			layers[0].before(defs);
-			if (branched) layers[0].before(moon, branch);
+			if (branched) layers[0].before(moon, canvas, branch);
 			fill();
 		} else wake();
 	}).observe(host);
