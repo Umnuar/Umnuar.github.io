@@ -1,6 +1,6 @@
 import { english, t } from './theme.js';
 import { SITE, play } from './sound.js';
-import { dayNumber } from './lunar.js';
+import { dayNumber } from './calendar.js';
 
 // Mỗi ngày một từ Xơ Đăng, chép từ dữ liệu của Từ Điển Xơ Đăng: [tiếng Việt, tiếng Anh, tiếng Xơ Đăng, mã giọng đọc].
 const WORDS = [

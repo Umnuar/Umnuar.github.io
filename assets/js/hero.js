@@ -2,7 +2,9 @@ import { byId, t } from './theme.js';
 import { showDaily } from './daily.js';
 import { showToast } from './glass.js';
 import { createLens } from './lens.js';
-import { decorate, onSeason, seasonName } from './season.js';
+import { clockText, countdown, feast, secondsLeft } from './calendar.js';
+import { count, setStage, welcome } from './newyear.js';
+import { decorate, newDay, onSeason, seasonName } from './season.js';
 import { readSky } from './sky.js';
 import { askTilt, whenAskNeeded } from './tilt.js';
 
@@ -32,10 +34,10 @@ let pictures = () => [];
 const lens = createLens(hero, { text: 'h1, .lead, .daily-label, .clock', anchor: 'h1', at: [hero.querySelector('h1').dataset.rest ?? 0.675, 0.53], solid: true, picture: () => pictures() });
 
 const clock = byId('clock');
-const timeFormat = new Intl.DateTimeFormat(t('vi-VN', 'en-GB'), { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
 const updateClock = () => {
-	// Màn hẹp không đủ chỗ cho tên mùa.
-	clock.textContent = [t('Việt Nam', 'Vietnam'), timeFormat.format(new Date()), innerWidth >= 760 && seasonName()].filter(Boolean).join(', ');
+	// Màn hẹp không đủ chỗ cho tên mùa, chỉ hiện đồng hồ đếm ngược cuối năm.
+	const eve = innerWidth < 760 && countdown();
+	clock.textContent = eve ? eve + (innerWidth >= 390 ? t(` tới ${feast.year}`, ` to ${feast.year}`) : '') : [innerWidth >= 360 && t('Việt Nam', 'Vietnam'), clockText(), innerWidth >= 760 && seasonName()].filter(Boolean).join(', ');
 };
 updateClock();
 const tick = () => {
@@ -45,5 +47,16 @@ const tick = () => {
 	if (clock.textContent !== before) lens.reread();
 };
 setInterval(tick, 10000);
+setStage(hero, lens.letters);
+// Gọi đúng lúc đồng hồ sang giây mới, để không bỏ sót số nào.
+setTimeout(function second() {
+	if (newDay()) welcome(feast.year);
+	const left = secondsLeft();
+	if (left) {
+		updateClock();
+		count(left);
+	}
+	setTimeout(second, 1004 - (Date.now() % 1000));
+}, 1004 - (Date.now() % 1000));
 onSeason(tick);
 pictures = decorate(hero, { perch: document.querySelector('.bar'), branched: () => lens.reread() });

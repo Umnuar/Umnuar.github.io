@@ -344,7 +344,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		letters = createLetters(
 			host,
 			(swapped) => {
-				if (!gpu || !letters) return;
+				if (!gpu || !letters || letters.staged) return; // đang đếm ngược thì thấu kính ẩn
 				if (swapped) captureScene();
 				gpu.uploadLetters(letters);
 				drawLens();
@@ -458,6 +458,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 	});
 
 	return {
+		letters: () => letters,
 		// Chữ trong vùng chứa vừa đổi.
 		reread() {
 			if (!scene) return;

@@ -68,30 +68,7 @@ export function toLunar(year, month, day) {
 	return { day: today - start + 1, month: lunarMonth, year: lunarYear, leap };
 }
 
-// Hôm nay ở Việt Nam. ?ngay=2027-02-06 để xem thử một ngày khác.
-const asked = /^(\d{4})-(\d\d)-(\d\d)$/.exec(new URLSearchParams(location.search).get('ngay') ?? '');
-const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date()).map(({ type, value }) => [type, Number(value)]));
-export const today = asked ? { year: Number(asked[1]), month: Number(asked[2]), day: Number(asked[3]) } : { year: parts.year, month: parts.month, day: parts.day };
-export const dayNumber = julian(today.year, today.month, today.day);
-const lunarIn = (days) => {
-	const date = new Date(Date.UTC(today.year, today.month - 1, today.day + days));
-	return toLunar(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
-};
-export const lunarToday = lunarIn(0);
-
-// Ngày lễ đang gần: Tết từ 23 tháng Chạp (đưa ông Táo) tới hết mùng bảy (hạ nêu), Trung thu từ mùng tám tới mười sáu tháng tám.
-export const feast = (() => {
-	const { day, month, year, leap } = lunarToday;
-	if (month === 1 && day <= 7) return { key: 'tet', left: 0, year };
-	if (month === 8 && !leap && day >= 8 && day <= 16) return { key: 'trungthu', left: Math.max(0, 15 - day), year };
-	if (month === 12 && day >= 23) {
-		for (let left = 1; left <= 8; left++) {
-			const then = lunarIn(left);
-			if (then.month === 1 && then.day === 1) return { key: 'tet', left, year: then.year };
-		}
-	}
-	return null;
-})();
+// Năm âm lịch, chẳng hạn 2027 là Đinh Mùi.
 const STEMS = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'];
 const BRANCHES = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
 const ANIMALS = ['Monkey', 'Rooster', 'Dog', 'Pig', 'Rat', 'Buffalo', 'Tiger', 'Cat', 'Dragon', 'Snake', 'Horse', 'Goat'];
