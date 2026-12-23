@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>How the Xơ Đăng Dictionary was made · Umnuar</title>
+		<meta name="description" content="Why there is a Vietnamese – Xơ Đăng (Sedang) dictionary that works offline, and what was hard about making it." />
+		<meta property="og:title" content="How the Xơ Đăng Dictionary was made" />
+		<meta property="og:description" content="Why there is a Vietnamese – Xơ Đăng (Sedang) dictionary that works offline, and what was hard about making it." />
+		<meta property="og:type" content="article" />
+		<meta property="og:url" content="https://umnuar.github.io/en/projects/xo-dang-dictionary/" />
+		<meta property="og:site_name" content="Umnuar" />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:locale:alternate" content="vi_VN" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/share/xodang-en.jpg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Xơ Đăng Dictionary and a screenshot of its translator" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="canonical" href="https://umnuar.github.io/en/projects/xo-dang-dictionary/" />
+		<link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/tu-dien-xo-dang/" />
+		<link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/xo-dang-dictionary/" />
+		<link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/tu-dien-xo-dang/" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="../../../assets/images/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="../../../assets/images/apple-touch-icon.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
+		<link rel="stylesheet" href="../../../assets/css/main.css" />
+		<script src="../../../assets/js/story.js" type="module"></script>
+	</head>
+	<body class="story">
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
+			<defs id="glass-filters"></defs>
+		</svg>
+
+		<a class="skip" href="#story">Skip to content</a>
+
+		<nav class="glass bar" aria-label="Main">
+			<span class="thumb" aria-hidden="true"></span>
+			<span class="drop" aria-hidden="true"><canvas></canvas></span>
+			<a href="../../">Umnuar</a>
+			<a href="../../#projects" aria-current="true">Projects</a>
+			<a href="../../#contact">Contact</a>
+			<button type="button" id="theme-toggle" aria-label="Switch between light and dark" hidden>
+				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+			</button>
+		</nav>
+
+		<div class="topline"><a href="../../">Umnuar</a><div class="tools"><a href="../../../du-an/tu-dien-xo-dang/" lang="vi" hreflang="vi">Tiếng Việt</a><button type="button" class="quick" id="open-palette" hidden>Search <kbd>Ctrl K</kbd></button></div></div>
+		<main id="story">
+			<div class="cover frame-xodang">
+				<picture>
+					<source media="(max-width: 760px) and (orientation: portrait)" srcset="../../../assets/images/xodang-phone.webp" width="1170" height="2532" />
+					<img src="../../../assets/images/xodang.webp" alt="The translator turning the Vietnamese “đi học” (go to school) into Xơ Đăng" width="2000" height="1250" />
+				</picture>
+			</div>
+			<header class="opening">
+				<h1>Xơ Đăng Dictionary</h1>
+				<p class="lead">Look up and translate both ways between Vietnamese and Xơ Đăng, with native voices, even offline.</p>
+				<div class="actions"><a class="glass pill" href="https://umnuar.github.io/xodang/">Open dictionary</a><a class="glass pill" href="https://github.com/Umnuar/xodang">Source code</a></div>
+			</header>
+			<section class="part">
+				<h2>Why it exists</h2>
+				<div>
+					<p>Xơ Đăng, also written Sedang, is the language of the Xơ Đăng people in Vietnam’s Central Highlands. Young people use Vietnamese more and more, at school and at home, and digital material in Xơ Đăng is very rare. During the research for the dictionary, neither Google Translate nor the big collections of paired sentences, such as OPUS and Tatoeba, covered the language.</p>
+					<p>Many learners also have older phones and patchy internet. So the app had to be light, free and usable without a connection.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>One word, many spellings</h2>
+				<div>
+					<p>Each area writes its vowels differently. Documents from Đăk Tô and from Tu Mơ Rông may spell the same word in two ways. If the app only compared letters, someone typing one spelling would never find a word stored in the other.</p>
+					<dl class="pairs" lang="sed"><div><dt>oăng</dt><dd>óang</dd></div><div><dt>eăng</dt><dd>éang</dd></div><div><dt>iâng</dt><dd>íêng</dd></div><div><dt>uăn</dt><dd>úan</dd></div><div><dt>ƀ</dt><dd>'b</dd></div></dl>
+					<p>The dictionary links these pairs, so either spelling finds the word. Vietnamese proper names are left as they are.</p>
+				</div>
+			</section>
+			<figure><img src="../../../assets/images/xodang-quiz.webp" alt="The practice page with topics such as family, animals and food" width="2000" height="1250" loading="lazy" /></figure>
+			<section class="part">
+				<h2>The greeting that went wrong</h2>
+				<div>
+					<p>The first version translated word by word. Given “xin chào”, which means hello, it read “xin” as “to ask for something”, and the whole greeting came out wrong.</p>
+					<p>Fixing that one phrase would have been quick, but the next one would break too. So the translator was rebuilt: it looks for the whole sentence first, then the longest phrase, and only then single words. When online, people can ask AI to smooth out longer passages.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Voices that had to be small</h2>
+				<div>
+					<p>More than 1,260 native recordings started out at over 40 MB. A tool written in Rust squeezes them to about 8 MB and packs them into one file. Learners download it once to listen offline, and later only fetch what changed.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Still unfinished</h2>
+				<div>
+					<p>Translating full sentences is still uneven, because there are few example sentences to learn from. Some of the newer entries are also waiting for a final check by native speakers. Anyone who speaks Xơ Đăng can add words and record them right in the app.</p>
+				</div>
+			</section>
+		</main>
+		<footer class="flip next">
+			<p class="soft">Next story</p>
+			<h2><a href="../hoc-may/">Học Mây</a></h2>
+		</footer>
+	</body>
+</html>

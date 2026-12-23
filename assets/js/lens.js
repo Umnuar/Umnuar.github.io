@@ -1,4 +1,4 @@
-import { byId, calm, density, drawText, graphics, isDark, onTheme } from './theme.js';
+import { byId, calm, density, drawText, graphics, isDark, onTheme, t } from './theme.js';
 import { createLetters } from './letters.js';
 
 const TIME_ZONE = 'Asia/Ho_Chi_Minh';
@@ -293,9 +293,9 @@ function refreshLens() {
 	letters?.resize();
 	captureScene();
 	buildLens();
-	// Chưa ai chạm vào thì kính nằm trên chữ “u” của tên.
+	// Chưa ai chạm vào thì kính nằm trên chữ “u” của tên. Trang 404 đặt chỗ khác bằng data-rest.
 	const name = hero.querySelector('h1');
-	rest = { x: sizes.width * 0.675 - sizes.lens / 2, y: name.offsetTop + name.offsetHeight * 0.53 - sizes.lens / 2 };
+	rest = { x: sizes.width * (name.dataset.rest ?? 0.675) - sizes.lens / 2, y: name.offsetTop + name.offsetHeight * 0.53 - sizes.lens / 2 };
 	if (!position) lens.style.transform = `translate(${rest.x}px, ${rest.y}px)`;
 	drawLens();
 }
@@ -402,9 +402,9 @@ addEventListener('resize', () => {
 
 // Giờ Việt Nam.
 const clock = byId('clock');
-const timeFormat = new Intl.DateTimeFormat('vi-VN', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
+const timeFormat = new Intl.DateTimeFormat(t('vi-VN', 'en-GB'), { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
 const updateClock = () => {
-	clock.textContent = `Việt Nam, ${timeFormat.format(new Date())}`;
+	clock.textContent = `${t('Việt Nam', 'Vietnam')}, ${timeFormat.format(new Date())}`;
 };
 updateClock();
 setInterval(() => {

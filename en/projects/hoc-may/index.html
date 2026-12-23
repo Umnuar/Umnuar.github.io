@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>How Học Mây was made · Umnuar</title>
+		<meta name="description" content="How Học Mây marks English dictation, and how it runs without a server." />
+		<meta property="og:title" content="How Học Mây was made" />
+		<meta property="og:description" content="How Học Mây marks English dictation, and how it runs without a server." />
+		<meta property="og:type" content="article" />
+		<meta property="og:url" content="https://umnuar.github.io/en/projects/hoc-may/" />
+		<meta property="og:site_name" content="Umnuar" />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:locale:alternate" content="vi_VN" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/share/hoc-may-en.jpg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Học Mây and a screenshot of its lesson list" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="canonical" href="https://umnuar.github.io/en/projects/hoc-may/" />
+		<link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/hoc-may/" />
+		<link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/hoc-may/" />
+		<link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/hoc-may/" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="../../../assets/images/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="../../../assets/images/apple-touch-icon.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
+		<link rel="stylesheet" href="../../../assets/css/main.css" />
+		<script src="../../../assets/js/story.js" type="module"></script>
+	</head>
+	<body class="story">
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
+			<defs id="glass-filters"></defs>
+		</svg>
+
+		<a class="skip" href="#story">Skip to content</a>
+
+		<nav class="glass bar" aria-label="Main">
+			<span class="thumb" aria-hidden="true"></span>
+			<span class="drop" aria-hidden="true"><canvas></canvas></span>
+			<a href="../../">Umnuar</a>
+			<a href="../../#projects" aria-current="true">Projects</a>
+			<a href="../../#contact">Contact</a>
+			<button type="button" id="theme-toggle" aria-label="Switch between light and dark" hidden>
+				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+			</button>
+		</nav>
+
+		<div class="topline"><a href="../../">Umnuar</a><div class="tools"><a href="../../../du-an/hoc-may/" lang="vi" hreflang="vi">Tiếng Việt</a><button type="button" class="quick" id="open-palette" hidden>Search <kbd>Ctrl K</kbd></button></div></div>
+		<main id="story">
+			<div class="cover frame-hoc-may">
+				<picture>
+					<source media="(max-width: 760px) and (orientation: portrait)" srcset="../../../assets/images/hoc-may-phone.webp" width="1170" height="2532" />
+					<img src="../../../assets/images/hoc-may.webp" alt="The dictation topics page of Học Mây" width="2000" height="1250" />
+				</picture>
+			</div>
+			<header class="opening">
+				<h1>Học Mây</h1>
+				<p class="lead">Hear one English sentence, type every word of it correctly, then move on to the next.</p>
+				<div class="actions"><a class="glass pill" href="https://umnuar.github.io/hoc-may/">Start learning</a><a class="glass pill" href="https://github.com/Umnuar/hoc-may">Source code</a></div>
+			</header>
+			<section class="part">
+				<h2>The idea</h2>
+				<div>
+					<p>Listen to a whole recording once and it is easy to think you understood it. Typing each sentence back shows where you didn’t. Học Mây splits every lesson into short sentences: 26 listening lessons with 110 sentences, from level A1 to C2.</p>
+					<p>The writing half goes the other way: read a sentence in Vietnamese, then write it in English.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Marking without nitpicking</h2>
+				<div>
+					<p>A learner who heard it right but forgot a capital letter or a full stop is still right. So marking ignores capitals and punctuation and only compares words.</p>
+					<p>When something is wrong, it stops at the first wrong word, shows that word and hides the rest. You get just enough of a hint to listen again, without seeing the whole sentence.</p>
+				</div>
+			</section>
+			<figure><img src="../../../assets/images/hoc-may-dictation.webp" alt="The First Snowfall lesson marking the third word as wrong and revealing the word November" width="2000" height="1250" loading="lazy" /></figure>
+			<section class="part">
+				<h2>Always knowing which sentence is playing</h2>
+				<div>
+					<p>Each sentence is its own audio file, and the full lesson is one file joined from them. Joining them also records when each sentence starts, so the transcript lights up the one being read.</p>
+					<p>The voice is synthetic and saved ahead of time as MP3, so it sounds the same on every device.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>No server</h2>
+				<div>
+					<p>The public site lives on GitHub Pages, which can only serve static files. So marking happens right in the browser, and progress is saved there too. You don’t need an account, but if you clear your browser data your progress goes with it.</p>
+				</div>
+			</section>
+		</main>
+		<footer class="flip next">
+			<p class="soft">Next story</p>
+			<h2><a href="../agent-rules/">agent-rules</a></h2>
+		</footer>
+	</body>
+</html>

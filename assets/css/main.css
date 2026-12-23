@@ -140,7 +140,9 @@ img { display: block; width: 100%; height: auto; }
 .topline { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
 /* Nằm trên thấu kính để bấm được khi kính đi theo con trỏ. */
 .quick { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; }
-.quick:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.tools { position: relative; z-index: 1; display: flex; align-items: center; gap: clamp(18px, 2.4vw, 32px); }
+.tools a { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+.quick:hover, .tools a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 kbd { padding: 2px 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--soft); font: 500 0.82em/1.5 'Inter Tight', system-ui, sans-serif; }
 .clock { min-height: 1.55em; color: var(--soft); font-variant-numeric: tabular-nums; }
 .lead { max-width: 30ch; font-size: clamp(1.2rem, 1.9vw, 1.65rem); line-height: 1.35; }
@@ -246,6 +248,11 @@ mark { background: none; color: inherit; text-decoration: underline; text-decora
 .bead span { color: #000; font-weight: 600; font-size: 1rem; white-space: nowrap; opacity: 0; transition: opacity 0.15s; }
 .bead.named { background: rgb(255 255 255 / 0.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .bead.named span { opacity: 1; }
+
+/* Trang 404 */
+.lost { position: relative; }
+.lost .soft { margin-top: 10px; }
+.lost .actions { margin-top: 28px; }
 
 /* Trang kể chuyện */
 .story > .topline { padding: 16px var(--gutter); font-weight: 600; }

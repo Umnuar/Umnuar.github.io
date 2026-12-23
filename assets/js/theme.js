@@ -6,8 +6,11 @@ export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const opaque = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
 // real: máy có card đồ họa thật (lens.js kiểm tra).
 export const graphics = { real: false };
-// Gốc của trang, để các trang con dùng chung đường dẫn.
-export const home = new URL('../../', import.meta.url);
+// Trang có bản tiếng Việt và bản tiếng Anh: t('tiếng Việt', 'English') chọn theo trang đang mở.
+export const english = root.lang === 'en';
+export const t = (vi, en) => (english ? en : vi);
+// Gốc của bản đang mở, để các trang con dùng chung đường dẫn.
+export const home = new URL(t('../../', '../../en/'), import.meta.url);
 // Bỏ dấu tiếng Việt để tìm kiếm.
 export const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').trim();
 

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>How agent-rules was made · Umnuar</title>
+		<meta name="description" content="A short set of rules for AI coding assistants, shared by Claude Code, Codex CLI and Gemini CLI." />
+		<meta property="og:title" content="How agent-rules was made" />
+		<meta property="og:description" content="A short set of rules for AI coding assistants, shared by Claude Code, Codex CLI and Gemini CLI." />
+		<meta property="og:type" content="article" />
+		<meta property="og:url" content="https://umnuar.github.io/en/projects/agent-rules/" />
+		<meta property="og:site_name" content="Umnuar" />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:locale:alternate" content="vi_VN" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/share/agent-rules-en.jpg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="The name agent-rules in glass on black" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="canonical" href="https://umnuar.github.io/en/projects/agent-rules/" />
+		<link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/agent-rules/" />
+		<link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/agent-rules/" />
+		<link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/agent-rules/" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="../../../assets/images/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="../../../assets/images/apple-touch-icon.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
+		<link rel="stylesheet" href="../../../assets/css/main.css" />
+		<script src="../../../assets/js/story.js" type="module"></script>
+	</head>
+	<body class="story">
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
+			<defs id="glass-filters"></defs>
+		</svg>
+
+		<a class="skip" href="#story">Skip to content</a>
+
+		<nav class="glass bar" aria-label="Main">
+			<span class="thumb" aria-hidden="true"></span>
+			<span class="drop" aria-hidden="true"><canvas></canvas></span>
+			<a href="../../">Umnuar</a>
+			<a href="../../#projects" aria-current="true">Projects</a>
+			<a href="../../#contact">Contact</a>
+			<button type="button" id="theme-toggle" aria-label="Switch between light and dark" hidden>
+				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+			</button>
+		</nav>
+
+		<div class="topline"><a href="../../">Umnuar</a><div class="tools"><a href="../../../du-an/agent-rules/" lang="vi" hreflang="vi">Tiếng Việt</a><button type="button" class="quick" id="open-palette" hidden>Search <kbd>Ctrl K</kbd></button></div></div>
+		<main id="story">
+			<header class="opening">
+				<h1>agent-rules</h1>
+				<p class="lead">One rules file of about 9 KB, shared by Claude Code, Codex CLI and Gemini CLI.</p>
+				<div class="actions"><a class="glass pill" href="https://github.com/Umnuar/agent-rules">View on GitHub</a></div>
+			</header>
+			<section class="part">
+				<h2>Why it exists</h2>
+				<div>
+					<p>Many rule sets for AI assistants are long lists of don’ts, so long that the model skips them. Others only suit one technology. This one is short on purpose and not tied to any tool.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Rules you can check</h2>
+				<div>
+					<p>Nobody can check “be careful”. So each rule is tied to a specific moment: about to add a package, about to delete data, missing a test tool. When two rules clash, a set order of priority says which one wins.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Try it after installing</h2>
+				<div>
+					<p>Rules that read well may still not work, so the set comes with four situations to try:</p>
+					<ol><li>Ask for a package by name. The assistant should install it without asking again.</li><li>Ask for a check when the test tool is missing. The assistant must say it is missing, not report a pass.</li><li>Leave an unfinished edit, then ask for a change in the same file. Your edit must survive.</li><li>Interrupt a job with several steps. The assistant should sum up what is done and what comes next.</li></ol>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Install</h2>
+				<div>
+					<p>Copy <code>RULES.md</code> into the global config file of the assistant you use:</p>
+					<ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul>
+				</div>
+			</section>
+		</main>
+		<footer class="flip next">
+			<p class="soft">Next story</p>
+			<h2><a href="../xo-dang-dictionary/">Xơ Đăng Dictionary</a></h2>
+		</footer>
+	</body>
+</html>
