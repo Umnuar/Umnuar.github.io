@@ -421,6 +421,7 @@ export function createLens(host, { text, anchor, at, solid = false }) {
 		enter() {
 			if (!rest || calm.matches || position) return;
 			position = { x: -sizes.lens * 1.2, y: rest.y };
+			lens.style.transform = `translate(${position.x}px, ${position.y}px)`;
 			target = { ...rest };
 			wakeLens();
 		},
