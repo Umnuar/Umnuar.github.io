@@ -167,13 +167,11 @@ kbd { padding: 2px 8px; border: 1px solid var(--line); border-radius: 7px; color
 /* Trang trí theo mùa (season.js): một lớp sau chữ, một lớp trước mặt kính. */
 .hero, .hero ~ footer, footer:has(.finale) { isolation: isolate; }
 footer:has(.finale) { position: relative; overflow: clip; }
-.season { --deep: light-dark(#262626, #c4c4c4); position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.season { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .season.front { z-index: 0; }
-.flip .season, .flip > .sprite { --deep: light-dark(#c4c4c4, #262626); }
-.sprite { --deep: light-dark(#262626, #c4c4c4); }
 .season > div { position: absolute; left: 0; top: 0; aspect-ratio: 1; opacity: 0; will-change: transform; transition: opacity 0.12s linear; }
 /* Cành cây lấp khoảng trống bên phải; màn hẹp thì ở khoảng trống phía trên. */
-.branch { --deep: light-dark(#262626, #c4c4c4); position: absolute; z-index: -1; right: 0; bottom: 8svh; width: min(46vw, 90svh, 840px); aspect-ratio: 640 / 300; pointer-events: none; animation: appear 0.9s both, breeze 9s infinite ease-in-out alternate; transform-origin: 100% 12%; }
+.branch { position: absolute; z-index: -1; right: 0; bottom: 8svh; width: min(46vw, 90svh, 840px); aspect-ratio: 640 / 300; pointer-events: none; animation: appear 0.9s both, breeze 9s infinite ease-in-out alternate; transform-origin: 100% 12%; }
 /* Hình lớn của ngày lễ (pieces.js) đứng thay chỗ cành cây. */
 .whole { right: calc(var(--gutter) + 2vw); width: min(28vw, 52svh, 420px); aspect-ratio: 1; transform-origin: 50% 0; }
 .drum { transform-origin: 50% 50%; animation: appear 0.9s both, turn 240s infinite linear reverse; }
@@ -190,7 +188,7 @@ footer:has(.finale) { position: relative; overflow: clip; }
 @keyframes swing { from { rotate: -4deg; } to { rotate: 4deg; } }
 /* Trăng đêm: phần tối vẫn thấy mờ như trăng thật. */
 .luna { --deep: light-dark(#262626, #c4c4c4); --dim: light-dark(#4a4a4a, #1c1c1c); position: absolute; z-index: -1; aspect-ratio: 1; pointer-events: none; border-radius: 50%; }
-.luna:has(svg) { box-shadow: 0 0 70px light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.22)); animation: appear 0.9s both; }
+.luna:has(svg) { box-shadow: 0 0 70px light-dark(rgb(240 190 90 / 0.35), rgb(255 226 150 / 0.28)); animation: appear 0.9s both; }
 .branch svg, .luna svg, .season svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* Dự án */

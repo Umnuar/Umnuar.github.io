@@ -1,5 +1,6 @@
 import { calm, onTheme, opaque, t } from './theme.js';
-import { ART, GRADIENTS } from './art.js';
+import { make } from './art.js';
+import { gradientsFor } from './colors.js';
 import { BRANCH, drawBranch } from './branch.js';
 import { FEAST_KEYS, feast, feastName, feastText, month, nextDate, readDay } from './calendar.js';
 import { createFireworks } from './fireworks.js';
@@ -9,7 +10,7 @@ import { PIECES } from './pieces.js';
 import { drawMoon, onSky, sky } from './sky.js';
 import { tilt } from './tilt.js';
 
-// Trang trí theo mùa và theo ngày lễ ở Việt Nam, cùng chất kính trắng đen với chữ. Mỗi kiểu được tả trong looks.js.
+// Trang trí theo mùa và theo ngày lễ ở Việt Nam, chất kính có màu, nổi trên trang trắng đen. Mỗi kiểu được tả trong looks.js.
 const KEY = 'umnuar-season';
 const NAMES = { xuan: ['mùa xuân', 'spring'], ha: ['mùa hạ', 'summer'], thu: ['mùa thu', 'autumn'], dong: ['mùa đông', 'winter'] };
 const ORDER = Object.keys(NAMES);
@@ -110,7 +111,7 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 	let round = 0;
 	async function copyForLens() {
 		const turn = ++round;
-		const [ofBranch, ofMoon] = await Promise.all([branch, moon].map((element) => inkCopy(element, id)));
+		const [ofBranch, ofMoon] = await Promise.all([branch, moon].map((element) => inkCopy(element)));
 		if (turn !== round) return;
 		Object.assign(copies, { branch: ofBranch, moon: ofMoon });
 		branched();
@@ -133,10 +134,20 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 	// Pháo hoa chỉ có ở phần đầu trang.
 	function light() {
 		rockets?.clear();
-		rockets = !off && look.fireworks ? createFireworks(canvas, calmNear) : null;
+		rockets = !off && look.fireworks ? createFireworks(canvas, calmNear, look.fireworks) : null;
 		canvas.hidden = !rockets;
 		rockets?.resize(size);
 		volley = () => !calm.matches && rockets?.volley();
+	}
+	// Gradient dùng chung cho mọi hình ở đây, thêm dần theo màu nào được dùng tới.
+	const defs = document.createElement('div');
+	defs.className = 'sprite';
+	defs.innerHTML = '<svg><defs></defs></svg>';
+	const known = new Set();
+	function own(markup) {
+		const mine = markup.replaceAll('ID', id);
+		defs.querySelector('defs').insertAdjacentHTML('beforeend', gradientsFor(mine, known));
+		return mine;
 	}
 	function measure() {
 		size = { width: host.clientWidth, height: host.clientHeight };
@@ -179,9 +190,9 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 		items = [];
 		if (branched) {
 			const frame = look.piece ? '-150 -150 300 300' : `0 0 ${BRANCH.width} ${BRANCH.height}`;
-			const drawing = off ? '' : look.piece ? PIECES[look.piece]() : look.tree ? drawBranch(look.tree, ART) : '';
+			const drawing = off ? '' : look.piece ? PIECES[look.piece]() : look.tree ? drawBranch(look.tree) : '';
 			branch.className = `branch ${look.piece ?? ''} ${look.piece ? 'whole' : ''}`;
-			branch.innerHTML = drawing && `<svg viewBox="${frame}" fill="none" stroke-linecap="round" stroke-linejoin="round">${drawing.replaceAll('ID', id)}</svg>`;
+			branch.innerHTML = drawing && `<svg viewBox="${frame}" fill="none" stroke-linecap="round" stroke-linejoin="round">${own(drawing)}</svg>`;
 			light();
 			placeMoon();
 			copyForLens();
@@ -191,14 +202,15 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 		layers.forEach((layer, depth) => {
 			const count = Math.round((depth ? look.front : look.back) * share * (small ? 0.62 : 1));
 			for (let i = 0; i < count; i++) {
-				const shape = look.shapes[i % look.shapes.length];
+				const name = look.shapes[i % look.shapes.length];
+				const shape = name.split(':')[0];
 				const far = !depth && i % 2 === 1; // một nửa lớp sau ở xa hơn: nhỏ, mờ và chậm
 				let width = depth ? pick(74, 116) : far ? pick(20, 30) : pick(36, 58);
 				if (shape === 'dot') width *= 0.42;
 				if (shape === 'drop') width = pick(13, 30) * (i % 5 === 0 ? 1.8 : 1);
 				if (small) width *= 0.8;
 				const element = document.createElement('div');
-				element.innerHTML = `<svg viewBox="-50 -50 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">${ART[shape].replaceAll('ID', id)}</svg>`;
+				element.innerHTML = `<svg viewBox="-50 -50 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">${own(make(name))}</svg>`;
 				element.style.width = `${width}px`;
 				const blur = shape === 'drop' ? 0 : depth ? 2.5 : far ? 0.8 : 0;
 				if (blur) element.style.filter = `blur(${blur}px)`;
@@ -333,9 +345,6 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 		if (!seen) return sleep();
 		measure();
 		if (!look) {
-			const defs = document.createElement('div');
-			defs.className = 'sprite';
-			defs.innerHTML = `<svg><defs>${GRADIENTS.replaceAll('ID', id)}</defs></svg>`;
 			layers[0].before(defs);
 			if (branched) layers[0].before(moon, canvas, branch);
 			fill();

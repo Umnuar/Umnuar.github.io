@@ -39,8 +39,8 @@ export function drawMoon(full) {
 	const part = waxing ? age : 1 - age;
 	const bulge = (46 * Math.abs(Math.cos(2 * Math.PI * part))).toFixed(1);
 	const lit = `M0 -46A46 46 0 0 1 0 46A${bulge} 46 0 0 ${part > 0.25 ? 1 : 0} 0 -46Z`;
-	const craters = [[-14, -16, 9], [12, -24, 5], [18, 4, 11], [-8, 14, 6], [-26, 4, 5], [4, 32, 7], [26, 22, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000" opacity="0.11" /><circle cx="${x + 0.8}" cy="${y + 1}" r="${r - 0.6}" stroke="#fff" stroke-width="0.7" opacity="0.5" />`).join('');
-	return `<defs><radialGradient id="ID-moon" cx="0.4" cy="0.34" r="0.75"><stop offset="0" stop-color="#fff" /><stop offset="0.6" stop-color="#e4e4e4" /><stop offset="1" stop-color="#9c9c9c" /></radialGradient><clipPath id="ID-lit"><path d="${lit}" /></clipPath></defs>
+	const craters = [[-14, -16, 9], [12, -24, 5], [18, 4, 11], [-8, 14, 6], [-26, 4, 5], [4, 32, 7], [26, 22, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a86a12" opacity="0.2" /><circle cx="${x + 0.8}" cy="${y + 1}" r="${r - 0.6}" stroke="#fff" stroke-width="0.7" opacity="0.5" />`).join('');
+	return `<defs><radialGradient id="ID-moon" cx="0.4" cy="0.34" r="0.75"><stop offset="0" stop-color="#fffef4" /><stop offset="0.55" stop-color="${full ? '#ffdf86' : '#fbeec4'}" /><stop offset="1" stop-color="${full ? '#e09a2c' : '#d2b273'}" /></radialGradient><clipPath id="ID-lit"><path d="${lit}" /></clipPath></defs>
 		<circle r="46" fill="var(--dim)" stroke="var(--deep)" stroke-width="0.8" stroke-opacity="0.6" />
 		<g transform="${waxing ? '' : 'scale(-1 1)'}"><g clip-path="url(#ID-lit)"><circle r="46" fill="url(#ID-moon)" />${craters}</g></g>`;
 }

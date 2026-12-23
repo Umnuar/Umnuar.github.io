@@ -1,3 +1,6 @@
+import { make } from './art.js';
+import { tint } from './colors.js';
+
 // Một cành cây kính đi qua bốn mùa: xuân nở hoa, hạ đầy lá đọng mưa, thu còn vài lá, đông phủ tuyết.
 // Ngày lễ thì treo thêm lồng đèn, đèn ông sao hay quả cầu Giáng sinh (looks.js).
 // Vẽ trong khung 640 × 300, gốc cành ở mép phải.
@@ -69,48 +72,48 @@ function needles(limb, random) {
 	return strokes.join('');
 }
 
-// tree: steps: số hoa lá trên mỗi nhánh; bloom: các loại hoa; leaves: có lá (droop: lá rũ, dew: đọng mưa); needles: lá thông; snow: phủ tuyết; lamps: đồ treo [hình, nhánh, vị trí, cỡ].
-export function drawBranch(tree, art) {
-	const { steps, bloom = [], leaves = false, droop = false, lamps = [] } = tree;
+// tree: steps: số hoa lá trên mỗi nhánh; bloom: các loại hoa; bud: nụ; leaves: các loại lá (droop: lá rũ, dew: đọng mưa); needles: lá thông; snow: phủ tuyết; lamps: đồ treo [hình, nhánh, vị trí, cỡ].
+export function drawBranch(tree) {
+	const { steps, bloom = [], leaves = [], droop = false, lamps = [] } = tree;
 	const random = seeded(77);
-	const wood = LIMBS.map((limb) => `<path d="${outline(limb)}" fill="url(#ID-wood)" stroke="var(--deep)" stroke-width="1" /><path d="M${Array.from({ length: 13 }, (_, i) => at(limb, i / 12)).map(([x, y], i) => `${n(x)} ${n(y - thick(limb, i / 12) * 0.2)}`).join('L')}" stroke="#fff" stroke-width="1.6" opacity="0.75" />`).join('');
+	const wood = tint('wood', LIMBS.map((limb) => `<path d="${outline(limb)}" fill="url(#ID-wood)" stroke="var(--deep)" stroke-width="1" /><path d="M${Array.from({ length: 13 }, (_, i) => at(limb, i / 12)).map(([x, y], i) => `${n(x)} ${n(y - thick(limb, i / 12) * 0.2)}`).join('L')}" stroke="var(--lit)" stroke-width="1.6" opacity="0.85" />`).join(''));
 	let back = '';
 	let front = '';
-	const put = (shape, x, y, angle, scale, base = 0) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(angle)}) scale(${scale.toFixed(2)}) translate(0 ${-base})">${art[shape]}</g>`;
+	const put = (shape, x, y, angle, scale, base = 0) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(angle)}) scale(${scale.toFixed(2)}) translate(0 ${-base})">${make(shape)}</g>`;
 	LIMBS.forEach((limb, index) => {
 		for (let i = 0; i < steps; i++) {
 			const t = Math.min(1, (index ? 0.3 : 0.45) + ((i + 0.3 + random() * 0.6) / steps) * (index ? 0.72 : 0.55));
 			const [x, y] = at(limb, t);
 			const along = (heading(limb, t) * 180) / Math.PI + 90;
 			const side = i % 2 ? 1 : -1;
-			if (bloom.length && !(leaves && i % 2)) {
+			if (bloom.length && !(leaves.length && i % 2)) {
 				const away = (random() - 0.5) * 26;
-				const piece = put(random() < 0.2 ? 'bud' : bloom[i % bloom.length], x + away * 0.4, y + away, random() * 360, 0.3 + random() * 0.26);
+				const piece = put(random() < 0.2 ? tree.bud : bloom[i % bloom.length], x + away * 0.4, y + away, random() * 360, 0.3 + random() * 0.26);
 				if (random() < 0.4) back += piece;
 				else front += piece;
 			} else {
 				const angle = droop ? 180 + side * (14 + random() * 26) : along + side * (28 + random() * 40);
-				const piece = put('leaf', x, y, angle, 0.5 + random() * 0.32, 47);
+				const piece = put(leaves[(i + index) % leaves.length], x, y, angle, 0.5 + random() * 0.32, 47);
 				if (random() < 0.45) back += piece;
 				else front += piece;
 			}
 		}
 		if (tree.dew && index % 2) {
 			const [x, y] = at(limb, 0.97);
-			front += put('drop', x, y + 12, 0, 0.17) + put('drop', x + 26, y + 2, 0, 0.12);
+			front += put('drop:water', x, y + 12, 0, 0.17) + put('drop:water', x + 26, y + 2, 0, 0.12);
 		}
 		if (tree.needles) {
 			const strokes = needles(limb, random);
-			front += `<path d="${strokes}" stroke="var(--deep)" stroke-width="1.7" opacity="0.9" /><path d="${strokes}" stroke="#fff" stroke-width="0.5" transform="translate(-0.6 -0.6)" opacity="0.75" />`;
+			front += tint('green', `<path d="${strokes}" stroke="var(--deep)" stroke-width="2" /><path d="${strokes}" stroke="var(--main)" stroke-width="0.8" transform="translate(-0.6 -0.6)" />`);
 		}
 		if (tree.snow) {
-			for (const [from, to] of index ? [[0.04, 0.96]] : [[0, 0.56], [0.62, 1]]) front += `<path d="${snow(limb, from, to, index * 1.7 + from * 9)}" fill="url(#ID-snow)" stroke="var(--deep)" stroke-width="1.2" stroke-opacity="0.55" />`;
+			for (const [from, to] of index ? [[0.04, 0.96]] : [[0, 0.56], [0.62, 1]]) front += tint('ice', `<path d="${snow(limb, from, to, index * 1.7 + from * 9)}" fill="url(#ID-snow)" stroke="var(--deep)" stroke-width="1.2" stroke-opacity="0.6" />`);
 		}
 	});
 	// Đèn treo trên cành, mỗi chiếc đung đưa một nhịp.
 	lamps.forEach(([shape, limb, t, scale], index) => {
 		const [x, y] = at(LIMBS[limb], t);
-		front += `<g transform="translate(${n(x)} ${n(y)}) scale(${scale})"><g class="hang" style="animation-delay: ${-index * 1.3}s">${art[shape]}</g></g>`;
+		front += `<g transform="translate(${n(x)} ${n(y)}) scale(${scale})"><g class="hang" style="animation-delay: ${-index * 1.3}s">${make(shape)}</g></g>`;
 	});
 	return back + wood + front;
 }

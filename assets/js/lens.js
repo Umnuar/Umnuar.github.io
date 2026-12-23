@@ -39,6 +39,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		canvas.height = Math.round(area.height * density);
 		const context = canvas.getContext('2d', { willReadFrequently: !gpu });
 		context.scale(density, density);
+		context.fillStyle = dark() ? '#fff' : '#000';
 		const regions = []; // chỉ quét quanh các dòng chữ, bỏ qua khoảng trống
 		for (const element of host.querySelectorAll(text)) {
 			// Khối chữ 3D được chép sang riêng.
@@ -55,7 +56,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		}
 		for (const behind of picture()) {
 			context.globalAlpha = 1;
-			context.drawImage(behind.canvas, behind.x, behind.y, behind.width, behind.height);
+			context.drawImage(gpu ? behind.canvas : behind.mono(), behind.x, behind.y, behind.width, behind.height);
 			regions.push({
 				left: Math.max(0, Math.floor(behind.x * density)),
 				top: Math.max(0, Math.floor(behind.y * density)),
@@ -124,10 +125,11 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 				uniform sampler2D scene, letters;
 				uniform vec2 centre, sceneSize;
 				uniform vec4 lettersBox; // chỗ của khối chữ 3D trong cảnh; bề rộng 0 là không có
-				uniform float size, paper, ink;
+				uniform float size, paper;
 				out vec4 color;
 				vec3 look(vec2 bend) {
-					vec3 flat_ = mix(vec3(paper), vec3(ink), texture(scene, (centre + bend) / sceneSize).a);
+					vec4 drawn = texture(scene, (centre + bend) / sceneSize);
+					vec3 flat_ = paper * (1.0 - drawn.a) + drawn.rgb;
 					vec2 at = (centre + bend - lettersBox.xy) / max(lettersBox.zw, vec2(1.0));
 					if (lettersBox.z == 0.0 || any(lessThan(at, vec2(0.0))) || any(greaterThan(at, vec2(1.0)))) return flat_;
 					vec4 solid = texture(letters, at);
@@ -156,7 +158,8 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
 		gl.useProgram(program);
 		const uniform = (name) => gl.getUniformLocation(program, name);
-		const [centre, sceneSize, size, paper, ink, lettersBox] = ['centre', 'sceneSize', 'size', 'paper', 'ink', 'lettersBox'].map(uniform);
+		const [centre, sceneSize, size, paper, lettersBox] = ['centre', 'sceneSize', 'size', 'paper', 'lettersBox'].map(uniform);
+		gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 		gl.uniform1i(uniform('scene'), 0);
 		gl.uniform1i(uniform('letters'), 1);
 		for (const unit of [gl.TEXTURE1, gl.TEXTURE0]) {
@@ -192,9 +195,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 			uploadLetters({ active, canvas, box }) {
 				if (!active) return gl.uniform4f(lettersBox, 0, 0, 0, 0);
 				gl.activeTexture(gl.TEXTURE1);
-				gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-				gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 				gl.activeTexture(gl.TEXTURE0);
 				gl.uniform4f(lettersBox, box.x * density, box.y * density, box.width * density, box.height * density);
 			},
@@ -204,7 +205,6 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 				gl.uniform2f(sceneSize, scene.width, scene.height);
 				gl.uniform1f(size, lensCanvas.width);
 				gl.uniform1f(paper, (dark() ? 14 : 246) / 255);
-				gl.uniform1f(ink, dark() ? 1 : 0);
 				gl.drawArrays(gl.TRIANGLES, 0, 3);
 			}
 		};
@@ -356,7 +356,11 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		refreshLens();
 		startLetters();
 	});
-	onTheme(drawLens);
+	// Màu chữ nằm sẵn trong bản chép, nên đổi sáng tối thì chép lại.
+	onTheme(() => {
+		if (scene && gpu) captureScene();
+		drawLens();
+	});
 	let target = null;
 	let lensFrame = 0;
 	function moveLens() {
