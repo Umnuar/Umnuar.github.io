@@ -387,6 +387,7 @@ mark { background: none; color: inherit; text-decoration: underline; text-decora
 footer { padding: clamp(64px, 9vw, 144px) var(--gutter) 128px; background: var(--bg); color: var(--ink); }
 .finale { position: relative; }
 .finale h2 { font-size: clamp(1.7rem, 3vw, 2.9rem); }
+.offer { max-width: 46ch; margin-top: 14px; font-size: 1.15rem; }
 .email { margin: clamp(20px, 3vw, 44px) 0 0 -0.04em; font-size: 8.9vw; font-weight: 600; letter-spacing: -0.05em; line-height: 1.06; }
 /* Kính không được chắn đường bấm vào email. */
 .finale .lens { touch-action: pan-y; }

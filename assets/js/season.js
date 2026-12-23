@@ -109,7 +109,7 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 	function measure() {
 		size = { width: host.clientWidth, height: host.clientHeight };
 		const area = host.getBoundingClientRect();
-		quiet = [...host.querySelectorAll('.lead, .daily, .topline > *, .lost, h2, li')].map((element) => {
+		quiet = [...host.querySelectorAll('.lead, .daily, .topline > *, .lost, h2, .offer, li')].map((element) => {
 			const box = element.getBoundingClientRect();
 			return [box.left - area.left, box.top - area.top, box.right - area.left, box.bottom - area.top];
 		});
