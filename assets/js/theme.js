@@ -92,10 +92,11 @@ export function sweepTheme() {
 	// Máy không có card đồ họa thì bỏ phần làm mờ và phóng cho nhẹ.
 	root.classList.toggle('frosted', graphics.real);
 	const turn = document.startViewTransition(toggleTheme);
+	const parts = [];
 	sweep = turn;
 	turn.ready
 		.then(() => {
-			const play = (part, frames, options) => root.animate(frames, { duration: 1100, easing: 'cubic-bezier(0.5, 0, 0.25, 1)', fill: 'both', pseudoElement: `::view-transition-${part}`, ...options });
+			const play = (part, frames, options) => parts.push(root.animate(frames, { duration: 1100, easing: 'cubic-bezier(0.5, 0, 0.25, 1)', fill: 'both', pseudoElement: `::view-transition-${part}`, ...options }));
 			play('new(root)', { clipPath: [0, reach].map((radius) => `circle(${radius}px at ${x}px ${y}px)`), scale: graphics.real ? [1.05, 1] : [1, 1] });
 			// Trang cũ bị sóng đẩy nhẹ ra ngoài.
 			play('old(root)', { scale: graphics.real ? [1, 1.03] : [1, 1] });
@@ -104,6 +105,8 @@ export function sweepTheme() {
 		})
 		.catch(() => {});
 	turn.finished.finally(() => {
+		// fill: both giữ hiệu ứng lại mãi, không dọn thì lần đổi sau bị chồng lên.
+		for (const part of parts) part.cancel();
 		if (sweep === turn) root.classList.remove('sweeping', 'frosted');
 	});
 }

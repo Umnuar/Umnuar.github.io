@@ -83,10 +83,14 @@ img { display: block; width: 100%; height: auto; }
 .bar.refracts { --glass: var(--refract) blur(4px); }
 .bar > .pane, .bar > .ink { display: none; }
 .bar.live { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bar.live { --letters: var(--with-moon); }
+.is-dark .bar.live { --letters: var(--with-sun); }
 .bar.live > .pane, .bar.live > .ink { display: block; inset: 0; min-height: 0; padding: 0; pointer-events: none; }
 .bar.live > .pane { z-index: -2; -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
 /* Nền dưới nét chữ được làm mờ, bỏ màu, đẩy hẳn về đen hoặc trắng rồi đảo lại: chữ luôn ngược với nền. */
 .bar.live > .ink { --invert: blur(6px) grayscale(1) contrast(40) invert(1); z-index: 1; border-radius: 0; -webkit-backdrop-filter: var(--invert); backdrop-filter: var(--invert); mask: var(--letters); }
+/* Chuyển cảnh là trình duyệt chạy hiệu ứng trên ảnh chụp trang. Safari chụp thiếu lớp đảo màu, nên lúc đó tô chữ bằng màu thật (glass.js tính sẵn). */
+:is(.sweeping, :active-view-transition) .bar.live:not(.refracts) > .ink { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(var(--ink-over) var(--cut), var(--ink-under) 0); }
 .bar.live > a { -webkit-text-fill-color: transparent; }
 .bar.live .icon { opacity: 0; }
 .twin { display: none; }
