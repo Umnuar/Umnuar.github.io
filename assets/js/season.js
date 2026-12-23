@@ -136,7 +136,8 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 	const calmNear = ({ x, y }) => {
 		let gap = 60;
 		for (const [left, top, right, bottom] of quiet) gap = Math.min(gap, Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom)));
-		return 0.22 + 0.78 * (gap / 60);
+		const least = innerWidth < 760 ? 0.06 : 0.22;
+		return least + (1 - least) * (gap / 60);
 	};
 
 	const place = (item, first) => {
