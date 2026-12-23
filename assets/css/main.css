@@ -78,17 +78,27 @@ img { display: block; width: 100%; height: auto; }
 .glass.refracts { --glass: var(--refract) blur(5px); }
 
 .bar { position: fixed; z-index: 10; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50%; display: flex; align-items: center; padding: 6px; color: var(--ink); font-weight: 600; white-space: nowrap; }
-/* main.js đặt data-ground theo nền đang nằm dưới thanh kính. */
+/* Thanh kính trong suốt. Khi nằm vắt qua hai nền thì có .split: glass.js đặt --cut là đường ranh, và màu chữ ở mỗi bên. */
+.bar { --glass: blur(5px); background: light-dark(rgb(255 255 255 / 0.34), rgb(0 0 0 / 0.34)); }
+.bar.refracts { --glass: var(--refract) blur(4px); }
+.bar .icon { grid-area: 1 / 1; }
+.bar:not(.split) .twin { display: none; }
+.bar.split { background: linear-gradient(var(--veil-over) var(--cut), var(--veil-under) 0); }
+.bar.split > a { color: transparent; background: linear-gradient(var(--ink-over) calc(var(--cut) - 6px), var(--ink-under) 0) text, var(--under-pointer, transparent); }
+.bar.split .icon { color: var(--ink-over); clip-path: inset(0 0 calc(38.5px - var(--cut)) 0); }
+.bar.split .twin { color: var(--ink-under); clip-path: inset(calc(var(--cut) - 19.5px) 0 0 0); }
+/* glass.js đặt data-ground theo nền chiếm phần lớn thanh kính. */
 .bar[data-ground='light'], .toast[data-ground='light'], .shot-actions { color-scheme: light; }
 .bar[data-ground='dark'], .toast[data-ground='dark'] { color-scheme: dark; }
 .bar { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .bar > * { display: grid; place-items: center; min-height: 46px; padding: 0 18px; border-radius: 999px; }
 .bar > * { position: relative; }
-.bar:not(.flowing) > a:hover, .bar > button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
-.bar > .thumb { position: absolute; left: 0; top: 6px; width: var(--w, 0px); height: 46px; padding: 0; translate: var(--x, 0px); background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.bar:not(.flowing) > a:hover { --under-pointer: rgb(128 128 128 / 0.14); }
+.bar:not(.flowing, .split) > a:hover, .bar > button:hover { background: rgb(128 128 128 / 0.14); }
+.bar > .thumb { position: absolute; left: 0; top: 6px; width: var(--w, 0px); height: 46px; padding: 0; translate: var(--x, 0px); background: rgb(128 128 128 / 0.24); }
 /* Giọt kính: chỉ hiện khi con trượt đang chạy hoặc bị kéo. --open đi từ 0 (phẳng) tới 1 (phồng). */
 .bar > .drop { position: absolute; left: 0; top: 0; z-index: 2; min-height: 0; padding: 0; overflow: hidden; visibility: hidden; pointer-events: none; will-change: transform; contain: layout style;
-	background: color-mix(in srgb, color-mix(in srgb, var(--ink) 12%, transparent), light-dark(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.1)) calc(var(--open, 0) * 100%));
+	background: color-mix(in srgb, rgb(128 128 128 / 0.24), rgb(255 255 255 / 0.16) calc(var(--open, 0) * 100%));
 	box-shadow:
 		inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / calc(var(--open, 0) * 0.95)),
 		inset -1.5px -1.5px 1px -0.5px rgb(255 255 255 / calc(var(--open, 0) * 0.7)),

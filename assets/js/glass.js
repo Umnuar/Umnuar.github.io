@@ -90,26 +90,60 @@ function refract(element, index) {
 }
 if (canRefract) document.querySelectorAll('.glass').forEach(refract);
 
-// Thanh kính đổi sáng tối theo nền ngay bên dưới, để chữ luôn rõ.
+// Thanh kính trong suốt, lấy luôn màu nền bên dưới. Đang nằm vắt qua hai nền thì chữ đổi màu đúng ở đường ranh.
 const bar = document.querySelector('.bar');
 let groundFrame = 0;
-let beneath = null; // thứ nằm dưới thanh kính ở lần xem gần nhất
+const ground = { over: null, under: null, cut: 0, dark: [false, false] }; // thứ nằm dưới mép trên và mép dưới thanh, đường ranh cách mép trên bao nhiêu
+const isLight = (element) => Boolean(element.closest(innerWidth > 760 ? '.frame, .shot-actions' : '.frame')) || isDark() === Boolean(element.closest('.flip'));
+const behindBar = (y) => document.elementsFromPoint(innerWidth / 2, y).find((element) => !bar.contains(element) && !element.closest('.lens'));
 function readGround() {
 	groundFrame = 0;
-	// Chỗ thanh kính đậu, kể cả lúc nó đang lặn dưới mép màn hình.
-	let under = document
-		.elementsFromPoint(innerWidth / 2, bar.offsetTop + bar.offsetHeight / 2)
-		.find((element) => !bar.contains(element) && !element.closest('.lens'));
-	if (!under) return;
-	// Đang chuyển trang thì ảnh chụp che hết mọi thứ, chờ xong rồi xem lại.
-	if (under === root) {
-		setTimeout(queueGround, 200);
-		under = beneath;
-		if (!under) return;
+	const { top, height } = bar.getBoundingClientRect();
+	const [over, under] = [behindBar(top + 1), behindBar(top + height - 1)];
+	if (!over || !under) return;
+	// Đang chuyển trang thì ảnh chụp che hết mọi thứ, giữ như cũ rồi xem lại sau.
+	const hidden = over === root || under === root;
+	if (hidden) setTimeout(queueGround, 200);
+	else Object.assign(ground, { over, under });
+	if (!ground.over) return;
+	const dark = [!isLight(ground.over), !isLight(ground.under)];
+	if (dark[0] === dark[1]) ground.cut = height;
+	else if (!hidden) {
+		let [low, high] = [1, height - 1];
+		while (high - low > 0.6) {
+			const middle = (low + high) / 2;
+			const element = behindBar(top + middle);
+			if (element && !isLight(element) === dark[0]) low = middle;
+			else high = middle;
+		}
+		ground.cut = high;
 	}
-	beneath = under;
-	const light = under.closest(innerWidth > 760 ? '.frame, .shot-actions' : '.frame') ? true : isDark() === Boolean(under.closest('.flip'));
-	bar.dataset.ground = light ? 'light' : 'dark';
+	// Chế độ tương phản cao: thanh đặc một màu.
+	if (opaque.matches) {
+		dark[0] = dark[1] = dark[ground.cut > height / 2 ? 0 : 1];
+		ground.cut = height;
+	}
+	ground.dark = dark;
+	const now = `${dark} ${ground.cut.toFixed(1)}`;
+	if (now === ground.shown) return;
+	ground.shown = now;
+	bar.dataset.ground = dark[ground.cut > height / 2 ? 0 : 1] ? 'dark' : 'light';
+	const split = dark[0] !== dark[1];
+	bar.classList.toggle('split', split);
+	if (split) {
+		bar.style.setProperty('--cut', `${ground.cut.toFixed(1)}px`);
+		for (const [name, value] of [['over', dark[0]], ['under', dark[1]]]) {
+			bar.style.setProperty(`--ink-${name}`, value ? '#fff' : '#000');
+			bar.style.setProperty(`--veil-${name}`, value ? 'rgb(0 0 0 / 0.34)' : 'rgb(255 255 255 / 0.34)');
+		}
+	}
+	if (bar.classList.contains('flowing')) drawDrop();
+}
+// Hình trên nút cũng tách đôi ở đường ranh: một bản cho nửa trên, một bản cho nửa dưới.
+for (const icon of bar.querySelectorAll('.icon')) {
+	const twin = icon.cloneNode(true);
+	twin.classList.add('twin');
+	icon.after(twin);
 }
 const queueGround = () => {
 	if (groundFrame) return;
@@ -192,13 +226,12 @@ function drawDrop() {
 	const flat = Math.max(0, width / 2 - radius);
 	const zoom = 1 / (1 + 0.16 * open);
 	const push = radius * 0.42 * open;
-	const dark = bar.dataset.ground === 'dark';
-	const paper = dark ? 20 : 245;
-	const pen = dark ? 255 : 0;
 	const cx = centre.x * density - 0.5;
 	const cy = middle * density - 0.5;
 	for (let y = 0, i = 0; y < height; y++) {
 		const py = y + 0.5 - radius;
+		const dark = ground.dark[middle + py / density < ground.cut ? 0 : 1];
+		const [paper, pen] = dark ? [20, 255] : [245, 0];
 		for (let x = 0; x < width; x++, i += 4) {
 			const px = x + 0.5 - width / 2;
 			const nx = px - Math.max(-flat, Math.min(flat, px));
