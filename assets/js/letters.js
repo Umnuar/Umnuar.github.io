@@ -285,6 +285,12 @@ export function createLetters(hero, changed, lost) {
 		}
 		return stage.shapes.get(text);
 	}
+	const turned = () => {
+		const [cy, sy, cp, sp] = [Math.cos(yaw.x), Math.sin(yaw.x), Math.cos(pitch.x), Math.sin(pitch.x)];
+		return [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];
+	};
+	// Khối chữ đang xoay thế nào, mắt ở đâu và mặt trước nhô ra bao nhiêu, cho những món đồ đội lên chữ.
+	letters.pose = () => ({ turn: turned(), eye: letters.box.width * 1.9, depth: shape.em * 0.085 });
 	letters.prepare = (text) => letters.active && shapeOf(text);
 	// Cho khối chữ chảy thành text. Trả về false nếu máy không có khối chữ 3D.
 	letters.morph = (text) => {
@@ -363,7 +369,6 @@ export function createLetters(hero, changed, lost) {
 		gl.bindTexture(gl.TEXTURE_2D, shape.texture);
 		gl.uniform1i(uniforms.former, 1);
 		gl.uniform1f(uniforms.blend, melt);
-		const [cy, sy, cp, sp] = [Math.cos(yaw.x), Math.sin(yaw.x), Math.cos(pitch.x), Math.sin(pitch.x)];
 		gl.viewport(0, 0, canvas.width, canvas.height);
 		gl.uniform2f(uniforms.size, letters.box.width, letters.box.height);
 		gl.uniform1f(uniforms.pixel, letters.box.width / canvas.width);
@@ -371,7 +376,7 @@ export function createLetters(hero, changed, lost) {
 		gl.uniform1f(uniforms.dark, isDark() ? 1 : 0);
 		gl.uniform2f(uniforms.lamp, sun.x + yaw.x * 0.9, sun.y - pitch.x * 0.9);
 		gl.uniform3f(uniforms.sun, sun.x, sun.y, sky.power);
-		gl.uniformMatrix3fv(uniforms.turn, false, [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]);
+		gl.uniformMatrix3fv(uniforms.turn, false, turned());
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 		letters.active = true;
 		changed();

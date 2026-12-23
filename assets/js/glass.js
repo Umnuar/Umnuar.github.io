@@ -315,23 +315,6 @@ for (const { link } of stops) {
 }
 addEventListener('scrollend', () => chosen && release());
 
-// Điện thoại: cuộn xuống thì thanh kính lặn đi để không che chữ, cuộn ngược lên hoặc tới cuối trang thì hiện lại.
-let turned = scrollY;
-let falling = false;
-addEventListener(
-	'scroll',
-	() => {
-		const down = scrollY > turned;
-		if (down !== falling && Math.abs(scrollY - turned) < 12) return; // đổi hướng phải rõ ràng
-		falling = down;
-		turned = scrollY;
-		const atEnd = innerHeight + scrollY >= root.scrollHeight - 60;
-		bar.classList.toggle('away', down && scrollY > 120 && !atEnd && !chosen && !hold && !bar.contains(document.activeElement));
-	},
-	{ passive: true }
-);
-bar.addEventListener('focusin', () => bar.classList.remove('away'));
-
 // Kéo giọt kính bằng chuột hoặc ngón tay, thả ở đâu thì tới mục đó.
 bar.addEventListener('dragstart', (event) => event.preventDefault());
 bar.addEventListener('pointerdown', (event) => {

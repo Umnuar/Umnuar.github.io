@@ -10,8 +10,8 @@ const SAMPLES = density > 1 ? 1 : 4;
 // Thấu kính trôi theo con trỏ trong vùng chứa; trên màn cảm ứng thì kéo bằng ngón tay.
 // Khúc xạ tự tính (WebGL2, dự phòng canvas 2D) nên trông giống nhau ở mọi trình duyệt.
 // text: những dòng chữ kính nhìn thấy; anchor và at: chỗ kính nằm nghỉ; solid: có khối chữ 3D;
-// picture(): những hình nằm sau chữ mà kính cũng nhìn thấy.
-export function createLens(host, { text, anchor, at, solid = false, picture = () => [] }) {
+// picture(): những hình nằm sau chữ mà kính cũng nhìn thấy; dress(): đồ cái tên đang mặc (dress.js).
+export function createLens(host, { text, anchor, at, solid = false, picture = () => [], dress = () => null }) {
 	const lens = host.querySelector('.lens');
 	const flipped = Boolean(host.closest('.flip'));
 	const dark = () => isDark() !== flipped;
@@ -39,6 +39,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		canvas.height = Math.round(area.height * density);
 		const context = canvas.getContext('2d', { willReadFrequently: !gpu });
 		context.scale(density, density);
+		context.fillStyle = dark() ? '#fff' : '#000';
 		const regions = []; // chỉ quét quanh các dòng chữ, bỏ qua khoảng trống
 		for (const element of host.querySelectorAll(text)) {
 			// Khối chữ 3D được chép sang riêng.
@@ -53,9 +54,10 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 				bottom: Math.min(canvas.height, Math.ceil((around.bottom - area.top + margin) * density))
 			});
 		}
-		for (const behind of picture()) {
+		// Chữ phẳng thì đồ mặc cũng phẳng, chép chung vào cảnh.
+		for (const behind of [...picture(), !letters?.active && dress()?.copy()].filter(Boolean)) {
 			context.globalAlpha = 1;
-			context.drawImage(behind.canvas, behind.x, behind.y, behind.width, behind.height);
+			context.drawImage(gpu ? behind.canvas : behind.mono(), behind.x, behind.y, behind.width, behind.height);
 			regions.push({
 				left: Math.max(0, Math.floor(behind.x * density)),
 				top: Math.max(0, Math.floor(behind.y * density)),
@@ -121,17 +123,32 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 				gl.FRAGMENT_SHADER,
 				`#version 300 es
 				precision highp float;
-				uniform sampler2D scene, letters;
+				uniform sampler2D scene, letters, dress;
 				uniform vec2 centre, sceneSize;
 				uniform vec4 lettersBox; // chỗ của khối chữ 3D trong cảnh; bề rộng 0 là không có
-				uniform float size, paper, ink;
+				uniform vec4 dressBox; // khung của đồ mặc, tính từ tâm khối chữ
+				uniform mat3 turn;
+				uniform vec2 stand; // mắt ở xa bao nhiêu, đồ mặc nhô ra bao nhiêu
+				uniform float size, paper;
 				out vec4 color;
 				vec3 look(vec2 bend) {
-					vec3 flat_ = mix(vec3(paper), vec3(ink), texture(scene, (centre + bend) / sceneSize).a);
+					vec4 drawn = texture(scene, (centre + bend) / sceneSize);
+					vec3 flat_ = paper * (1.0 - drawn.a) + drawn.rgb;
 					vec2 at = (centre + bend - lettersBox.xy) / max(lettersBox.zw, vec2(1.0));
-					if (lettersBox.z == 0.0 || any(lessThan(at, vec2(0.0))) || any(greaterThan(at, vec2(1.0)))) return flat_;
-					vec4 solid = texture(letters, at);
-					return solid.rgb + flat_ * (1.0 - solid.a);
+					if (lettersBox.z == 0.0) return flat_;
+					if (all(greaterThanEqual(at, vec2(0.0))) && all(lessThanEqual(at, vec2(1.0)))) {
+						vec4 solid = texture(letters, at);
+						flat_ = solid.rgb + flat_ * (1.0 - solid.a);
+					}
+					if (dressBox.z == 0.0) return flat_;
+					// Tia nhìn cắt mặt phẳng của đồ mặc ở đâu.
+					vec3 from = vec3(0.0, 0.0, stand.x) * turn;
+					vec3 ray = vec3((at - 0.5) * lettersBox.zw * vec2(1.0, -1.0), -stand.x) * turn;
+					vec2 hit = (from + ray * (stand.y - from.z) / ray.z).xy * vec2(1.0, -1.0);
+					vec2 on = (hit - dressBox.xy) / dressBox.zw;
+					if (any(lessThan(on, vec2(0.0))) || any(greaterThan(on, vec2(1.0)))) return flat_;
+					vec4 worn = textureLod(dress, on, 0.0);
+					return worn.rgb + flat_ * (1.0 - worn.a);
 				}
 				void main() {
 					float radius = size / 2.0;
@@ -156,10 +173,13 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
 		gl.useProgram(program);
 		const uniform = (name) => gl.getUniformLocation(program, name);
-		const [centre, sceneSize, size, paper, ink, lettersBox] = ['centre', 'sceneSize', 'size', 'paper', 'ink', 'lettersBox'].map(uniform);
+		const [centre, sceneSize, size, paper, lettersBox, dressBox, turned, stand] = ['centre', 'sceneSize', 'size', 'paper', 'lettersBox', 'dressBox', 'turn', 'stand'].map(uniform);
+		gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 		gl.uniform1i(uniform('scene'), 0);
 		gl.uniform1i(uniform('letters'), 1);
-		for (const unit of [gl.TEXTURE1, gl.TEXTURE0]) {
+		gl.uniform1i(uniform('dress'), 2);
+		let worn = null; // bản chép đồ mặc đang nằm trên card đồ họa
+		for (const unit of [gl.TEXTURE2, gl.TEXTURE1, gl.TEXTURE0]) {
 			gl.activeTexture(unit);
 			gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
 			for (const [key, value] of [
@@ -189,14 +209,22 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 			upload(canvas) {
 				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
 			},
-			uploadLetters({ active, canvas, box }) {
+			uploadLetters({ active, canvas, box, pose }, copy) {
 				if (!active) return gl.uniform4f(lettersBox, 0, 0, 0, 0);
 				gl.activeTexture(gl.TEXTURE1);
-				gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-				gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+				if (copy && copy !== worn) {
+					gl.activeTexture(gl.TEXTURE2);
+					gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, copy.canvas);
+				}
+				worn = copy;
 				gl.activeTexture(gl.TEXTURE0);
 				gl.uniform4f(lettersBox, box.x * density, box.y * density, box.width * density, box.height * density);
+				if (!copy) return gl.uniform4f(dressBox, 0, 0, 0, 0);
+				const { turn, eye, depth } = pose();
+				gl.uniform4f(dressBox, (copy.x - box.x - box.width / 2) * density, (copy.y - box.y - box.height / 2) * density, copy.width * density, copy.height * density);
+				gl.uniformMatrix3fv(turned, false, turn);
+				gl.uniform2f(stand, eye * density, depth * density);
 			},
 			draw(x, y) {
 				gl.viewport(0, 0, lensCanvas.width, lensCanvas.height);
@@ -204,7 +232,6 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 				gl.uniform2f(sceneSize, scene.width, scene.height);
 				gl.uniform1f(size, lensCanvas.width);
 				gl.uniform1f(paper, (dark() ? 14 : 246) / 255);
-				gl.uniform1f(ink, dark() ? 1 : 0);
 				gl.drawArrays(gl.TRIANGLES, 0, 3);
 			}
 		};
@@ -344,9 +371,10 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		letters = createLetters(
 			host,
 			(swapped) => {
+				if (letters) dress()?.follow(letters);
 				if (!gpu || !letters || letters.staged) return; // đang đếm ngược thì thấu kính ẩn
 				if (swapped) captureScene();
-				gpu.uploadLetters(letters);
+				gpu.uploadLetters(letters, dress()?.copy());
 				drawLens();
 			},
 			() => whenBack(() => gpu && startLetters())
@@ -356,7 +384,11 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		refreshLens();
 		startLetters();
 	});
-	onTheme(drawLens);
+	// Màu chữ nằm sẵn trong bản chép, nên đổi sáng tối thì chép lại.
+	onTheme(() => {
+		if (scene && gpu) captureScene();
+		drawLens();
+	});
 	let target = null;
 	let lensFrame = 0;
 	function moveLens() {
@@ -463,6 +495,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		reread() {
 			if (!scene) return;
 			captureScene();
+			if (gpu && letters?.active && !letters.staged) gpu.uploadLetters(letters, dress()?.copy());
 			drawLens();
 		},
 		// Kính lướt từ ngoài mép trái vào chỗ nghỉ.
