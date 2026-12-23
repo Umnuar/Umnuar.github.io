@@ -94,7 +94,7 @@ if (canRefract) document.querySelectorAll('.glass').forEach(refract);
 const bar = document.querySelector('.bar');
 let groundFrame = 0;
 const ground = { over: null, under: null, cut: 0, dark: [false, false] }; // thứ nằm dưới mép trên và mép dưới thanh, đường ranh cách mép trên bao nhiêu
-const isLight = (element) => Boolean(element.closest(innerWidth > 760 ? '.frame, .shot-actions' : '.frame')) || isDark() === Boolean(element.closest('.flip'));
+const isLight = (element) => !element.closest('.terminal') && (Boolean(element.closest(innerWidth > 760 ? '.frame, .shot-actions' : '.frame')) || isDark() === Boolean(element.closest('.flip')));
 const behindBar = (y) => document.elementsFromPoint(innerWidth / 2, y).find((element) => !bar.contains(element) && !element.closest('.lens'));
 function readGround() {
 	groundFrame = 0;
