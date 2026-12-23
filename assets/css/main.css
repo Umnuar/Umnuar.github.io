@@ -78,23 +78,25 @@ img { display: block; width: 100%; height: auto; }
 .glass.refracts { --glass: var(--refract) blur(5px); }
 
 .bar { position: fixed; z-index: 10; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50%; display: flex; align-items: center; padding: 6px; color: var(--ink); font-weight: 600; white-space: nowrap; }
-/* Thanh kính trong suốt. Khi nằm vắt qua hai nền thì có .split: glass.js đặt --cut là đường ranh, và màu chữ ở mỗi bên. */
+/* Thanh kính trong suốt. .live: .pane là mặt kính, .ink là chữ. Cả hai lấy màu thẳng từ nền bên dưới, không qua JavaScript nên không trễ. */
 .bar { --glass: blur(5px); background: light-dark(rgb(255 255 255 / 0.34), rgb(0 0 0 / 0.34)); }
 .bar.refracts { --glass: var(--refract) blur(4px); }
-.bar .icon { grid-area: 1 / 1; }
-.bar:not(.split) .twin { display: none; }
-.bar.split { background: linear-gradient(var(--veil-over) var(--cut), var(--veil-under) 0); }
-.bar.split > a { color: transparent; background: linear-gradient(var(--ink-over) calc(var(--cut) - 6px), var(--ink-under) 0) text, var(--under-pointer, transparent); }
-.bar.split .icon { color: var(--ink-over); clip-path: inset(0 0 calc(38.5px - var(--cut)) 0); }
-.bar.split .twin { color: var(--ink-under); clip-path: inset(calc(var(--cut) - 19.5px) 0 0 0); }
-/* glass.js đặt data-ground theo nền chiếm phần lớn thanh kính. */
+.bar > .pane, .bar > .ink { display: none; }
+.bar.live { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bar.live > .pane, .bar.live > .ink { display: block; inset: 0; min-height: 0; padding: 0; pointer-events: none; }
+.bar.live > .pane { z-index: -2; -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
+/* Nền dưới nét chữ được làm mờ, bỏ màu, đẩy hẳn về đen hoặc trắng rồi đảo lại: chữ luôn ngược với nền. */
+.bar.live > .ink { --invert: blur(6px) grayscale(1) contrast(40) invert(1); z-index: 1; border-radius: 0; -webkit-backdrop-filter: var(--invert); backdrop-filter: var(--invert); mask: var(--letters); }
+.bar.live > a { -webkit-text-fill-color: transparent; }
+.bar.live .icon { opacity: 0; }
+.twin { display: none; }
+/* glass.js đặt data-ground theo nền dưới giữa thanh. Chữ trên thanh .live không dùng tới nó. */
 .bar[data-ground='light'], .toast[data-ground='light'], .shot-actions { color-scheme: light; }
 .bar[data-ground='dark'], .toast[data-ground='dark'] { color-scheme: dark; }
 .bar { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .bar > * { display: grid; place-items: center; min-height: 46px; padding: 0 18px; border-radius: 999px; }
 .bar > * { position: relative; }
-.bar:not(.flowing) > a:hover { --under-pointer: rgb(128 128 128 / 0.14); }
-.bar:not(.flowing, .split) > a:hover, .bar > button:hover { background: rgb(128 128 128 / 0.14); }
+.bar:not(.flowing) > a:hover, .bar > button:hover { background: rgb(128 128 128 / 0.14); }
 .bar > .thumb { position: absolute; left: 0; top: 6px; width: var(--w, 0px); height: 46px; padding: 0; translate: var(--x, 0px); background: rgb(128 128 128 / 0.24); }
 /* Giọt kính: chỉ hiện khi con trượt đang chạy hoặc bị kéo. --open đi từ 0 (phẳng) tới 1 (phồng). */
 .bar > .drop { position: absolute; left: 0; top: 0; z-index: 2; min-height: 0; padding: 0; overflow: hidden; visibility: hidden; pointer-events: none; will-change: transform; contain: layout style;
@@ -109,6 +111,7 @@ img { display: block; width: 100%; height: auto; }
 .bar.flowing > .drop { visibility: visible; }
 .bar.flowing > .thumb { visibility: hidden; }
 .bar.flowing > a { mask: linear-gradient(90deg, #000 calc(var(--from) - var(--at)), transparent 0 calc(var(--to) - var(--at)), #000 0); }
+.bar.live.flowing > .ink { mask: var(--letters), linear-gradient(90deg, #000 var(--from), transparent 0 var(--to), #000 0); mask-composite: intersect; }
 .bar button { width: 46px; padding: 0; }
 .icon { width: 19px; height: 19px; }
 .is-dark .moon, :root:not(.is-dark) .sun { display: none; }
