@@ -9,8 +9,9 @@ const SAMPLES = density > 1 ? 1 : 4;
 
 // Thấu kính trôi theo con trỏ trong vùng chứa; trên màn cảm ứng thì kéo bằng ngón tay.
 // Khúc xạ tự tính (WebGL2, dự phòng canvas 2D) nên trông giống nhau ở mọi trình duyệt.
-// text: những dòng chữ kính nhìn thấy; anchor và at: chỗ kính nằm nghỉ; solid: có khối chữ 3D.
-export function createLens(host, { text, anchor, at, solid = false }) {
+// text: những dòng chữ kính nhìn thấy; anchor và at: chỗ kính nằm nghỉ; solid: có khối chữ 3D;
+// picture(): hình nằm sau chữ mà kính cũng nhìn thấy.
+export function createLens(host, { text, anchor, at, solid = false, picture = () => null }) {
 	const lens = host.querySelector('.lens');
 	const flipped = Boolean(host.closest('.flip'));
 	const dark = () => isDark() !== flipped;
@@ -50,6 +51,17 @@ export function createLens(host, { text, anchor, at, solid = false }) {
 				top: Math.max(0, Math.floor((around.top - area.top - margin) * density)),
 				right: Math.min(canvas.width, Math.ceil((around.right - area.left + margin) * density)),
 				bottom: Math.min(canvas.height, Math.ceil((around.bottom - area.top + margin) * density))
+			});
+		}
+		const behind = picture();
+		if (behind) {
+			context.globalAlpha = 1;
+			context.drawImage(behind.canvas, behind.x, behind.y, behind.width, behind.height);
+			regions.push({
+				left: Math.max(0, Math.floor(behind.x * density)),
+				top: Math.max(0, Math.floor(behind.y * density)),
+				right: Math.min(canvas.width, Math.ceil((behind.x + behind.width) * density)),
+				bottom: Math.min(canvas.height, Math.ceil((behind.y + behind.height) * density))
 			});
 		}
 		if (gpu) {
@@ -158,7 +170,21 @@ export function createLens(host, { text, anchor, at, solid = false }) {
 				[gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]
 			]) gl.texParameteri(gl.TEXTURE_2D, key, value);
 		}
-		lensCanvas.addEventListener('webglcontextlost', useCpu, { once: true });
+		lensCanvas.addEventListener(
+			'webglcontextlost',
+			() => {
+				if (!gpu) return;
+				useCpu();
+				whenBack(() => {
+					swapCanvas();
+					gpu = createGpu();
+					if (!gpu) return useCpu();
+					refreshLens();
+					startLetters();
+				});
+			},
+			{ once: true }
+		);
 		return {
 			limit: gl.getParameter(gl.MAX_TEXTURE_SIZE),
 			upload(canvas) {
@@ -184,13 +210,28 @@ export function createLens(host, { text, anchor, at, solid = false }) {
 			}
 		};
 	}
+	// Điện thoại hay thu hồi bộ nhớ đồ họa của trang đang nằm ở nền. Khi người xem quay lại thì dựng lại, tối đa ba lần.
+	let revivals = 0;
+	function whenBack(revive) {
+		if (revivals++ >= 3) return;
+		const attempt = () => {
+			if (document.hidden) return document.addEventListener('visibilitychange', attempt, { once: true });
+			revive();
+		};
+		setTimeout(attempt, 600);
+	}
 	// Một canvas đã dùng WebGL thì không đổi sang 2D được, nên thay canvas mới.
-	function useCpu() {
-		letters?.stop();
+	function swapCanvas() {
 		const fresh = document.createElement('canvas');
 		lensCanvas.replaceWith(fresh);
 		lensCanvas = fresh;
+	}
+	function useCpu() {
 		gpu = null;
+		letters?.stop();
+		letters = null;
+		frame = null;
+		swapCanvas();
 		lensContext = lensCanvas.getContext('2d');
 		if (sizes) refreshLens();
 	}
@@ -299,15 +340,22 @@ export function createLens(host, { text, anchor, at, solid = false }) {
 		if (!position) lens.style.transform = `translate(${rest.x}px, ${rest.y}px)`;
 		drawLens();
 	}
+	function startLetters() {
+		if (!gpu || !solid) return;
+		letters = createLetters(
+			host,
+			(swapped) => {
+				if (!gpu || !letters) return;
+				if (swapped) captureScene();
+				gpu.uploadLetters(letters);
+				drawLens();
+			},
+			() => whenBack(() => gpu && startLetters())
+		);
+	}
 	document.fonts.ready.then(() => {
 		refreshLens();
-		if (!gpu || !solid) return;
-		letters = createLetters(host, (swapped) => {
-			if (!gpu || !letters) return;
-			if (swapped) captureScene();
-			gpu.uploadLetters(letters);
-			drawLens();
-		});
+		startLetters();
 	});
 	onTheme(drawLens);
 	let target = null;

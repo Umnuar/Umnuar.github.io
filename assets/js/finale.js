@@ -1,7 +1,9 @@
 import { createLens } from './lens.js';
+import { decorate } from './season.js';
 
 // Cuối trang: thấu kính trở lại, lướt qua dòng email rồi nằm đợi.
 const host = document.querySelector('.finale');
+decorate(host.closest('footer'), { share: 0.6 });
 new IntersectionObserver(([entry], observer) => {
 	if (!entry.isIntersecting) return;
 	observer.disconnect();

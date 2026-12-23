@@ -154,6 +154,19 @@ kbd { padding: 2px 8px; border: 1px solid var(--line); border-radius: 7px; color
 		radial-gradient(circle at calc(100% - var(--lx, 32%)) calc(112% - var(--ly, 22%)), rgb(255 255 255 / calc(0.36 + var(--press, 0) * 0.3)), rgb(255 255 255 / 0.1) 16%, transparent 34%); box-shadow: inset 2px 2px 2px -0.5px rgb(255 255 255 / 0.95), inset -2px -2px 2px -0.5px rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(128 128 128 / 0.4), inset 0 -14px 34px -10px rgb(128 128 128 / 0.45); }
 .lens:active { cursor: grabbing; }
 
+/* Trang trí theo mùa (season.js): một lớp sau chữ, một lớp trước mặt kính. */
+.hero, .hero ~ footer, footer:has(.finale) { isolation: isolate; }
+footer:has(.finale) { position: relative; overflow: clip; }
+.season { --deep: light-dark(#262626, #c4c4c4); position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.season.front { z-index: 0; }
+.flip .season, .flip > .sprite { --deep: light-dark(#c4c4c4, #262626); }
+.sprite { --deep: light-dark(#262626, #c4c4c4); }
+.season > div { position: absolute; left: 0; top: 0; aspect-ratio: 1; opacity: 0; will-change: transform; transition: opacity 0.12s linear; }
+/* Cành cây lấp khoảng trống bên phải; màn hẹp thì ở khoảng trống phía trên. */
+.branch { --deep: light-dark(#262626, #c4c4c4); position: absolute; z-index: -1; right: 0; bottom: 8svh; width: min(46vw, 90svh, 840px); aspect-ratio: 640 / 300; pointer-events: none; animation: appear 0.9s both, breeze 9s infinite ease-in-out alternate; transform-origin: 100% 12%; }
+@keyframes breeze { from { rotate: -0.35deg; } to { rotate: 0.55deg; } }
+.branch svg, .season svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
 /* Dự án */
 .project { padding: clamp(64px, 9vw, 144px) var(--gutter); background: var(--bg); color: var(--ink); }
 .info { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(24px, 4vw, 64px); }
@@ -370,6 +383,7 @@ footer li > *:hover { text-decoration: underline; text-underline-offset: 0.25em;
 
 @media (max-width: 760px) {
 	.hero h1 { align-self: end; margin-bottom: 72px; font-size: 27.6vw; }
+	.branch { bottom: auto; top: 13svh; width: 92vw; }
 	.lens { width: 40vw; }
 	.info { grid-template-columns: minmax(0, 1fr); }
 	.shot img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 0; }
@@ -400,7 +414,7 @@ footer li > *:hover { text-decoration: underline; text-underline-offset: 0.25em;
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }
 	.pill, .glass::after, .toast, .toast.shown, .toast.shown path { transition: none; }
-	.palette[open], .palette::backdrop, .playing .icon, .letters { animation: none; }
+	.palette[open], .palette::backdrop, .playing .icon, .letters, .branch { animation: none; }
 	.pill:hover, .pill:active, .chips button:active, .listen:active { scale: 1; }
 }
 
