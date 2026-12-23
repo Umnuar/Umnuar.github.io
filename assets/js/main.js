@@ -12,13 +12,6 @@
 	const syncTheme = () => root.classList.toggle('is-dark', isDark());
 	const themeButton = byId('theme-toggle');
 	themeButton.hidden = false;
-	themeButton.addEventListener('click', () => {
-		root.dataset.theme = isDark() ? 'light' : 'dark';
-		try {
-			localStorage.setItem(THEME_KEY, root.dataset.theme);
-		} catch {}
-		syncTheme();
-	});
 	systemDark.addEventListener('change', syncTheme);
 	syncTheme();
 
@@ -405,7 +398,6 @@
 		drawLens();
 	}
 	document.fonts.ready.then(refreshLens);
-	themeButton.addEventListener('click', drawLens);
 	systemDark.addEventListener('change', drawLens);
 	const calm = matchMedia('(prefers-reduced-motion: reduce)');
 	let target = null;
@@ -721,6 +713,17 @@
 	}
 	addEventListener('scrollend', () => chosen && release());
 
+	// Chặn cú bấm mà trình duyệt tự phát ngay sau khi thả tay.
+	function skipClick(element) {
+		const swallow = (click) => {
+			if (!click.isTrusted) return;
+			click.preventDefault();
+			click.stopPropagation();
+		};
+		element.addEventListener('click', swallow, true);
+		setTimeout(() => element.removeEventListener('click', swallow, true));
+	}
+
 	// Kéo giọt kính bằng chuột hoặc ngón tay, thả ở đâu thì tới mục đó.
 	bar.addEventListener('dragstart', (event) => event.preventDefault());
 	bar.addEventListener('pointerdown', (event) => {
@@ -741,14 +744,7 @@
 			const { moved, x } = hold;
 			hold = null;
 			if (!moved) return;
-			// Chặn cú bấm mà trình duyệt tự phát ngay sau khi thả.
-			const swallow = (click) => {
-				if (!click.isTrusted) return;
-				click.preventDefault();
-				click.stopPropagation();
-			};
-			bar.addEventListener('click', swallow, true);
-			setTimeout(() => bar.removeEventListener('click', swallow, true));
+			skipClick(bar);
 			const target = nearest(x);
 			if (at.type === 'pointerup' && target !== current) target.click();
 		};
@@ -777,30 +773,129 @@
 	}
 	for (const type of ['scroll', 'resize', 'load']) addEventListener(type, queueGround, { passive: true });
 	new ResizeObserver(refreshBar).observe(bar);
-	themeButton.addEventListener('click', queueGround);
 	systemDark.addEventListener('change', queueGround);
 	queueGround();
+
+	// Đổi sáng tối: một vòng sóng kính lan ra từ nút, đi tới đâu trang đổi màu tới đó.
+	function toggleTheme() {
+		root.dataset.theme = isDark() ? 'light' : 'dark';
+		try {
+			localStorage.setItem(THEME_KEY, root.dataset.theme);
+		} catch {}
+		syncTheme();
+		drawLens();
+		readGround();
+	}
+	let sweep = null;
+	themeButton.addEventListener('click', () => {
+		if (!document.startViewTransition || calm.matches || opaque.matches) return toggleTheme();
+		const box = themeButton.getBoundingClientRect();
+		const x = box.left + box.width / 2;
+		const y = box.top + box.height / 2;
+		const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 60;
+		root.style.setProperty('--sweep-x', `${x}px`);
+		root.style.setProperty('--sweep-y', `${y}px`);
+		root.classList.add('sweeping');
+		// Máy không có card đồ họa thì bỏ phần làm mờ và phóng cho nhẹ.
+		root.classList.toggle('frosted', Boolean(gpu));
+		const turn = document.startViewTransition(toggleTheme);
+		sweep = turn;
+		turn.ready
+			.then(() => {
+				const play = (part, frames, options) => root.animate(frames, { duration: 1100, easing: 'cubic-bezier(0.5, 0, 0.25, 1)', fill: 'both', pseudoElement: `::view-transition-${part}`, ...options });
+				play('new(root)', { clipPath: [0, reach].map((radius) => `circle(${radius}px at ${x}px ${y}px)`), scale: gpu ? [1.05, 1] : [1, 1] });
+				// Trang cũ bị sóng đẩy nhẹ ra ngoài.
+				play('old(root)', { scale: gpu ? [1, 1.03] : [1, 1] });
+				play('group(sweep)', { '--sweep': ['0px', `${reach}px`] });
+				play('group(sweep)', { opacity: [0, 1, 1, 0], offset: [0, 0.12, 0.8, 1] }, { easing: 'linear' });
+			})
+			.catch(() => {});
+		turn.finished.finally(() => {
+			if (sweep === turn) root.classList.remove('sweeping', 'frosted');
+		});
+	});
+
+	// Nút kính kéo được như gel: đi theo tay một quãng ngắn, giãn dọc hướng kéo, thả ra thì nảy về.
+	const PULL = { reach: 16, resistance: 0.55, stretch: 0.14 };
+	for (const pill of document.querySelectorAll('.pill')) {
+		const place = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } };
+		const goal = { x: 0, y: 0 };
+		let held = false;
+		let frame = 0;
+		let last = 0;
+		const band = (value) => Math.sign(value) * (1 - 1 / ((Math.abs(value) * PULL.resistance) / PULL.reach + 1)) * PULL.reach;
+		const step = (now) => {
+			const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+			last = now;
+			for (const axis of ['x', 'y']) spring(place[axis], held ? goal[axis] : 0, held ? { omega: 28, zeta: 1 } : { omega: 12.5, zeta: 0.42 }, dt);
+			const { x, y } = place;
+			const pull = Math.hypot(x.x, y.x);
+			if (!held && pull < 0.1 && Math.hypot(x.v, y.v) < 2) {
+				frame = last = 0;
+				pill.style.transform = '';
+				return;
+			}
+			// Giãn theo từng trục, trục kia thóp lại, để chữ không bị nghiêng.
+			const long = (value) => 1 + Math.min(1, Math.abs(value) / PULL.reach) * PULL.stretch;
+			pill.style.transform = `translate(${x.x}px, ${y.x}px) scale(${long(x.x) / Math.sqrt(long(y.x))}, ${long(y.x) / Math.sqrt(long(x.x))})`;
+			frame = requestAnimationFrame(step);
+		};
+		pill.addEventListener('dragstart', (event) => event.preventDefault());
+		pill.addEventListener('pointerdown', (event) => {
+			if (event.button || held || !event.isPrimary || calm.matches) return;
+			held = true;
+			let far = false;
+			const move = (at) => {
+				const dx = at.clientX - event.clientX;
+				const dy = at.clientY - event.clientY;
+				if (Math.hypot(dx, dy) > 10) far = true;
+				goal.x = band(dx);
+				goal.y = band(dy);
+				if (!frame) frame = requestAnimationFrame(step);
+			};
+			const end = () => {
+				held = false;
+				goal.x = goal.y = 0;
+				removeEventListener('pointermove', move);
+				for (const type of ['pointerup', 'pointercancel']) removeEventListener(type, end);
+				// Đã kéo thì không tính là bấm.
+				if (far) skipClick(pill);
+			};
+			addEventListener('pointermove', move, { passive: true });
+			for (const type of ['pointerup', 'pointercancel']) addEventListener(type, end);
+		});
+	}
+
+	// Thông báo bằng kính, nổi lên ngay trên thanh điều hướng.
+	const toast = byId('toast');
+	let toastTimer = 0;
+	function showToast(message, done) {
+		toast.querySelector('span').textContent = message;
+		toast.classList.toggle('failed', !done);
+		toast.dataset.ground = bar.dataset.ground;
+		// Bấm liên tiếp thì thông báo nảy lại từ đầu.
+		toast.classList.remove('shown');
+		toast.getBoundingClientRect();
+		toast.classList.add('shown');
+		byId('live').textContent = message;
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(() => {
+			toast.classList.remove('shown');
+			byId('live').textContent = '';
+		}, 2400);
+	}
 
 	// Chép email.
 	const copyButton = byId('copy-email');
 	if (navigator.clipboard) {
-		const label = copyButton.textContent;
-		let timer = 0;
 		copyButton.hidden = false;
 		copyButton.addEventListener('click', async () => {
-			let message = 'Đã chép';
 			try {
 				await navigator.clipboard.writeText(copyButton.dataset.email);
+				showToast('Đã chép email', true);
 			} catch {
-				message = 'Chưa chép được';
+				showToast('Chưa chép được email', false);
 			}
-			copyButton.textContent = message;
-			byId('live').textContent = message;
-			clearTimeout(timer);
-			timer = setTimeout(() => {
-				copyButton.textContent = label;
-				byId('live').textContent = '';
-			}, 1800);
 		});
 	}
 })();
