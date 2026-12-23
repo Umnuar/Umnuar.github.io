@@ -1,16 +1,18 @@
 import { density, isDark } from './theme.js';
 import { gradientsFor } from './colors.js';
 
-// Bản chép của một hình SVG, để thấu kính cũng nhìn thấy nó.
-export async function inkCopy(element) {
+// Bản chép của một hình SVG, để thấu kính cũng nhìn thấy nó. place là khung chứa, over là phần hình lòi ra trên và dưới khung (px).
+export async function inkCopy(element, place = element, over = 0) {
 	const svg = element.querySelector('svg');
-	const box = { x: element.offsetLeft, y: element.offsetTop, width: element.offsetWidth, height: element.offsetHeight };
+	const box = { x: place.offsetLeft, y: place.offsetTop - over, width: place.offsetWidth, height: place.offsetHeight + over * 2 };
 	if (!svg || !box.width) return null;
 	const dark = isDark();
-	const [width, height] = [Math.round(box.width * density), Math.round(box.height * density)];
+	const scale = Math.min(density, Math.sqrt(3e6 / (box.width * box.height)));
+	const [width, height] = [Math.round(box.width * scale), Math.round(box.height * scale)];
+	const view = over ? `0 ${-over} ${box.width} ${box.height}` : svg.getAttribute('viewBox');
 	const image = new Image();
 	const inside = `<defs>${gradientsFor(svg.innerHTML)}</defs>${svg.innerHTML}`.replaceAll('var(--deep)', dark ? '#c4c4c4' : '#262626').replaceAll('var(--dim)', dark ? '#1c1c1c' : '#4a4a4a');
-	image.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${svg.getAttribute('viewBox')}" fill="none" stroke-linecap="round" stroke-linejoin="round">${inside}</svg>`)}`;
+	image.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${view}" fill="none" stroke-linecap="round" stroke-linejoin="round">${inside}</svg>`)}`;
 	try {
 		await image.decode();
 	} catch {
