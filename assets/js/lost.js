@@ -2,3 +2,4 @@
 import './hero.js';
 import './palette.js';
 import './bead.js';
+import './tab.js';

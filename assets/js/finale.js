@@ -3,7 +3,10 @@ import { decorate } from './season.js';
 
 // Cuối trang: thấu kính trở lại, lướt qua dòng email rồi nằm đợi.
 const host = document.querySelector('.finale');
-decorate(host.closest('footer'), { share: 0.6 });
+let lens = null;
+const pictures = decorate(host.closest('footer'), { share: 0.6, heavens: false, branched: () => lens?.reread() });
+// Cành cây nằm trong footer, còn kính tính từ khung của phần liên hệ.
+const picture = () => pictures().map((one) => ({ ...one, x: one.x - host.offsetLeft, y: one.y - host.offsetTop }));
 new IntersectionObserver(([entry], observer) => {
 	if (!entry.isIntersecting) return;
 	observer.disconnect();
@@ -12,7 +15,7 @@ new IntersectionObserver(([entry], observer) => {
 	element.setAttribute('aria-hidden', 'true');
 	element.append(document.createElement('canvas'));
 	host.append(element);
-	const lens = createLens(host, { text: 'h2, .offer, .email a', anchor: '.email', at: matchMedia('(max-width: 760px)').matches ? [0.86, 1.16] : [0.74, 0.27] });
+	lens = createLens(host, { picture, text: 'h2, .offer, .email a', anchor: '.email', at: matchMedia('(max-width: 760px)').matches ? [0.86, 1.16] : [0.74, 0.27] });
 	host.addEventListener('pointerleave', lens.goHome);
 	new IntersectionObserver(([seen], watcher) => {
 		if (!seen.isIntersecting) return;

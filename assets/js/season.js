@@ -80,9 +80,9 @@ export function toggleSeason() {
 const pick = (from, to) => from + Math.random() * (to - from);
 let hosts = 0;
 
-// share: phần nhỏ của số vật ở đầu trang; perch: thứ mà vật rơi có thể đậu lên;
+// heavens: có trăng và pháo hoa; share: phần nhỏ của số vật ở đầu trang; perch: thứ mà vật rơi có thể đậu lên;
 // branched(): có cành cây, gọi mỗi khi bản chép của nó và của trăng (dành cho thấu kính) đổi. Trả về hàm lấy các bản chép đó.
-export function decorate(host, { share = 1, perch = null, branched = null } = {}) {
+export function decorate(host, { share = 1, perch = null, branched = null, heavens = true } = {}) {
 	if (opaque.matches) return () => [];
 	const id = `season-${hosts++}`;
 	const layers = ['back', 'front'].map((name) => {
@@ -193,8 +193,10 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 			const drawing = off ? '' : look.piece ? PIECES[look.piece]() : look.tree ? drawBranch(look.tree) : '';
 			branch.className = `branch ${look.piece ?? ''} ${look.piece ? 'whole' : ''}`;
 			branch.innerHTML = drawing && `<svg viewBox="${frame}" fill="none" stroke-linecap="round" stroke-linejoin="round">${own(drawing)}</svg>`;
-			light();
-			placeMoon();
+			if (heavens) {
+				light();
+				placeMoon();
+			}
 			copyForLens();
 		}
 		if (off) return;
@@ -346,7 +348,7 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 		measure();
 		if (!look) {
 			layers[0].before(defs);
-			if (branched) layers[0].before(moon, canvas, branch);
+			if (branched) layers[0].before(...(heavens ? [moon, canvas, branch] : [branch]));
 			fill();
 		} else wake();
 	}).observe(host);
@@ -355,6 +357,7 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 		onTheme(() => look && copyForLens());
 		onSky(() => {
 			if (!look) return;
+			if (!heavens) return;
 			placeMoon();
 			copyForLens();
 		});

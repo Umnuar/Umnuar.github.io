@@ -7,7 +7,7 @@ const row = (count, draw) => Array.from({ length: count }, (_, i) => draw(i, cou
 const fluff = (from, to, y, r, count) => tint('ice', `<path d="M${from} ${y}H${to}" stroke="var(--main)" stroke-width="${r * 1.5}" />` + row(count, (i, t) => `<circle cx="${n(from + (to - from) * t)}" cy="${n(y + (i % 2 ? 2 : -2))}" r="${r}" fill="url(#ID-snow)" stroke="var(--main)" stroke-width="1" />`) + `<path d="M${from} ${y}H${to}" stroke="#fff" stroke-width="${r * 1.2}" />`);
 const wire = '<path d="M0 0V16" stroke="#8b6242" stroke-width="2" />';
 
-const WEAR = {
+export const WEAR = {
 	santa: tint('red', '<path d="M-46 -4C-46 -52 -14 -98 28 -92C62 -87 82 -58 80 -26C70 -46 56 -54 44 -48C50 -34 50 -18 47 -4Z" fill="url(#ID-lamp)" stroke="var(--deep)" stroke-width="1.8" /><path d="M44 -48C38 -62 26 -72 12 -76M30 -8C32 -26 28 -40 18 -52" stroke="var(--deep)" stroke-width="1.8" opacity="0.6" /><path d="M-34 -22C-32 -48 -14 -74 10 -82" stroke="#fff" stroke-width="4" opacity="0.6" />') + tint('ice', '<circle cx="80" cy="-20" r="14" fill="url(#ID-snow)" stroke="var(--main)" stroke-width="1.4" /><path d="M72 -24A10 10 0 0 1 80 -30" stroke="#fff" stroke-width="3" />') + fluff(-46, 47, 0, 11, 9),
 	cane: '<path d="M0 6V-62C0 -92 42 -92 42 -62V-52" stroke="#96121f" stroke-width="17" /><path d="M0 6V-62C0 -92 42 -92 42 -62V-52" stroke="#fff" stroke-width="14" /><path d="M0 6V-62C0 -92 42 -92 42 -62V-52" stroke="#e2353a" stroke-width="14" stroke-dasharray="11 13" stroke-linecap="butt" /><path d="M-4 0V-62" stroke="#fff" stroke-width="2.4" opacity="0.7" />',
 	party: tint('violet', '<path d="M-38 4L0 -98L38 4C20 14 -20 14 -38 4Z" fill="url(#ID-body)" stroke="var(--deep)" stroke-width="1.8" />') + tint('gold', '<path d="M-28 -22C-10 -14 12 -14 28 -22L23 -35C10 -28 -10 -28 -23 -35ZM-17 -52C-6 -47 6 -47 17 -52L12 -65C5 -62 -5 -62 -12 -65Z" fill="url(#ID-light)" />') + [[-18, -5, 'red'], [4, -2, 'yellow'], [22, -6, 'water'], [-6, -40, 'lotus'], [9, -42, 'green'], [0, -74, 'red']].map(([x, y, color]) => tint(color, `<circle cx="${x}" cy="${y}" r="4" fill="var(--main)" />`)).join('') + '<path d="M-26 -6L-3 -80" stroke="#fff" stroke-width="3" opacity="0.6" />' + tint('lotus', row(9, (i, t) => `<circle cx="${n(-38 + 76 * t)}" cy="${n(4 + 7 * Math.sin(Math.PI * t))}" r="7" fill="url(#ID-lamp)" stroke="var(--deep)" stroke-width="0.8" />`)) + `<g transform="translate(0 -102) scale(0.4)">${make('gem:gold')}</g>`,
@@ -60,7 +60,7 @@ export const OUTFITS = {
 };
 
 // Tuyết đọng: runs là những đoạn đỉnh chữ [[x, y], …], em là cỡ chữ.
-function drift(run, em, seed) {
+export function drift(run, em, seed) {
 	const top = [];
 	const under = [];
 	run.forEach(([x, y], i) => {
@@ -93,17 +93,19 @@ function string(points, em, colors) {
 	}
 	return tint('green', `<path d="${wires}" stroke="var(--deep)" stroke-width="${n(em * 0.012)}" /><path d="${wires}" stroke="var(--main)" stroke-width="${n(em * 0.005)}" />`) + bulbs;
 }
-// shape: { em, glyphs: [{ left, right, top }], runs }.
+// shape: { em, glyphs: [{ left, right, top }], runs }. Chữ ngắn hơn sáu ký tự (404) thì đồ của chữ thứ mấy dồn về ký tự tương ứng.
 export function dressUp(key, { em, glyphs, runs }) {
 	const { wear, snow, lights } = OUTFITS[key];
+	const short = glyphs.length < 6;
+	const spot = (index) => (short ? [0, 1, 1, 1, 2, 2][index] : index);
 	let out = snow ? runs.map((run, i) => drift(run, em, i * 1.7)).join('') : '';
 	if (lights) {
 		const at = ([index, across]) => [glyphs[index].left + (glyphs[index].right - glyphs[index].left) * across, glyphs[index].top + em * (index ? 0.1 : 0.3)];
-		out += string([[0, 0.1], [0, 0.9], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.6], [5, 0.95]].map(at), em, lights);
+		out += string((short ? [[0, 0.2], [1, 0.5], [2, 0.9]] : [[0, 0.1], [0, 0.9], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.6], [5, 0.95]]).map(at), em, lights);
 	}
 	wear.forEach(([name, index, across, size, angle, lower = 0], order) => {
-		const { left, right, top } = glyphs[index];
-		out += `<g transform="translate(${n(left + (right - left) * across)} ${n(top + lower * em)}) rotate(${angle}) scale(${((size * em) / 100).toFixed(3)})"><g class="wear" style="animation-delay: ${0.15 + order * 0.16}s">${WEAR[name]}</g></g>`;
+		const { left, right, top } = glyphs[spot(index)];
+		out += `<g transform="translate(${n(left + (right - left) * across)} ${n(top + lower * em)}) rotate(${angle}) scale(${(((short ? 0.6 : 1) * size * em) / 100).toFixed(3)})"><g class="wear" style="animation-delay: ${0.15 + order * 0.16}s">${WEAR[name]}</g></g>`;
 	});
 	return out;
 }

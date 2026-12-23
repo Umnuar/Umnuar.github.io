@@ -8,7 +8,7 @@ import { dressUp } from './outfits.js';
 // changed() được gọi khi bản chép cho thấu kính đổi.
 export function dressName(hero, changed) {
 	const name = hero.querySelector('h1');
-	if (opaque.matches || name.dataset.rest) return null; // trang 404 không mặc
+	if (opaque.matches) return null;
 	const box = document.createElement('div');
 	box.className = 'dress';
 	box.setAttribute('aria-hidden', 'true');

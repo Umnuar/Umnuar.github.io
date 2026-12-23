@@ -4,6 +4,9 @@ import { copyEmail } from './palette.js';
 import './try.js';
 import './bead.js';
 import './finale.js';
+import './trims.js';
+import './terminal.js';
+import './tab.js';
 
 const copyButton = byId('copy-email');
 if (navigator.clipboard) {
