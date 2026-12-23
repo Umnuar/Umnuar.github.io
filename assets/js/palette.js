@@ -35,7 +35,7 @@ const COMMANDS = (english
 			['How agent-rules was made', 'Story', go('projects/agent-rules/'), 'ai claude codex gemini'],
 			['Switch light and dark', 'Action', sweepTheme, 'theme mode black white'],
 			['Change season', 'Action', seasonal && changeSeason, 'spring summer autumn winter snow rain leaves flowers'],
-			['New Year countdown', 'Action', seasonal && previewCount, 'fireworks happy 2027 ten seconds'],
+			['New Year countdown', 'Action', seasonal && previewCount, 'fireworks happy ten seconds'],
 			['Preview the holidays', 'Action', seasonal && changeFeast, 'christmas noel new year fireworks tet lunar mid-autumn feast decorations season'],
 			['Change time of day', 'Action', seasonal && changeHour, 'light sun moon night morning'],
 			['Seasonal decorations on or off', 'Action', seasonal && switchSeason, 'stop hide'],
