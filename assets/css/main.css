@@ -179,6 +179,11 @@ footer:has(.finale) { position: relative; overflow: clip; }
 .drum { transform-origin: 50% 50%; animation: appear 0.9s both, turn 240s infinite linear reverse; }
 .kite { animation: appear 0.9s both, swing 5s infinite ease-in-out alternate; }
 @keyframes turn { to { rotate: 360deg; } }
+/* Mười giây cuối năm (newyear.js): tên chảy thành số, mọi thứ khác nhường chỗ. */
+.hero > .lead, .hero > .daily, .hero > .branch, .hero > .luna, .hero > .lens { transition: opacity 0.4s; }
+.counting > .lead, .counting > .daily, .counting > .branch, .counting > .luna, .counting > .lens { opacity: 0; animation: none; pointer-events: none; }
+.tally { position: absolute; z-index: 1; inset: 0 0 60px; height: calc(100svh - 60px); display: grid; place-items: center; font-size: min(60svh, 36vw); font-weight: 600; letter-spacing: -0.03em; line-height: 1; pointer-events: none; }
+.counting:has(.tally) h1 { opacity: 0; }
 .fireworks { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 @keyframes breeze { from { rotate: -0.35deg; } to { rotate: 0.55deg; } }
 .hang { animation: swing 3.4s infinite ease-in-out alternate; }

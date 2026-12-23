@@ -58,6 +58,11 @@ export function newDay() {
 	announce();
 	return eve;
 }
+export const seasonNow = () => (off ? null : season);
+export function showSeason(key) {
+	season = key;
+	announce();
+}
 // Loạt pháo hoa mừng năm mới.
 let volley = () => {};
 export const celebrate = () => volley();
@@ -143,6 +148,7 @@ export function decorate(host, { share = 1, perch = null, branched = null } = {}
 		});
 	}
 	const calmNear = ({ x, y }) => {
+		if (host.classList.contains('counting')) return 1;
 		let gap = 60;
 		for (const [left, top, right, bottom] of quiet) gap = Math.min(gap, Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom)));
 		const least = innerWidth < 760 ? 0.06 : 0.22;

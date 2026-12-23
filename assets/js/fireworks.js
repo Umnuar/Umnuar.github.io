@@ -115,6 +115,7 @@ export function createFireworks(canvas, dim) {
 		},
 		// Đúng 0 giờ năm mới: cả loạt cùng lên.
 		volley() {
+			burst(size.width / 2, size.height * 0.45);
 			for (let i = 0; i < 7; i++) launch([(i + 0.5) / 7, size.width < 760 ? pick(0.12, 0.3) : i % 2 ? pick(0.1, 0.24) : pick(0.56, 0.74)]);
 		},
 		clear() {

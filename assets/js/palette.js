@@ -2,6 +2,7 @@ import { byId, english, home, plain, sweepTheme, t } from './theme.js';
 import { showToast } from './glass.js';
 import { nextFeast, nextSeason, toggleSeason } from './season.js';
 import { nextHour } from './sky.js';
+import { previewCount } from './newyear.js';
 
 const EMAIL = 'umnuar5088.business@gmail.com';
 export async function copyEmail() {
@@ -34,6 +35,7 @@ const COMMANDS = (english
 			['How agent-rules was made', 'Story', go('projects/agent-rules/'), 'ai claude codex gemini'],
 			['Switch light and dark', 'Action', sweepTheme, 'theme mode black white'],
 			['Change season', 'Action', seasonal && changeSeason, 'spring summer autumn winter snow rain leaves flowers'],
+			['New Year countdown', 'Action', seasonal && previewCount, 'fireworks happy 2027 ten seconds'],
 			['Preview the holidays', 'Action', seasonal && changeFeast, 'christmas noel new year fireworks tet lunar mid-autumn feast decorations season'],
 			['Change time of day', 'Action', seasonal && changeHour, 'light sun moon night morning'],
 			['Seasonal decorations on or off', 'Action', seasonal && switchSeason, 'stop hide'],
@@ -56,6 +58,7 @@ const COMMANDS = (english
 			['Đổi sáng tối', 'Thao tác', sweepTheme, 'giao dien theme dark light nen den trang'],
 			['Chép email', 'Thao tác', copyEmail, 'mail lien he'],
 			['Đổi mùa', 'Thao tác', seasonal && changeSeason, 'xuan ha thu dong tuyet mua la hoa trang tri'],
+			['Đếm ngược năm mới', 'Thao tác', seasonal && previewCount, 'giao thua phao hoa dem nguoc 10 giay'],
 			['Xem các ngày lễ', 'Thao tác', seasonal && changeFeast, 'giang sinh noel nam moi phao hoa tet trung thu gio to quoc khanh vu lan thieu nhi phu nu nha giao trang tri mua'],
 			['Đổi giờ trong ngày', 'Thao tác', seasonal && changeHour, 'sang trua chieu toi dem trang mat troi anh sang'],
 			['Bật tắt trang trí mùa', 'Thao tác', seasonal && switchSeason, 'an hien'],

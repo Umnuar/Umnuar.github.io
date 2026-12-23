@@ -2,8 +2,9 @@ import { byId, t } from './theme.js';
 import { showDaily } from './daily.js';
 import { showToast } from './glass.js';
 import { createLens } from './lens.js';
-import { clockText, countdown, feast } from './calendar.js';
-import { celebrate, decorate, newDay, onSeason, seasonName } from './season.js';
+import { clockText, countdown, feast, secondsLeft } from './calendar.js';
+import { count, setStage, welcome } from './newyear.js';
+import { decorate, newDay, onSeason, seasonName } from './season.js';
 import { readSky } from './sky.js';
 import { askTilt, whenAskNeeded } from './tilt.js';
 
@@ -46,12 +47,16 @@ const tick = () => {
 	if (clock.textContent !== before) lens.reread();
 };
 setInterval(tick, 10000);
-setInterval(() => {
-	if (newDay()) {
-		celebrate();
-		showToast(t(`Chúc mừng năm mới ${feast.year}`, `Happy New Year ${feast.year}`), true);
+setStage(hero, lens.letters);
+// Gọi đúng lúc đồng hồ sang giây mới, để không bỏ sót số nào.
+setTimeout(function second() {
+	if (newDay()) welcome(feast.year);
+	const left = secondsLeft();
+	if (left) {
+		updateClock();
+		count(left);
 	}
-	if (countdown()) updateClock();
-}, 1000);
+	setTimeout(second, 1004 - (Date.now() % 1000));
+}, 1004 - (Date.now() % 1000));
 onSeason(tick);
 pictures = decorate(hero, { perch: document.querySelector('.bar'), branched: () => lens.reread() });

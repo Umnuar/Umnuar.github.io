@@ -6,6 +6,7 @@ import { onTilt, tilt } from './tilt.js';
 // rồi shader dò tia qua khối chữ dày lên từ trường đó: khúc xạ lúc vào, lúc ra, và tách màu.
 
 const FIELD_WIDTH = 1280;
+const MORPH = 0.55; // giây để hình này chảy thành hình kia
 const INFINITE = 1e20;
 const TILT = { omega: 5.5, zeta: 0.62 };
 const REST = { yaw: -0.2, pitch: 0.13 };
@@ -17,6 +18,8 @@ const VERTEX = '#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_Vertex
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D field;
+uniform sampler2D former; // hình cũ, lúc chữ đang chảy thành số
+uniform float blend;    // 0 là hình cũ, 1 là hình mới
 uniform vec2 size;      // khung vẽ, tính bằng px CSS
 uniform float pixel;    // một điểm ảnh rộng bao nhiêu px CSS
 uniform float em;       // cỡ chữ
@@ -29,7 +32,12 @@ out vec4 color;
 const int STEPS = ${coarse.matches ? 28 : 44};
 float DEPTH, ROUND;
 
-float inside(vec2 p) { return texture(field, vec2(p.x, -p.y) / size + 0.5).r; }
+float inside(vec2 p) {
+	vec2 at = vec2(p.x, -p.y) / size + 0.5;
+	float now = texture(field, at).r;
+	if (blend >= 1.0) return now;
+	return mix(texture(former, at).r, now, blend) + em * 0.05 * sin(blend * 3.1416);
+}
 float map(vec3 p) {
 	vec2 w = vec2(ROUND - inside(p.xy), abs(p.z) - DEPTH + ROUND);
 	return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - ROUND;
@@ -193,16 +201,18 @@ export function createLetters(hero, changed, lost) {
 	}
 	gl.linkProgram(program);
 	const parallel = gl.getExtension('KHR_parallel_shader_compile');
-	const texture = gl.createTexture();
 	const yaw = { x: -0.55, v: 0 };
 	const pitch = { x: 0.3, v: 0 };
 	const goal = { ...REST };
 	const sun = { x: sky.x, y: sky.y };
 	const uniforms = {};
+	let shape = null; // hình đang vẽ: { texture, em }
+	let former = null;
+	let blend = 1;
+	const stage = { on: false, shapes: new Map(), time: 0 }; // lúc đếm ngược: khung vẽ phủ cả đầu trang
 	let ready = false;
 	let stopped = false;
 	let quality = 1;
-	let em = 0;
 	let frame = 0;
 	let last = 0;
 	let slow = [];
@@ -229,8 +239,102 @@ export function createLetters(hero, changed, lost) {
 		{ once: true }
 	);
 
+	// Đổi nét vẽ trong khung box thành trường khoảng cách trên card đồ họa. paint() trả về cỡ chữ.
+	function carve(box, wide, paint) {
+		const scale = wide / box.width;
+		const height = Math.ceil(box.height * scale);
+		const sheet = document.createElement('canvas');
+		sheet.width = wide;
+		sheet.height = height;
+		const context = sheet.getContext('2d', { willReadFrequently: true });
+		context.scale(scale, height / box.height);
+		const em = paint(context);
+		const field = signedDistance(context.getImageData(0, 0, wide, height).data, wide, height);
+		for (let i = 0; i < field.length; i++) field[i] /= scale;
+		const texture = gl.createTexture();
+		gl.activeTexture(gl.TEXTURE0);
+		gl.bindTexture(gl.TEXTURE_2D, texture);
+		for (const [key, value] of [
+			[gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+			[gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+			[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+			[gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]
+		]) gl.texParameteri(gl.TEXTURE_2D, key, value);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, wide, height, 0, gl.RED, gl.FLOAT, field);
+		return { texture, em };
+	}
+	const forget = () => {
+		for (const { texture } of stage.shapes.values()) gl.deleteTexture(texture);
+		stage.shapes.clear();
+	};
+	// text rỗng là cái tên, nằm đúng chỗ của nó; số thì nằm giữa khoảng trống phía trên thanh kính.
+	function shapeOf(text) {
+		if (!stage.shapes.has(text)) {
+			const box = { width: hero.clientWidth, height: Math.min(hero.clientHeight, innerHeight) };
+			stage.shapes.set(text, carve(box, coarse.matches ? 384 : 800, (context) => {
+				const area = hero.getBoundingClientRect();
+				if (!text) return drawText(context, name, area);
+				const { fontFamily, fontWeight } = getComputedStyle(name);
+				const size = Math.min(box.height * 0.66, (box.width * 0.86) / (text.length * 0.6));
+				context.font = `${fontWeight} ${size}px ${fontFamily}`;
+				context.letterSpacing = `${-size * 0.03}px`;
+				const { width, actualBoundingBoxAscent: tall } = context.measureText(text);
+				context.fillText(text, (box.width - width) / 2, (box.height - 60) / 2 + tall / 2);
+				return size;
+			}));
+		}
+		return stage.shapes.get(text);
+	}
+	letters.prepare = (text) => letters.active && shapeOf(text);
+	// Cho khối chữ chảy thành text. Trả về false nếu máy không có khối chữ 3D.
+	letters.morph = (text) => {
+		if (!letters.active) return false;
+		if (!stage.on) {
+			stage.on = letters.staged = true;
+			shape = shapeOf('');
+			spread();
+		}
+		former = shape;
+		shape = shapeOf(text);
+		stage.time = 0;
+		blend = calm.matches || frozen ? 1 : 0;
+		if (blend) draw();
+		else {
+			yaw.v += 1.6;
+			pitch.v -= 0.9;
+			wake();
+		}
+		return true;
+	};
+	letters.settle = () => {
+		if (!stage.on) return;
+		stage.on = letters.staged = false;
+		shape = former = null;
+		blend = 1;
+		forget();
+		Object.assign(goal, REST);
+		resize();
+		changed(true);
+	};
+	function spread() {
+		letters.box = { x: 0, y: 0, width: hero.clientWidth, height: Math.min(hero.clientHeight, innerHeight) };
+		canvas.style.top = '0';
+		canvas.style.height = `${letters.box.height}px`;
+		fit();
+	}
+
 	function resize() {
 		if (!ready || stopped) return;
+		if (stage.on) {
+			// Đổi cỡ màn hình giữa lúc đếm ngược: dựng lại hình đang hiện.
+			const text = [...stage.shapes].find(([, one]) => one === shape)[0];
+			forget();
+			shape = shapeOf(text);
+			blend = 1;
+			spread();
+			return draw();
+		}
+		forget();
 		const area = hero.getBoundingClientRect();
 		const text = name.getBoundingClientRect();
 		const spare = text.height * 0.16;
@@ -239,18 +343,8 @@ export function createLetters(hero, changed, lost) {
 		letters.box = box;
 		canvas.style.top = `${box.y}px`;
 		canvas.style.height = `${box.height}px`;
-		const scale = FIELD_WIDTH / box.width;
-		const height = Math.ceil(box.height * scale);
-		const sheet = document.createElement('canvas');
-		sheet.width = FIELD_WIDTH;
-		sheet.height = height;
-		const context = sheet.getContext('2d', { willReadFrequently: true });
-		context.scale(scale, height / box.height);
-		em = drawText(context, name, { left: area.left, top: area.top + box.y });
-		const field = signedDistance(context.getImageData(0, 0, FIELD_WIDTH, height).data, FIELD_WIDTH, height);
-		for (let i = 0; i < field.length; i++) field[i] /= scale;
-		gl.bindTexture(gl.TEXTURE_2D, texture);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, FIELD_WIDTH, height, 0, gl.RED, gl.FLOAT, field);
+		if (shape) gl.deleteTexture(shape.texture);
+		shape = carve(box, FIELD_WIDTH, (context) => drawText(context, name, { left: area.left, top: area.top + box.y }));
 		fit();
 		draw();
 	}
@@ -261,12 +355,19 @@ export function createLetters(hero, changed, lost) {
 		canvas.height = Math.round(height * scale);
 	}
 	function draw() {
-		if (!letters.box || stopped) return;
+		if (!letters.box || !shape || stopped) return;
+		const melt = blend * blend * (3 - 2 * blend);
+		gl.activeTexture(gl.TEXTURE1);
+		gl.bindTexture(gl.TEXTURE_2D, (blend < 1 ? former : shape).texture);
+		gl.activeTexture(gl.TEXTURE0);
+		gl.bindTexture(gl.TEXTURE_2D, shape.texture);
+		gl.uniform1i(uniforms.former, 1);
+		gl.uniform1f(uniforms.blend, melt);
 		const [cy, sy, cp, sp] = [Math.cos(yaw.x), Math.sin(yaw.x), Math.cos(pitch.x), Math.sin(pitch.x)];
 		gl.viewport(0, 0, canvas.width, canvas.height);
 		gl.uniform2f(uniforms.size, letters.box.width, letters.box.height);
 		gl.uniform1f(uniforms.pixel, letters.box.width / canvas.width);
-		gl.uniform1f(uniforms.em, em);
+		gl.uniform1f(uniforms.em, blend < 1 ? former.em + (shape.em - former.em) * melt : shape.em);
 		gl.uniform1f(uniforms.dark, isDark() ? 1 : 0);
 		gl.uniform2f(uniforms.lamp, sun.x + yaw.x * 0.9, sun.y - pitch.x * 0.9);
 		gl.uniform3f(uniforms.sun, sun.x, sun.y, sky.power);
@@ -296,6 +397,7 @@ export function createLetters(hero, changed, lost) {
 		}
 		if (typical > 150) return stop();
 		frozen = true;
+		blend = 1;
 		quality = 0.85;
 		Object.assign(yaw, { x: REST.yaw, v: 0 });
 		Object.assign(pitch, { x: REST.pitch, v: 0 });
@@ -307,6 +409,13 @@ export function createLetters(hero, changed, lost) {
 		const gap = last ? now - last : 0;
 		const dt = gap ? Math.min(0.05, gap / 1000) : 1 / 60;
 		last = now;
+		if (stage.on) {
+			// Số lắc nhẹ theo từng giây.
+			stage.time += dt;
+			blend = Math.min(1, blend + dt / MORPH);
+			goal.yaw = -0.24 + 0.2 * Math.sin(stage.time * 3);
+			goal.pitch = REST.pitch;
+		}
 		spring(yaw, goal.yaw, TILT, dt);
 		spring(pitch, goal.pitch, TILT, dt);
 		const ease = 1 - Math.exp(-dt * 3);
@@ -316,7 +425,7 @@ export function createLetters(hero, changed, lost) {
 		if (gap && gap < 1000) judge(gap);
 		if (frozen || stopped) return;
 		const rest = Math.abs(yaw.x - goal.yaw) + Math.abs(pitch.x - goal.pitch) + (Math.abs(yaw.v) + Math.abs(pitch.v)) * 0.1 + Math.abs(sky.x - sun.x) * 0.1 < 0.0008;
-		if (rest) last = 0;
+		if (rest && !stage.on) last = 0;
 		else wake();
 	}
 	function wake() {
@@ -339,7 +448,7 @@ export function createLetters(hero, changed, lost) {
 	});
 	// Màn cảm ứng không có con trỏ: chữ ngửa dần theo tay cuộn và nghiêng theo điện thoại.
 	const handheld = () => {
-		if (!coarse.matches || calm.matches || !letters.active || scrollY > innerHeight) return;
+		if (!coarse.matches || calm.matches || !letters.active || stage.on || scrollY > innerHeight) return;
 		goal.pitch = REST.pitch - (scrollY / innerHeight) * 0.75 + tilt.y * 0.42;
 		goal.yaw = REST.yaw + (scrollY / innerHeight) * 0.5 - tilt.x * 0.6;
 		wake();
@@ -360,14 +469,7 @@ export function createLetters(hero, changed, lost) {
 		if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) && performance.now() - started < 8000) return setTimeout(settle, 60);
 		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return stop();
 		gl.useProgram(program);
-		for (const key of ['size', 'pixel', 'em', 'turn', 'lamp', 'sun', 'dark']) uniforms[key] = gl.getUniformLocation(program, key);
-		gl.bindTexture(gl.TEXTURE_2D, texture);
-		for (const [key, value] of [
-			[gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-			[gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-			[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-			[gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]
-		]) gl.texParameteri(gl.TEXTURE_2D, key, value);
+		for (const key of ['size', 'pixel', 'em', 'turn', 'lamp', 'sun', 'dark', 'former', 'blend']) uniforms[key] = gl.getUniformLocation(program, key);
 		ready = true;
 		if (calm.matches) {
 			yaw.x = REST.yaw;

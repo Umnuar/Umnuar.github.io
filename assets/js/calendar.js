@@ -81,9 +81,10 @@ export function nextDate(key) {
 const two = (value) => String(Math.floor(value)).padStart(2, '0');
 const upper = (text) => text[0].toUpperCase() + text.slice(1);
 // Ngày cuối năm thì đếm ngược từng giây tới 0 giờ.
+export const secondsLeft = () => (feast?.key === 'nammoi' && feast.left ? Math.ceil((DAY - ((real() + shift) % DAY)) / 1000) : null);
 export const countdown = () => {
-	if (feast?.key !== 'nammoi' || !feast.left) return null;
-	const left = (DAY - ((real() + shift) % DAY)) / 1000;
+	const left = secondsLeft();
+	if (left === null) return null;
 	return `${two(left / 3600)}:${two((left / 60) % 60)}:${two(left % 60)}`;
 };
 export function feastText() {
