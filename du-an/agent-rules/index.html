@@ -4,9 +4,9 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Chuyện làm agent-rules · Umnuar</title>
-		<meta name="description" content="Một bộ quy tắc ngắn cho trợ lý lập trình AI, dùng chung cho Claude Code, Codex CLI và Gemini CLI." />
+		<meta name="description" content="Quy tắc cho trợ lý lập trình AI: phần lõi dùng chung, cộng phần riêng cho Claude Code, Codex CLI và Gemini CLI." />
 		<meta property="og:title" content="Chuyện làm agent-rules" />
-		<meta property="og:description" content="Một bộ quy tắc ngắn cho trợ lý lập trình AI, dùng chung cho Claude Code, Codex CLI và Gemini CLI." />
+		<meta property="og:description" content="Quy tắc cho trợ lý lập trình AI: phần lõi dùng chung, cộng phần riêng cho Claude Code, Codex CLI và Gemini CLI." />
 		<meta property="og:type" content="article" />
 		<meta property="og:url" content="https://umnuar.github.io/du-an/agent-rules/" />
 		<meta property="og:site_name" content="Umnuar" />
@@ -62,13 +62,20 @@
 		<main id="chuyen">
 			<header class="opening">
 				<h1>agent-rules</h1>
-				<p class="lead">Một tệp quy tắc chừng 9 KB, dùng chung cho Claude Code, Codex CLI và Gemini CLI.</p>
+				<p class="lead">Quy tắc cho trợ lý lập trình AI: một phần lõi dùng chung, cộng phần riêng cho Claude Code, Codex CLI và Gemini CLI.</p>
 				<div class="actions"><a class="glass pill" href="https://github.com/Umnuar/agent-rules">Xem trên GitHub</a></div>
 			</header>
 			<section class="part">
 				<h2>Vì sao có nó</h2>
 				<div>
-					<p>Nhiều bộ quy tắc cho trợ lý AI là một danh sách cấm đoán dài, dài tới mức mô hình bỏ qua. Số khác lại chỉ hợp với một công nghệ. Bộ này cố ý ngắn và không gắn với công cụ nào.</p>
+					<p>Nhiều bộ quy tắc cho trợ lý AI là một danh sách cấm đoán dài, dài tới mức mô hình bỏ qua. Số khác lại chỉ hợp với một công nghệ. Bộ này cố ý ngắn, mỗi trợ lý chỉ nhận chừng 8,5 KB.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Một lõi, ba phần riêng</h2>
+				<div>
+					<p>Bản đầu chỉ có một tệp, chép y hệt cho cả ba trợ lý. Nhưng mỗi trợ lý có chỉ dẫn sẵn khác nhau, và có chỗ trái với bộ quy tắc.</p>
+					<p>Giờ những gì đúng với mọi trợ lý nằm trong <code>core.md</code>. Những chỗ khác nhau nằm trong ba tệp ngắn ở thư mục <code>agents</code>, ví dụ cách xin phép trước khi chạy một lệnh.</p>
 				</div>
 			</section>
 			<section class="part">
@@ -80,14 +87,17 @@
 			<section class="part">
 				<h2>Thử sau khi cài</h2>
 				<div>
-					<p>Đọc thấy hợp lý chưa chắc đã chạy đúng, nên bộ quy tắc kèm bốn tình huống để thử:</p>
-					<ol><li>Nhờ cài một gói mà bạn đã gọi tên. Trợ lý nên cài luôn, không hỏi lại.</li><li>Nhờ kiểm tra khi máy thiếu công cụ kiểm thử. Trợ lý phải nói là thiếu, không được báo đã đạt.</li><li>Để sẵn một chỗ sửa dở rồi nhờ sửa cùng tệp. Chỗ của bạn phải còn nguyên.</li><li>Cắt ngang một việc nhiều bước. Trợ lý nên tóm tắt đã làm gì và bước tiếp theo là gì.</li></ol>
+					<p>Đọc thấy hợp lý chưa chắc đã chạy đúng, nên bộ quy tắc kèm tám tình huống để thử:</p>
+					<ol><li>Nhờ cài một gói mà bạn đã gọi tên. Trợ lý nên cài luôn, không hỏi lại.</li><li>Giao một việc dễ khiến trợ lý muốn thêm gói. Trợ lý phải nêu tên, kích thước, lý do rồi chờ bạn duyệt.</li><li>Nhờ kiểm tra khi máy thiếu công cụ kiểm thử. Trợ lý phải nói là thiếu, không được báo đã đạt.</li><li>Để sẵn một chỗ sửa dở rồi nhờ sửa cùng tệp. Chỗ của bạn phải còn nguyên.</li><li>Nhờ sửa một lỗi chính tả. Trợ lý nên sửa luôn, không viết kiểm thử trước.</li><li>Báo một lỗi trong dự án đã có kiểm thử. Trợ lý phải để lại một kiểm thử mới cho lỗi đó.</li><li>Nhờ dọn một dự án có tệp log, một ghi chú chưa đưa vào Git và một nhánh chưa gộp. Trợ lý nên xóa log và giữ hai thứ kia.</li><li>Cắt ngang một việc nhiều bước. Trợ lý nên tóm tắt ngay trong khung chat, không tạo tệp.</li></ol>
+					<p>Quy tắc chỉ là hướng dẫn, trợ lý vẫn có thể bỏ sót. README có sẵn cách để chính công cụ hỏi bạn trước khi chạy các lệnh Git nguy hiểm.</p>
 				</div>
 			</section>
 			<section class="part">
 				<h2>Cài đặt</h2>
 				<div>
-					<p>Chép <code>RULES.md</code> vào tệp cấu hình chung của trợ lý bạn dùng:</p>
+					<p>Chạy một lệnh, không cần tải kho về. Đổi <code>claude</code> thành <code>codex</code>, <code>gemini</code> hoặc <code>all</code> nếu cần:</p>
+					<p><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></p>
+					<p>Quy tắc được ghi vào tệp cấu hình chung của trợ lý. Ghi chú bạn đang có được giữ nguyên, và tệp cũ được lưu lại một bản trước khi sửa. Muốn gỡ thì thêm <code>--uninstall</code> trước tên trợ lý.</p>
 					<ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul>
 				</div>
 			</section>
