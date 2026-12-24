@@ -119,6 +119,7 @@ function build(host, place) {
 				continue;
 			}
 			agent = name;
+			document.dispatchEvent(new CustomEvent('agent-installed', { detail: name }));
 			if (made.has(file)) print(`${name}: ${file} is up to date`);
 			else {
 				made.set(file, name);

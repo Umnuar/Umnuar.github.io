@@ -297,7 +297,7 @@ mark { background: none; color: inherit; text-decoration: underline; text-decora
 	.stage .shot, .stage .shot:has(> .trim > svg) { margin-top: 0; }
 	.stage .shot img { aspect-ratio: auto; }
 	.stage > .terminal { max-width: none; margin: 0; }
-	.stage ~ .rulebook { grid-area: 2 / 1; }
+	.stage ~ .sheets { grid-area: 2 / 1; align-self: start; }
 	.stage ~ .try { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 44px; }
 	.info:has(+ .stage) { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 	.stage ~ .try :is(input, .big) { font-size: clamp(1.7rem, 2.7vw, 2.6rem); }
@@ -411,11 +411,25 @@ mark { background: none; color: inherit; text-decoration: underline; text-decora
 	.sweeping .frame picture, .sweeping .cover picture { view-transition-name: none !important; }
 }
 
-/* Năm phần của bộ quy tắc agent-rules. */
-.rulebook { margin: 40px 0 0; padding: 0; list-style: none; }
-.rulebook li { display: grid; grid-template-columns: 6.2em 1fr; gap: 2px 20px; padding: 12px 0; border-top: 1px solid var(--line); }
-.rulebook b { font-weight: 600; }
-.rulebook span { color: var(--soft); }
+/* Ba tấm kính xếp lớp, mỗi tấm là phần quy tắc riêng của một trợ lý. Tấm nào lên trước là do --slot (sheets.js). */
+@property --slot { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --open { syntax: '<number>'; inherits: true; initial-value: 1; }
+.sheets { --step: 58px; display: grid; margin-top: 44px; padding-bottom: calc(2 * var(--step)); }
+.sheet { --glass: blur(16px); --tint: light-dark(rgb(255 255 255 / 0.72), rgb(18 18 18 / 0.7)); --lean: calc((1 - var(--slot)) * var(--open)); grid-area: 1 / 1; z-index: var(--layer, auto); padding: 0 24px 22px; border-radius: 26px; cursor: pointer;
+	translate: calc(var(--lean) * -5px) calc(var(--slot) * var(--open) * var(--step)); rotate: calc(var(--lean) * -1.6deg); transition: --slot 0.7s var(--spring); }
+.sheet.refracts { --glass: blur(16px); } /* ba tấm chồng nhau mà cùng khúc xạ thì cuộn bị nặng */
+.sheet:nth-child(2) { --slot: 1; }
+.sheet:nth-child(3) { --slot: 2; }
+.sheet button { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; width: 100%; min-height: 56px; margin-bottom: 14px; border-bottom: 1px solid rgb(128 128 128 / 0.35); text-align: left; }
+.sheet b { font-weight: 600; }
+.sheet code { font: 500 0.82em/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.sheet p + p { margin-top: 0.6em; }
+@supports (animation-timeline: view()) and (animation-range: contain) {
+	@media (prefers-reduced-motion: no-preference) {
+		.sheets { animation: spread linear both; animation-timeline: view(); animation-range: entry 30% cover 30%; }
+	}
+}
+@keyframes spread { from { --open: 0; } }
 
 /* Terminal của agent-rules (terminal.js). Lúc nào cũng nền tối. */
 .terminal { color-scheme: dark; max-width: 920px; margin: clamp(28px, 4vw, 56px) auto 0; border-radius: clamp(18px, 2vw, 26px); background: #0c0c0c; color: #ececec; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 24px 60px rgb(0 0 0 / 0.22); font: 500 0.95rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
@@ -504,14 +518,14 @@ footer > ul > li > *:hover { text-decoration: underline; text-underline-offset: 
 
 /* Kính đặc lại khi người xem cần độ tương phản hoặc tắt độ trong suốt. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-	.bar, .pill { background: light-dark(#fff, #000); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px light-dark(#000, #fff); }
+	.bar, .pill, .sheet { background: light-dark(#fff, #000); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px light-dark(#000, #fff); }
 	.toast { background: light-dark(#fff, #000); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px light-dark(#000, #fff); }
 	.palette { background: light-dark(#fff, #000); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px light-dark(#000, #fff); }
 	.lens, .bead, .glass::before, .glass::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }
-	.bar, .pill, .glass::after, .toast, .toast.shown, .toast.shown path { transition: none; }
+	.bar, .pill, .sheet, .glass::after, .toast, .toast.shown, .toast.shown path { transition: none; }
 	.palette[open], .palette::backdrop, .playing .icon, .letters, .branch, .hang, .luna, .tilt .icon, .dress g, .dress circle, .trim g, .caret { animation: none; }
 	.pill:hover, .pill:active, .chips button:active, .listen:active { scale: 1; }
 }

@@ -24,7 +24,7 @@ if (mouse.matches) {
 	let last = 0;
 
 	const find = (element) => {
-		if (!(element instanceof Element) || element.closest('.hero, .finale, .bar, dialog')) return undefined;
+		if (!(element instanceof Element) || element.closest('.hero, .finale, .bar, .sheets, dialog')) return undefined;
 		return element.closest('a, button');
 	};
 	const goal = () => {
@@ -65,6 +65,7 @@ if (mouse.matches) {
 		if (!frame && at) frame = requestAnimationFrame(step);
 	};
 	const look = () => {
+		if (document.documentElement.classList.contains('sweeping')) return; // sóng đang chạy thì không biết được dưới chuột là gì
 		const under = at && document.elementFromPoint(at.x, at.y);
 		const next = under ? find(under) : undefined;
 		const shown = Boolean(under) && next !== undefined && !calm.matches && !opaque.matches;

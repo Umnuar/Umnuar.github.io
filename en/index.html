@@ -135,7 +135,7 @@
 			<section class="project" id="agent-rules">
 				<div class="info">
 					<h2>agent-rules</h2>
-					<p class="fill"><span>A short set of rules for AI coding assistants: one shared core, plus a section each for Claude Code, Codex CLI and Gemini CLI. One command installs it.</span></p>
+					<p class="fill"><span>A short set of rules for AI coding assistants: a core on safety, design, testing and reporting, plus a section for each assistant. One command installs it.</span></p>
 					<ul><li>About 8.5 KB per assistant</li><li>8 situations to try</li><li>MIT license</li></ul>
 				</div>
 				<div class="stage">
@@ -144,13 +144,11 @@
 						<a class="glass pill" href="https://github.com/Umnuar/agent-rules">Source code</a>
 					</div>
 				</div>
-				<ol class="rulebook">
-					<li><b>Safety</b><span>Ask you before deleting data or adding a package unasked.</span></li>
-					<li><b>Design</b><span>Follow the project’s own habits and build only what was asked.</span></li>
-					<li><b>Testing</b><span>Reproduce the bug, then fix it. After three misses, change course.</span></li>
-					<li><b>Reporting</b><span>Say which commands ran and what is still unchecked.</span></li>
-					<li><b>Per agent</b><span>A few rules for how each assistant works.</span></li>
-				</ol>
+				<div class="sheets">
+					<div class="glass sheet" data-agent="gemini"><button type="button"><b>Gemini CLI</b><code>~/.gemini/GEMINI.md</code></button><p>When a confirmation dialog appears, don’t ask again in chat.</p><p>Add a wrapper only when the job really needs one.</p></div>
+					<div class="glass sheet" data-agent="codex"><button type="button"><b>Codex CLI</b><code>~/.codex/AGENTS.md</code></button><p>If a file or the network is blocked, ask for access before blaming the code.</p><p>Offer extra ideas at the end instead of building them.</p></div>
+					<div class="glass sheet" data-agent="claude"><button type="button"><b>Claude Code</b><code>~/.claude/CLAUDE.md</code></button><p>Automatic modes skip many prompts, so ask you before anything dangerous.</p><p>Hand long searches to a subagent and make quick edits itself.</p></div>
+				</div>
 			</section>
 		</main>
 
