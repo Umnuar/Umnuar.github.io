@@ -15,7 +15,7 @@ new IntersectionObserver(([entry], observer) => {
 	element.setAttribute('aria-hidden', 'true');
 	element.append(document.createElement('canvas'));
 	host.append(element);
-	lens = createLens(host, { picture, text: 'h2, .offer, .email a', anchor: '.email', at: matchMedia('(max-width: 760px)').matches ? [0.86, 1.16] : [0.74, 0.27] });
+	lens = createLens(host, { picture, text: 'h2, .offer, .prices b, .prices span, .email a', anchor: '.email', at: matchMedia('(max-width: 760px)').matches ? [0.86, 1.16] : [0.74, 0.27] });
 	host.addEventListener('pointerleave', lens.goHome);
 	new IntersectionObserver(([seen], watcher) => {
 		if (!seen.isIntersecting) return;

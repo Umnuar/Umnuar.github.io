@@ -453,9 +453,18 @@ footer .whole { top: clamp(24px, 3vw, 48px); right: calc(var(--gutter) + 2vw); w
 .finale .lens { touch-action: pan-y; }
 .finale .lens.waiting { opacity: 0; }
 @media (hover: hover) and (pointer: fine) { .finale .lens { pointer-events: none; } }
-footer ul { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: clamp(40px, 6vw, 88px); padding-top: 12px; border-top: 1px solid var(--line); }
-footer li > * { display: flex; align-items: center; min-height: 44px; }
-footer li > *:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+/* Bảng giá: tên việc và giá trên một dòng, mô tả và thời gian ở dòng dưới. */
+.prices { max-width: 40rem; margin-top: clamp(24px, 2.6vw, 38px); }
+.prices li { display: grid; grid-template-columns: 1fr auto; gap: 2px 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+.prices li:last-child { border-bottom: 1px solid var(--line); }
+.prices b { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; }
+.prices span { color: var(--soft); }
+.prices li > :nth-child(even) { text-align: right; white-space: nowrap; }
+.finale .actions { position: relative; z-index: 1; margin: 24px 0 clamp(32px, 3.4vw, 52px); }
+.call { background: var(--ink); color: var(--bg); border-radius: 999px; }
+footer > ul { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: clamp(40px, 6vw, 88px); padding-top: 12px; border-top: 1px solid var(--line); }
+footer > ul > li > * { display: flex; align-items: center; min-height: 44px; }
+footer > ul > li > *:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
 @media (max-width: 760px) {
 	/* Cành cây, tên và lời giới thiệu đi liền thành một cụm giữa màn hình. --air: khoảng trống còn lại ở mỗi phía. */
@@ -496,7 +505,7 @@ footer li > *:hover { text-decoration: underline; text-underline-offset: 0.25em;
 	footer .branch { width: 64vw; }
 	footer .whole { top: 28px; right: 7vw; width: 32vw; }
 	footer:has(> .branch > svg) { padding-top: calc(33vw + 20px); }
-	footer ul { margin-top: 0; }
+	footer > ul { margin-top: 0; }
 	.bar > * { padding: 0 13px; }
 	.pill { padding: 0 20px; }
 }
