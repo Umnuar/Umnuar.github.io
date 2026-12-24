@@ -95,7 +95,7 @@ img { display: block; width: 100%; height: auto; }
 .bar.live .icon { opacity: 0; }
 .twin { display: none; }
 /* glass.js đặt data-ground theo nền dưới giữa thanh. Chữ trên thanh .live không dùng tới nó. */
-.bar[data-ground='light'], .toast[data-ground='light'], .shot-actions { color-scheme: light; }
+.bar[data-ground='light'], .toast[data-ground='light'] { color-scheme: light; }
 .bar[data-ground='dark'], .toast[data-ground='dark'] { color-scheme: dark; }
 .bar { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .bar > * { display: grid; place-items: center; min-height: 46px; padding: 0 18px; border-radius: 999px; }
@@ -236,10 +236,11 @@ footer:has(.finale) { position: relative; overflow: clip; }
 .info p { max-width: 46ch; font-size: 1.15rem; }
 .info ul { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 36px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--soft); }
 .shot { position: relative; margin-top: 28px; }
-/* Chỉ lấy phần trên của ảnh cho mỗi dự án gọn trong khoảng một màn hình. */
+/* Chỉ lấy phần trên của ảnh cho gọn trong khoảng một màn hình. */
 .shot img { aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 0; }
 .frame { display: block; overflow: hidden; border-radius: clamp(14px, 2vw, 28px); outline: 1px solid var(--line); outline-offset: -1px; }
-.shot-actions { position: absolute; left: clamp(12px, 2vw, 28px); bottom: clamp(12px, 2vw, 28px); display: flex; flex-wrap: wrap; gap: 10px; margin-right: 12px; color: #000; }
+.shot-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.flip .shot-actions .glass { --tint: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.62)); }
 .pill { display: grid; place-items: center; min-height: 52px; padding: 0 26px; font-weight: 600; position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: scale 0.6s var(--spring); }
 .pill:hover { scale: 1.05; }
 .pill:active { scale: 0.95 1.04; transition-duration: 0.15s; }
@@ -286,6 +287,22 @@ mark { background: none; color: inherit; text-decoration: underline; text-decora
 .playing { border-color: var(--ink); }
 .playing .icon { animation: hum 0.7s infinite alternate ease-in-out; }
 @keyframes hum { to { scale: 1.22; } }
+
+/* Màn rộng: ảnh một bên, tên, mô tả và chỗ dùng thử ở bên cạnh. Dự án thứ hai đổi bên. */
+@media (min-width: 961px) {
+	.project:has(> .stage) { display: grid; grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 5vw, 88px); }
+	.stage { grid-area: 1 / 2 / span 2; }
+	.stage .shot, .stage .shot:has(> .trim > svg) { margin-top: 0; }
+	.stage .shot img { aspect-ratio: auto; }
+	.stage ~ .try { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 44px; }
+	.info:has(+ .stage) { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+	.stage ~ .try :is(input, .big) { font-size: clamp(1.7rem, 2.7vw, 2.6rem); }
+	#try-listen :is(input, .big) { font-size: clamp(1.4rem, 2vw, 1.9rem); }
+	.stage ~ .try .answer { min-height: 9.5em; padding-top: 0; }
+	#hoc-may { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+	#hoc-may > .stage { grid-column: 1; }
+	#hoc-may > :is(.info, .try) { grid-column: 2; }
+}
 
 /* Bảng lệnh */
 .palette { width: min(600px, calc(100vw - 32px)); max-height: min(560px, 74dvh); margin: 12vh auto auto; padding: 0; border: 0; border-radius: 26px; overflow: hidden; color: var(--ink); background: light-dark(rgb(255 255 255 / 0.78), rgb(18 18 18 / 0.72)); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); box-shadow: inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.9), inset -1.5px -1.5px 1px -0.5px rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(128 128 128 / 0.3), 0 30px 90px rgb(0 0 0 / 0.35); }
@@ -481,9 +498,6 @@ footer > ul > li > *:hover { text-decoration: underline; text-underline-offset: 
 	.shot:has(> .trim > svg) { margin-top: 64px; }
 	.trim .piece { width: 84px; }
 	.shot img { aspect-ratio: 4 / 5; }
-	/* Nút nằm dưới ảnh, không đè lên chữ trong ảnh. */
-	.shot-actions { position: static; margin: 16px 0 0; color-scheme: inherit; color: var(--ink); }
-	.flip .shot-actions .glass { --tint: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.62)); }
 	/* Mã nguồn có trong trang chuyện. */
 	.stage .pill:last-child { display: none; }
 	/* Màn hẹp: ba tấm kính xếp so le từ trên xuống. */
