@@ -108,7 +108,7 @@ bar.append(inkLayer);
 // Phần sáng tối này dành cho giọt kính, thông báo, thanh đặc màu ở chế độ tương phản cao, và chữ trên thanh lúc chuyển cảnh.
 let groundFrame = 0;
 const ground = { over: null, under: null, dark: [false, false], cut: 0, shown: '' }; // thứ nằm dưới mép trên và mép dưới, sáng tối ở nửa trên và nửa dưới, đường ranh cách mép trên thanh bao nhiêu
-const isLight = (element) => !element.closest('.terminal') && (Boolean(element.closest(innerWidth > 760 ? '.frame, .shot-actions' : '.frame')) || isDark() === Boolean(element.closest('.flip')));
+const isLight = (element) => !element.closest('.terminal') && (Boolean(element.closest('.frame')) || isDark() === Boolean(element.closest('.flip')));
 const behindBar = (y) => document.elementsFromPoint(innerWidth / 2, y).find((element) => !bar.contains(element) && !element.closest('.lens'));
 function readGround() {
 	groundFrame = 0;
