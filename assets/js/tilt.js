@@ -33,6 +33,20 @@ function read({ beta, gamma }) {
 	for (const listener of listeners) listener();
 }
 if (Sensor && touch) addEventListener('deviceorientation', read);
+// Lắc mạnh hai nhịp liền nhau.
+const shaken = [];
+export const onShake = (listener) => shaken.push(listener);
+let [peak, rested] = [-1e4, -1e4];
+if (window.DeviceMotionEvent && touch)
+	addEventListener('devicemotion', ({ acceleration, timeStamp }) => {
+		if (calm.matches || Math.hypot(acceleration?.x ?? 0, acceleration?.y ?? 0, acceleration?.z ?? 0) < 15) return;
+		const gap = timeStamp - peak;
+		if (gap < 90) return;
+		peak = timeStamp;
+		if (gap > 600 || timeStamp - rested < 1200) return;
+		rested = timeStamp;
+		for (const listener of shaken) listener();
+	});
 export const askTilt = async () => (await Sensor.requestPermission()) === 'granted';
 // iPhone chỉ cho dùng cảm biến sau khi người xem bấm đồng ý. Máy khác tự gửi số liệu, đợi một chút là biết.
 export function whenAskNeeded(ask) {

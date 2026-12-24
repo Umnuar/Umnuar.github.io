@@ -125,6 +125,8 @@ export function createFireworks(canvas, dim, colors) {
 			move(dt);
 			draw();
 		},
+		// Chạm vào đâu thì nổ ở đó.
+		fire: (x, y) => shells.length < 2 && sparks.length < 180 && launch([x / size.width, y / size.height]),
 		// Đúng 0 giờ năm mới: cả loạt cùng lên.
 		volley() {
 			burst(size.width / 2, size.height * 0.45);

@@ -452,6 +452,13 @@ export function createLetters(hero, changed, lost) {
 		if (!calm.matches) wake();
 	});
 	// Màn cảm ứng không có con trỏ: chữ ngửa dần theo tay cuộn và nghiêng theo điện thoại.
+	// Bị chạm thì lắc một cái. side: từ -1 (mép trái) tới 1 (mép phải).
+	letters.nudge = (side) => {
+		if (calm.matches || !letters.active || stage.on) return;
+		yaw.v += side * 1.6;
+		pitch.v += 1.1;
+		wake();
+	};
 	const handheld = () => {
 		if (!coarse.matches || calm.matches || !letters.active || stage.on || scrollY > innerHeight) return;
 		goal.pitch = REST.pitch - (scrollY / innerHeight) * 0.75 + tilt.y * 0.42;

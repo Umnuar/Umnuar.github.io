@@ -11,7 +11,8 @@ const SAMPLES = density > 1 ? 1 : 4;
 // Khúc xạ tự tính (WebGL2, dự phòng canvas 2D) nên trông giống nhau ở mọi trình duyệt.
 // text: những dòng chữ kính nhìn thấy; anchor và at: chỗ kính nằm nghỉ; solid: có khối chữ 3D;
 // picture(): những hình nằm sau chữ mà kính cũng nhìn thấy; dress(): đồ cái tên đang mặc (dress.js).
-export function createLens(host, { text, anchor, at, solid = false, picture = () => [], dress = () => null }) {
+// floor(): chừa bao nhiêu px ở đáy, để kính không che chỗ tuyết đang được gạt.
+export function createLens(host, { text, anchor, at, solid = false, picture = () => [], dress = () => null, floor = () => 0 }) {
 	const lens = host.querySelector('.lens');
 	const flipped = Boolean(host.closest('.flip'));
 	const dark = () => isDark() !== flipped;
@@ -466,7 +467,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 			const half = sizes.lens / 2;
 			target = {
 				x: Math.max(-half, Math.min(area.width - half, event.clientX - area.left - half)),
-				y: Math.max(-half, Math.min(area.height - half, event.clientY - area.top - half))
+				y: Math.max(-half, Math.min(area.height - (floor() ? floor() + sizes.lens : half), event.clientY - area.top - half))
 			};
 			wakeLens();
 		},

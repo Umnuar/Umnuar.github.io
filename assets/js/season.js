@@ -9,7 +9,7 @@ import { LOOKS } from './looks.js';
 import { createPile } from './pile.js';
 import { PIECES } from './pieces.js';
 import { drawMoon, onSky, sky } from './sky.js';
-import { tilt } from './tilt.js';
+import { onShake, tilt } from './tilt.js';
 
 // Trang trí theo mùa và theo ngày lễ ở Việt Nam, chất kính có màu, nổi trên trang trắng đen. Mỗi kiểu được tả trong looks.js.
 const KEY = 'umnuar-season';
@@ -82,8 +82,9 @@ const pick = (from, to) => from + Math.random() * (to - from);
 let hosts = 0;
 
 // heavens: có trăng và pháo hoa; share: phần nhỏ của số vật ở đầu trang; perch: thứ mà vật rơi có thể đậu lên;
+// poke(side): gọi khi cái tên bị chạm;
 // branched(): có cành cây, gọi mỗi khi bản chép của nó và của trăng (dành cho thấu kính) đổi. Trả về hàm lấy các bản chép đó.
-export function decorate(host, { share = 1, perch = null, branched = null, heavens = true } = {}) {
+export function decorate(host, { share = 1, perch = null, branched = null, heavens = true, poke = null } = {}) {
 	if (opaque.matches) return () => [];
 	const id = `season-${hosts++}`;
 	const layers = ['back', 'front'].map((name) => {
@@ -323,12 +324,17 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 		frame = last = 0;
 		pile.pause();
 	}
-	// Con trỏ lướt qua tạo gió đẩy những thứ ở gần.
+	// Con trỏ lướt qua tạo gió đẩy những thứ ở gần, và gạt những gì đã đọng.
+	let trail = null;
 	host.addEventListener(
 		'pointermove',
 		(event) => {
-			if (event.pointerType !== 'mouse' || calm.matches) return;
+			if (calm.matches || host.classList.contains('counting')) return;
 			const area = host.getBoundingClientRect();
+			const spot = { x: event.clientX - area.left, y: event.clientY - area.top };
+			if (trail) pile.sweep(trail, spot.x, spot.y, event.pointerType === 'mouse' ? 8 : 46);
+			trail = spot;
+			if (event.pointerType !== 'mouse') return;
 			pile.blow(event.clientX - area.left, event.clientY - area.top, event.movementX);
 			for (const item of items) {
 				const away = Math.hypot(item.x - event.clientX + area.left, item.y - event.clientY + area.top);
@@ -340,6 +346,26 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 		},
 		{ passive: true }
 	);
+	for (const type of ['pointerleave', 'pointercancel']) host.addEventListener(type, () => (trail = press = null));
+	// Chạm hay bấm vào chỗ không phải chữ liên kết hay nút. Dùng pointerup vì gắn click thì iPhone nháy xám cả khung.
+	let press = null;
+	host.addEventListener('pointerdown', (event) => {
+		const area = host.getBoundingClientRect();
+		trail = { x: event.clientX - area.left, y: event.clientY - area.top };
+		press = event.isPrimary && !event.button ? { x: event.clientX, y: event.clientY, at: event.timeStamp } : null;
+	});
+	host.addEventListener('pointerup', ({ clientX, clientY, timeStamp, pointerType }) => {
+		const still = press && Math.hypot(clientX - press.x, clientY - press.y) < 10 && timeStamp - press.at < 500;
+		press = null;
+		if (pointerType !== 'mouse') trail = null;
+		if (!still || calm.matches || host.classList.contains('counting') || document.elementsFromPoint(clientX, clientY).some((element) => element.closest('a, button, dialog'))) return;
+		const area = host.getBoundingClientRect();
+		const [x, y] = [clientX - area.left, clientY - area.top];
+		const touched = pile.tap(x, y, pointerType === 'mouse' ? 14 : 40, pointerType === 'mouse' ? Math.min(innerWidth * 0.09, 130) : 6);
+		if (touched === 'letter') poke?.((x / area.width) * 2 - 1);
+		if (touched === 'air') rockets?.fire(x, y);
+	});
+	onShake(() => frame && pile.jolt());
 	document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()));
 	calm.addEventListener('change', wake);
 	onTheme(() => {

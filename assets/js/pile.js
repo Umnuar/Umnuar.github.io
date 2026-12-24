@@ -10,9 +10,9 @@ const CELL = 4; // bề rộng mỗi cột đo độ dày, px
 const SLOW = 100; // số giây để đọng được khoảng hai phần ba
 const pick = (from, to) => from + Math.random() * (to - from);
 
-// Mức đọng trên đỉnh chữ của cái tên (dress.js), từ 0 tới 5.
+// Mức đọng trên đỉnh từng chữ của cái tên, từ 0 tới 5; chữ vừa bị chạm rơi hết thì dưới 0. shape: chữ nằm ở đâu, do dress.js đo.
 const STEPS = [15, 45, 90, 150, 240];
-export const settled = { level: 0 };
+export const settled = { of: () => 0, shape: null };
 const listeners = [];
 export const onSettle = (listener) => listeners.push(listener);
 
@@ -105,6 +105,23 @@ function createBed(cap, taper) {
 				heights[i - 1] += gap * 0.2;
 			}
 		},
+		// Xúc bớt quanh x. Trả về phần tuyết đã lấy đi (px²) và những món rời ra.
+		dig(x, radius, share) {
+			let area = 0;
+			for (let i = Math.max(0, Math.ceil((x - radius) / CELL)); i <= Math.min(heights.length - 1, (x + radius) / CELL); i++) {
+				const cut = heights[i] * share * (1 - ((i * CELL - x) / radius) ** 2);
+				heights[i] -= cut;
+				area += cut * CELL;
+			}
+			const loose = [];
+			bits = bits.filter((bit) => {
+				const away = (bit.x - x) / radius;
+				if (Math.random() > share * 1.4 * (1 - away * away)) return true;
+				loose.push(bit);
+				return false;
+			});
+			return { area, loose };
+		},
 		clear() {
 			heights.fill(0);
 			bits = [];
@@ -139,6 +156,15 @@ export function createPile(host, calmNear, main) {
 	let stale = true;
 	let drawn = 0;
 	let dark = false;
+	let lively = 0; // vừa có người nghịch thì vẽ lại chân trang ở mọi khung hình
+	let cleared = []; // từng chữ của cái tên bị chạm rơi lúc nào
+	let levels = '';
+	if (main) {
+		settled.of = (letter) => {
+			const level = STEPS.filter((step) => time - (cleared[letter] ?? 0) >= step).length;
+			return cleared[letter] !== undefined && !level ? -1.5 : level;
+		};
+	}
 	const depth = () => cap[fine.pile] + 16; // chiều cao tấm vẽ chân trang
 	const flat = () => fine.pile !== 'bits';
 
@@ -158,6 +184,7 @@ export function createPile(host, calmNear, main) {
 			one.size = pick(...fine.size) * (small ? 0.85 : 1);
 			one.speed = pick(...fine.fall);
 		}
+		one.vy = one.speed;
 		return one;
 	}
 	const count = () => Math.round(fine.count * (small ? 0.55 : Math.min(1.3, size.width / 1280)) * (main ? 1 : 0.7));
@@ -171,7 +198,7 @@ export function createPile(host, calmNear, main) {
 	function lay(place, one, x) {
 		if (fine.pile === 'snow') {
 			const thick = place === bed ? cap.snow : 12;
-			return place.add(x, ((place.width * thick) / (rate() * (place === bed ? 1 : place.width / size.width) * SLOW)) * (0.4 + one.near * 1.2), place === bed ? pick(9, 20) : 7);
+			return place.add(x, one.mass ?? ((place.width * thick) / (rate() * (place === bed ? 1 : place.width / size.width) * SLOW)) * (0.4 + one.near * 1.2), place === bed ? pick(9, 20) : 7);
 		}
 		// Trên thanh kính chỉ để thưa cho khỏi rối.
 		if (place === shelf && place.bits.length > place.width / 11) return false;
@@ -200,9 +227,9 @@ export function createPile(host, calmNear, main) {
 	function rise() {
 		if (fine.pile === 'water') water = cap.water * (1 - Math.exp(-time / SLOW));
 		if (!main) return;
-		const level = STEPS.filter((step) => time >= step).length;
-		if (level === settled.level) return;
-		settled.level = level;
+		const next = Array.from({ length: 8 }, (_, i) => settled.of(i)).join();
+		if (next === levels) return;
+		levels = next;
 		for (const listener of listeners) listener();
 	}
 
@@ -282,7 +309,11 @@ export function createPile(host, calmNear, main) {
 		context.lineWidth = 1.2;
 		for (const one of grains) {
 			context.globalAlpha = one.fade * calmNear(one) * (fine.pile === 'snow' && !one.name ? 0.55 + one.near * 0.45 : 0.95);
-			if (fine.pile === 'water') {
+			if (fine.pile === 'water' && one.vy < 200) {
+				context.beginPath();
+				context.arc(one.x, one.y, one.size * 0.17, 0, 7);
+				context.stroke();
+			} else if (fine.pile === 'water') {
 				context.beginPath();
 				context.moveTo(one.x, one.y);
 				context.lineTo(one.x - one.push * 0.02, one.y - one.size);
@@ -305,9 +336,99 @@ export function createPile(host, calmNear, main) {
 		shelf.clear();
 	}
 
+	const busy = () => grains.filter((one) => one.extra).length > (small ? 130 : 260);
+	// Hất tung: thêm một hạt bay từ (x, y), side là đà ngang, up là đà bay lên.
+	function toss(x, y, side, up, more) {
+		const one = grain(true);
+		grains.push(Object.assign(one, { x, y, push: side, vy: -up, extra: true }, more));
+	}
+	const baseOf = (place) => (place === bed ? { top: size.height, left: 0 } : ledge);
+	// Xúc một chỗ đã đọng rồi hất lên. side: gạt về bên nào và nhanh cỡ nào; 0 là hất đều hai bên.
+	function scoop(place, x, radius, share, side, up) {
+		if (busy()) return;
+		lively = 0.6;
+		stale = true;
+		const { top, left: start } = baseOf(place);
+		const fling = () => (side ? side * pick(0.3, 1) + pick(-40, 40) : pick(-1, 1) * 170);
+		if (fine.pile === 'water') {
+			if (!rings.some((ring) => ring.age < 0.25 && Math.abs(ring.x - x) < 16)) rings.push({ x, age: 0 });
+			for (let i = 0; i < radius / 9; i++) toss(x + pick(-0.4, 0.4) * radius, top - water, fling(), pick(0.5, 1.3) * up);
+			return;
+		}
+		const { area, loose } = place.dig(x, radius, share);
+		for (const { name, size: side, x: at, y, turn } of loose) toss(start + at, top - y - 2, fling(), pick(0.3, 1) * up, { name, size: side, speed: pick(...fine.fall), turn });
+		if (area < 6 || fine.pile !== 'snow') return;
+		// Một phần tuyết dồn sang bên, phần còn lại tung lên.
+		for (const way of side ? [Math.sign(side)] : [-1, 1]) place.add(x + way * radius * 1.2, area * (side ? 0.5 : 0.25), radius * 0.5);
+		const many = Math.min(34, Math.ceil(area / 26));
+		for (let i = 0; i < many; i++) toss(start + x + pick(-0.7, 0.7) * radius, top - place.at(x) - 2, fling(), pick(0.2, 1) * up, { name: null, size: pick(0.8, 3), mass: (area * 0.4) / many });
+	}
+	// Chỗ này có đang đọng gì không: chân trang hoặc mặt trên thanh kính.
+	function find(x, y, slack) {
+		if (y > size.height - Math.max(fine.pile === 'water' ? water : bed.at(x), 8) - slack) return [bed, x];
+		if (shelf && ledge && x > ledge.left && x < ledge.right && y < ledge.top + 4 && y > ledge.top - shelf.at(x - ledge.left) - slack * 0.6 - 6) return [shelf, x - ledge.left];
+		return null;
+	}
+	// Đồ trên đỉnh một chữ rơi xuống.
+	function shed(letter) {
+		const { top, runs } = settled.shape;
+		const level = settled.of(letter);
+		for (const run of runs) {
+			if (run.letter !== letter || fine.pile === 'water') continue;
+			const wide = run.at(-1)[0] - run[0][0];
+			const many = Math.ceil(fine.pile === 'snow' ? (wide / 5) * (1 + Math.max(-0.8, level) * 0.4) : (wide / 14) * Math.max(0, level / 5));
+			for (let i = 0; i < many; i++) {
+				const [x, y] = run[Math.floor(Math.random() * run.length)];
+				toss(x, top + y - 3, pick(-1, 1) * 60, pick(10, 120), fine.pile === 'snow' ? { name: null, size: pick(1, 3.4), speed: pick(60, 130) } : { size: pick(...fine.size) });
+			}
+		}
+		cleared[letter] = time;
+		rise();
+	}
+
 	return {
 		falling,
 		floor,
+		// Con trỏ hoặc ngón tay đi từ from tới (x, y): gạt những gì nằm trên đường đi.
+		sweep(from, x, y, slack) {
+			if (!fine) return;
+			const [dx, dy] = [x - from.x, y - from.y];
+			const steps = Math.min(12, Math.ceil(Math.hypot(dx, dy) / 14));
+			for (let i = 1; i <= steps; i++) {
+				const hit = find(from.x + (dx * i) / steps, from.y + (dy * i) / steps, slack);
+				if (hit) scoop(...hit, 24, Math.min(0.7, 0.12 + Math.abs(dx) / 90), Math.max(-260, Math.min(260, dx * 9)) || 1, Math.min(380, 90 + Math.hypot(dx, dy) * 7));
+			}
+		},
+		// hidden: bán kính bị thấu kính che, nắm hạt bung ra từ viền kính.
+		// Chạm: vào chữ thì đồ trên chữ đó rơi, vào chỗ đọng thì tung lên, vào chỗ trống thì tỏa ra một nắm. Trả về chỗ đã chạm.
+		tap(x, y, slack, hidden) {
+			if (!fine) return '';
+			const { shape } = settled;
+			const letter = main && shape ? shape.glyphs.findIndex((glyph) => x > glyph.left - 4 && x < glyph.right + 4 && y > shape.top + glyph.top - 20 && y < shape.top + shape.height) : -1;
+			if (letter >= 0) {
+				shed(letter);
+				return 'letter';
+			}
+			const hit = find(x, y, slack);
+			if (hit) {
+				scoop(...hit, hit[0] === bed ? 64 : 34, 0.85, 0, 330);
+				return 'pile';
+			}
+			if (busy()) return 'air';
+			for (let i = fine.pile === 'snow' ? 26 : 11; i > 0; i--) {
+				const angle = pick(0, 6.28);
+				const away = hidden * pick(0.6, 1);
+				toss(x + Math.cos(angle) * away, y + Math.sin(angle) * away, Math.cos(angle) * pick(40, 220), 50 - Math.sin(angle) * pick(40, 190), {});
+			}
+			return 'air';
+		},
+		// Lắc điện thoại: mọi thứ tung lên.
+		jolt() {
+			if (!fine) return;
+			if (main) settled.shape?.glyphs.forEach((_, letter) => shed(letter));
+			if (shelf && ledge) scoop(shelf, shelf.width / 2, shelf.width / 2, 0.9, 0, 260);
+			for (let i = 0.5; i < 6; i++) scoop(bed, (size.width * i) / 6, size.width / 11, 0.7, 0, 420);
+		},
 		get active() {
 			return Boolean(fine);
 		},
@@ -335,7 +456,8 @@ export function createPile(host, calmNear, main) {
 			rings = [];
 			time = water = 0;
 			shelf = ledge = null;
-			if (main) settled.level = 0;
+			cleared = [];
+			levels = '';
 			falling.hidden = floor.hidden = !fine;
 			if (!fine) return;
 			bed = createBed(cap[fine.pile]);
@@ -395,10 +517,12 @@ export function createPile(host, calmNear, main) {
 					one.turn += one.spin * dt * 1.4;
 					const before = one.y;
 					one.x += (wind * (0.5 + one.near) + (fine.pile === 'water' ? 0 : fine.sway * Math.cos(one.phase))) * dt + one.push * dt;
-					one.y += one.speed * dt;
+					one.vy += (one.speed - one.vy) * (1 - Math.exp(-dt * (fine.pile === 'water' ? 2 : 3)));
+					one.y += one.vy * dt;
 					const onShelf = next && one.x > next.left && one.x < next.right;
-					if (onShelf && before <= next.top - shelf.at(one.x - next.left) + 1 && one.y > next.top - shelf.at(one.x - next.left) && lay(shelf, one, one.x - next.left)) one.dying = -1;
-					else if (one.y > size.height - (fine.pile === 'water' ? water : bed.at(one.x))) {
+					const landing = one.vy >= 0; // đang bay lên thì chưa đậu
+					if (landing && onShelf && before <= next.top - shelf.at(one.x - next.left) + 1 && one.y > next.top - shelf.at(one.x - next.left) && lay(shelf, one, one.x - next.left)) one.dying = -1;
+					else if (landing && one.y > size.height - (fine.pile === 'water' ? water : bed.at(one.x))) {
 						if (fine.pile === 'water') rings.push({ x: one.x, age: 0 });
 						if (fine.pile === 'water' || lay(bed, one, one.x)) one.dying = -1;
 						else one.dying = 1.2;
@@ -428,7 +552,8 @@ export function createPile(host, calmNear, main) {
 				}
 				rise();
 			}
-			draw(due || fine.pile === 'water');
+			lively -= dt;
+			draw(due || lively > 0 || fine.pile === 'water');
 		}
 	};
 }

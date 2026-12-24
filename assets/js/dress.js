@@ -49,7 +49,7 @@ export function dressName(hero, changed) {
 			const [x, base] = [place.left - area.left, place.top - area.top + ink.fontBoundingBoxAscent];
 			context.clearRect(0, 0, area.width, area.height);
 			context.fillText(letter, x, base);
-			runs.push(...crests(context.getImageData(0, 0, canvas.width, canvas.height), scale, em));
+			for (const run of crests(context.getImageData(0, 0, canvas.width, canvas.height), scale, em)) runs.push(Object.assign(run, { letter: i }));
 			return { left: x - ink.actualBoundingBoxLeft, right: x + ink.actualBoundingBoxRight, top: base - ink.actualBoundingBoxAscent };
 		});
 		return { em, glyphs, runs };
@@ -81,7 +81,8 @@ export function dressName(hero, changed) {
 			return changed();
 		}
 		const shape = measure();
-		const markup = dressUp(key, shape, settled.level).replaceAll('ID', 'dress-0');
+		settled.shape = { ...shape, top: box.offsetTop, height: box.offsetHeight };
+		const markup = dressUp(key, shape, settled.of).replaceAll('ID', 'dress-0');
 		plane.classList.toggle('worn', worn);
 		plane.innerHTML = `<svg viewBox="0 0 ${width} ${height}" fill="none" stroke-linecap="round" stroke-linejoin="round">${markup}</svg><svg><defs>${gradientsFor(markup)}</defs></svg>`;
 		const next = await inkCopy(plane, box, Math.round(shape.em * 0.5));

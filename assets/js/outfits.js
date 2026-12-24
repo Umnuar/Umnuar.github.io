@@ -94,14 +94,14 @@ function string(points, em, colors) {
 	}
 	return tint('green', `<path d="${wires}" stroke="var(--deep)" stroke-width="${n(em * 0.012)}" /><path d="${wires}" stroke="var(--main)" stroke-width="${n(em * 0.005)}" />`) + bulbs;
 }
-// Hoa lá đậu trên đỉnh chữ, để trang mở càng lâu (level từ 0 tới 5) càng nhiều. Món đã đậu thì nằm yên chỗ cũ.
-function bits({ pile, shapes }, runs, em, level) {
+// Hoa lá đậu trên đỉnh chữ, để trang mở càng lâu (mức từ 0 tới 5) càng nhiều. Món đã đậu thì nằm yên chỗ cũ.
+function bits({ pile, shapes }, runs, em, levelOf) {
 	if (pile !== 'bits') return '';
 	const chance = (a, b) => Math.abs((Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1);
 	let out = '';
 	runs.forEach((run, r) => {
 		const room = Math.max(1, Math.round((run.at(-1)[0] - run[0][0]) / (em * 0.075)));
-		for (let k = 0; k < Math.ceil((room * level) / 5); k++) {
+		for (let k = 0; k < Math.ceil((room * levelOf(run.letter)) / 5); k++) {
 			const [x, y] = run[Math.floor((0.08 + 0.84 * chance(k + 1, r)) * run.length)];
 			const size = em * (0.07 + 0.035 * chance(r, k + 3));
 			out += `<g transform="translate(${n(x)} ${n(y - size * 0.2 - em * 0.012 * chance(k, r + 5))}) scale(1 0.62) rotate(${n(360 * chance(k, r + 9))}) scale(${(size / 100).toFixed(3)})">${make(shapes[(k + r) % shapes.length])}</g>`;
@@ -110,11 +110,11 @@ function bits({ pile, shapes }, runs, em, level) {
 	return out;
 }
 // shape: { em, glyphs: [{ left, right, top }], runs }. Chữ ngắn hơn sáu ký tự (404) thì đồ của chữ thứ mấy dồn về ký tự tương ứng.
-export function dressUp(key, { em, glyphs, runs }, level = 0) {
+export function dressUp(key, { em, glyphs, runs }, levelOf) {
 	const { wear, snow, lights } = OUTFITS[key];
 	const short = glyphs.length < 6;
 	const spot = (index) => (short ? [0, 1, 1, 1, 2, 2][index] : index);
-	let out = snow ? runs.map((run, i) => drift(run, em, i * 1.7, 1 + level * 0.36)).join('') : bits(LOOKS[key].fine, runs, em, level);
+	let out = snow ? runs.map((run, i) => drift(run, em, i * 1.7, 1 + levelOf(run.letter) * 0.36)).join('') : bits(LOOKS[key].fine, runs, em, levelOf);
 	if (lights) {
 		const at = ([index, across]) => [glyphs[index].left + (glyphs[index].right - glyphs[index].left) * across, glyphs[index].top + em * (index ? 0.1 : 0.3)];
 		out += string((short ? [[0, 0.2], [1, 0.5], [2, 0.9]] : [[0, 0.1], [0, 0.9], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.6], [5, 0.95]]).map(at), em, lights);
