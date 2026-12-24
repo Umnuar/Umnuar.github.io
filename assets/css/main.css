@@ -128,13 +128,15 @@ img { display: block; width: 100%; height: auto; }
 .toast.failed .done, .toast:not(.failed) .fail { display: none; }
 .toast.shown path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.35s 0.25s ease-out; }
 
-/* Sóng kính khi đổi sáng tối. main.js cho --sweep (bán kính) chạy từ nút ra hết màn hình. */
+/* Sóng kính khi đổi sáng tối và đổi tiếng. sweep.js cho --sweep (bán kính) chạy từ nút ra hết màn hình. */
 @property --sweep { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .sweep { position: fixed; inset: 0; pointer-events: none; }
 .sweeping { view-transition-name: root; }
 .sweeping .sweep { view-transition-name: sweep; }
 .sweeping::view-transition-image-pair(root) { isolation: auto; }
 .sweeping::view-transition-old(root), .sweeping::view-transition-new(root) { animation: none; mix-blend-mode: normal; transform-origin: var(--sweep-x) var(--sweep-y); }
+/* Trang mới chỉ hiện ở phần sóng đã đi qua. */
+.sweeping::view-transition-new(root) { clip-path: circle(var(--sweep) at var(--sweep-x) var(--sweep-y)); }
 /* Bấm dồn dập vẫn tới được nút, sóng mới thay sóng cũ. */
 .sweeping::view-transition { pointer-events: none; }
 .sweeping::view-transition-group(sweep) { z-index: 1;
