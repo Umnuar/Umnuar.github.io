@@ -1,4 +1,4 @@
-import { t } from './theme.js';
+import { pick as t } from './theme.js';
 import { toLunar, yearName } from './lunar.js';
 
 // Giờ, ngày và ngày lễ ở Việt Nam (luôn là GMT+7).

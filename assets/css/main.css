@@ -128,7 +128,7 @@ img { display: block; width: 100%; height: auto; }
 .toast.failed .done, .toast:not(.failed) .fail { display: none; }
 .toast.shown path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.35s 0.25s ease-out; }
 
-/* Sóng kính khi đổi sáng tối và đổi tiếng. sweep.js cho --sweep (bán kính) chạy từ nút ra hết màn hình. */
+/* Sóng kính khi đổi sáng tối và đổi tiếng. theme.js cho --sweep (bán kính) chạy từ nút ra hết màn hình. */
 @property --sweep { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .sweep { position: fixed; inset: 0; pointer-events: none; }
 .sweeping { view-transition-name: root; }

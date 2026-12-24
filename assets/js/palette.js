@@ -1,4 +1,4 @@
-import { byId, english, home, plain, sweepTheme, t } from './theme.js';
+import { byId, english, home, onLanguage, plain, sweepTheme, t } from './theme.js';
 import { showToast } from './glass.js';
 import { nextFeast, nextSeason, toggleSeason } from './season.js';
 import { nextHour } from './sky.js';
@@ -22,8 +22,8 @@ const changeSeason = () => showToast(t('Đang xem ', 'Now showing ') + nextSeaso
 const changeFeast = () => showToast(t('Đang xem ', 'Now showing ') + nextFeast(), true);
 const changeHour = () => showToast(t('Đang xem ', 'Now showing ') + nextHour(), true);
 const switchSeason = () => showToast(toggleSeason() ? t('Đã bật trang trí theo mùa', 'Seasonal decorations are on') : t('Đã tắt trang trí theo mùa', 'Seasonal decorations are off'), true);
-const switchLanguage = () => location.assign(document.querySelector('.tools [hreflang]').href);
-const COMMANDS = (english
+const switchLanguage = () => document.querySelector('.tools [hreflang]').click();
+const commands = () => (english
 	? [
 			['Back to top', 'Home', go('./#top'), 'umnuar'],
 			['See the projects', 'Home', go('./#projects'), 'work'],
@@ -84,18 +84,25 @@ const list = dialog.querySelector('ul');
 let options = [];
 let picked = 0;
 
-COMMANDS.forEach((command, index) => {
-	const item = document.createElement('li');
-	item.id = `palette-${index}`;
-	item.setAttribute('role', 'option');
-	const group = document.createElement('span');
-	group.textContent = command.group;
-	item.append(command.label, group);
-	item.addEventListener('click', () => run(command));
-	item.addEventListener('pointermove', () => pick(options.indexOf(command)));
-	list.append(item);
-	command.item = item;
-});
+let COMMANDS = [];
+function fill() {
+	list.replaceChildren();
+	COMMANDS = commands();
+	COMMANDS.forEach((command, index) => {
+		const item = document.createElement('li');
+		item.id = `palette-${index}`;
+		item.setAttribute('role', 'option');
+		const group = document.createElement('span');
+		group.textContent = command.group;
+		item.append(command.label, group);
+		item.addEventListener('click', () => run(command));
+		item.addEventListener('pointermove', () => pick(options.indexOf(command)));
+		list.append(item);
+		command.item = item;
+	});
+}
+fill();
+onLanguage(fill);
 
 function pick(index) {
 	if (!options.length) return input.removeAttribute('aria-activedescendant');

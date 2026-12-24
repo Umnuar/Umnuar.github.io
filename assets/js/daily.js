@@ -1,4 +1,4 @@
-import { english, t } from './theme.js';
+import { t } from './theme.js';
 import { SITE, play } from './sound.js';
 import { dayNumber } from './calendar.js';
 
@@ -84,7 +84,7 @@ export function showDaily(lead) {
 	box.querySelector('.daily-label').textContent = t('Từ Xơ Đăng hôm nay', 'Xơ Đăng word of the day');
 	const button = box.querySelector('button');
 	button.querySelector('b').textContent = word;
-	button.querySelector('span').textContent = english ? meaning : vietnamese.toLowerCase();
+	button.querySelector('span').textContent = t(vietnamese.toLowerCase(), meaning);
 	button.setAttribute('aria-label', t(`Nghe từ Xơ Đăng hôm nay: ${word}, nghĩa là ${vietnamese.toLowerCase()}`, `Listen to the Xơ Đăng word of the day: ${word}, meaning ${meaning}`));
 	button.addEventListener('click', () => play(`${SITE}/xodang/audio/${voice}.webm`, button));
 	lead.after(box);

@@ -4,13 +4,31 @@ export const byId = (id) => document.getElementById(id);
 export const density = Math.min(devicePixelRatio || 1, 2);
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const opaque = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
-// Sóng kính và việc máy có card đồ họa thật hay không (sweep.js).
-export const graphics = globalThis.sweep;
-// Trang có bản tiếng Việt và bản tiếng Anh: t('tiếng Việt', 'English') chọn theo trang đang mở.
-export const english = root.lang === 'en';
-export const t = (vi, en) => (english ? en : vi);
+// real: máy có card đồ họa thật (lens.js kiểm tra).
+export const graphics = { real: false };
+// Trang có bản tiếng Việt và bản tiếng Anh, đổi qua lại ngay trên trang (language.js).
+export let english = root.lang === 'en';
 // Gốc của bản đang mở, để các trang con dùng chung đường dẫn.
-export const home = new URL(t('../../', '../../en/'), import.meta.url);
+export let home;
+const findHome = () => (home = new URL(english ? '../../en/' : '../../', import.meta.url));
+findHome();
+// pick('tiếng Việt', 'English') chọn theo tiếng đang mở. t() cũng vậy và ghi lại cả hai bản, để đổi tiếng thì chữ đã hiện ra được thay theo.
+export const pick = (vi, en) => (english ? en : vi);
+const known = { vi: new Map(), en: new Map() };
+export function t(vi, en) {
+	known.en.set(vi, en);
+	known.vi.set(en, vi);
+	return pick(vi, en);
+}
+export const languages = { vi: 'Tiếng Việt', en: 'English', other: (text) => known[root.lang].get(text) };
+const speakers = [];
+export const onLanguage = (listener) => speakers.push(listener);
+export function setLanguage(lang) {
+	root.lang = lang;
+	english = lang === 'en';
+	findHome();
+}
+setLanguage.tell = () => speakers.forEach((listener) => listener());
 // Bỏ dấu tiếng Việt để tìm kiếm.
 export const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').trim();
 
@@ -67,7 +85,6 @@ export function drawText(context, element, area) {
 	return parseFloat(style.fontSize);
 }
 
-// Đổi sáng tối: một vòng sóng kính lan ra từ nút, đi tới đâu trang đổi màu tới đó.
 export function toggleTheme() {
 	root.dataset.theme = isDark() ? 'light' : 'dark';
 	try {
@@ -75,21 +92,50 @@ export function toggleTheme() {
 	} catch {}
 	syncTheme();
 }
-export function sweepTheme() {
-	if (!document.startViewTransition || calm.matches || opaque.matches) return toggleTheme();
-	const box = themeButton.getBoundingClientRect();
-	const from = { x: box.left + box.width / 2, y: box.top + box.height / 2, real: graphics.real };
-	graphics.prepare(from);
-	graphics.play(document.startViewTransition(toggleTheme), from);
+
+// Một vòng sóng kính lan ra từ nút, đi tới đâu trang đổi tới đó. Dùng khi đổi sáng tối và đổi tiếng.
+const ring = document.createElement('div');
+ring.className = 'sweep';
+ring.setAttribute('aria-hidden', 'true');
+let latest = null;
+export function wave(button, change) {
+	if (!document.startViewTransition || calm.matches || opaque.matches) return change();
+	const box = button.getBoundingClientRect();
+	const seen = box.bottom > 0 && box.top < innerHeight;
+	const x = seen ? box.left + box.width / 2 : innerWidth / 2;
+	const y = seen ? box.top + box.height / 2 : innerHeight / 2;
+	const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 60;
+	document.body.append(ring);
+	root.style.setProperty('--sweep-x', `${x}px`);
+	root.style.setProperty('--sweep-y', `${y}px`);
+	root.classList.add('sweeping');
+	// Máy không có card đồ họa thì bỏ phần làm mờ và phóng cho nhẹ.
+	root.classList.toggle('frosted', graphics.real);
+	const turn = (latest = document.startViewTransition(change));
+	const parts = [];
+	turn.ready
+		.then(() => {
+			const play = (part, frames, options) => parts.push(root.animate(frames, { duration: 1100, easing: 'cubic-bezier(0.5, 0, 0.25, 1)', fill: 'both', pseudoElement: `::view-transition-${part}`, ...options }));
+			// Mép trang mới và vòng kính cùng đi theo --sweep nên không bao giờ lệch nhau.
+			const spread = { '--sweep': ['0px', `${reach}px`] };
+			play('new(root)', spread);
+			play('group(sweep)', spread);
+			play('group(sweep)', { opacity: [0, 1, 1, 0], offset: [0, 0.12, 0.8, 1] }, { easing: 'linear' });
+			play('new(root)', { scale: graphics.real ? [1.05, 1] : [1, 1] });
+			// Trang cũ bị sóng đẩy nhẹ ra ngoài.
+			play('old(root)', { scale: graphics.real ? [1, 1.03] : [1, 1] });
+		})
+		.catch(() => {});
+	turn.finished
+		.catch(() => {})
+		.finally(() => {
+			// fill: both giữ hiệu ứng lại mãi, không dọn thì lần đổi sau bị chồng lên.
+			for (const part of parts) part.cancel();
+			if (latest === turn) root.classList.remove('sweeping', 'frosted');
+		});
 }
+export const sweepTheme = () => wave(themeButton, toggleTheme);
 themeButton.addEventListener('click', sweepTheme);
 
-// Đổi tiếng thì giữ nguyên mùa hay giờ đang xem thử, và tải sẵn trang kia khi con trỏ tới gần.
-const other = document.querySelector('.tools [hreflang]');
-if (location.search) other.search = location.search;
-if (HTMLScriptElement.supports?.('speculationrules')) {
-	const rules = document.createElement('script');
-	rules.type = 'speculationrules';
-	rules.textContent = JSON.stringify({ prefetch: [{ where: { selector_matches: '.tools [hreflang]' }, eagerness: 'moderate' }] });
-	document.head.append(rules);
-}
+// Đổi tiếng thì giữ nguyên mùa hay giờ đang xem thử.
+if (location.search) document.querySelector('.tools [hreflang]').search = location.search;

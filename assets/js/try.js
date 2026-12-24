@@ -1,4 +1,4 @@
-import { byId, english, plain, t } from './theme.js';
+import { byId, plain, t } from './theme.js';
 import { SITE, play } from './sound.js';
 
 // Hai phần dùng thử lấy dữ liệu và giọng đọc thẳng từ hai trang thật.
@@ -61,12 +61,12 @@ const word = byId('try-word');
 		const big = make('p', '', { class: 'big' });
 		big.append(make('span', target, { lang: 'sed' }));
 		if (voice) {
-			const button = make('button', '', { type: 'button', class: 'listen', 'aria-label': `${t('Nghe', 'Listen to')} ${target}` });
+			const button = make('button', '', { type: 'button', class: 'listen', 'aria-label': t(`Nghe ${target}`, `Listen to ${target}`) });
 			button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#icon-sound" /></svg>';
 			button.addEventListener('click', () => play(`${SITE}/xodang/audio/${voice}.webm`, button));
 			big.append(button);
 		}
-		const lines = [big, make('p', english ? `Vietnamese: ${source}` : `${source}, đọc là ${sound || target}`, { class: 'soft' })];
+		const lines = [big, make('p', t(`${source}, đọc là ${sound || target}`, `Vietnamese: ${source}`), { class: 'soft' })];
 		if (from && to && !from.includes('|') && !from.startsWith('(')) {
 			const example = make('p', '', { class: 'example' });
 			example.append(make('span', to, { lang: 'sed' }), make('br', ''), make('span', from, { class: 'soft', lang: 'vi' }));

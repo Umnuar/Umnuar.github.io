@@ -1,4 +1,4 @@
-import { byId, t } from './theme.js';
+import { byId, onLanguage, t } from './theme.js';
 import { showDaily } from './daily.js';
 import { showToast } from './glass.js';
 import { createLens } from './lens.js';
@@ -62,5 +62,9 @@ setTimeout(function second() {
 	setTimeout(second, 1004 - (Date.now() % 1000));
 }, 1004 - (Date.now() % 1000));
 onSeason(tick);
+onLanguage(() => {
+	updateClock();
+	lens.reread();
+});
 pictures = decorate(hero, { perch: document.querySelector('.bar'), branched: () => lens.reread(), poke: (side) => lens.letters()?.nudge?.(side) });
 dress = dressName(hero, () => lens.reread());

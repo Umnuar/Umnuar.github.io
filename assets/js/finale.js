@@ -1,10 +1,12 @@
 import { createLens } from './lens.js';
 import { decorate } from './season.js';
+import { onLanguage } from './theme.js';
 
 // Cuối trang: thấu kính trở lại, lướt qua dòng email rồi nằm đợi.
 const host = document.querySelector('.finale');
 let lens = null;
 const pictures = decorate(host.closest('footer'), { share: 0.6, heavens: false, branched: () => lens?.reread() });
+onLanguage(() => lens?.reread());
 // Cành cây nằm trong footer, còn kính tính từ khung của phần liên hệ.
 const picture = () => pictures().map((one) => ({ ...one, x: one.x - host.offsetLeft, y: one.y - host.offsetTop }));
 new IntersectionObserver(([entry], observer) => {
