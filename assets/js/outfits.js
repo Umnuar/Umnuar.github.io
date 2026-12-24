@@ -1,5 +1,6 @@
 import { make } from './art.js';
 import { tint } from './colors.js';
+import { LOOKS } from './looks.js';
 
 // Đồ cho cái tên mặc theo mùa và ngày lễ. Mỗi món vẽ quanh gốc (0, 0) là chỗ chạm đỉnh chữ, 100 đơn vị gần bằng bề ngang chữ “n”.
 const n = (value) => value.toFixed(1);
@@ -60,14 +61,14 @@ export const OUTFITS = {
 };
 
 // Tuyết đọng: runs là những đoạn đỉnh chữ [[x, y], …], em là cỡ chữ.
-export function drift(run, em, seed) {
+export function drift(run, em, seed, thick = 1) {
 	const top = [];
 	const under = [];
 	run.forEach(([x, y], i) => {
 		const t = i / (run.length - 1);
 		const ends = Math.sqrt(Math.max(0, 1 - (t * 2 - 1) ** 4));
 		const swell = 1 + 0.22 * Math.sin(t * 7 + seed) + 0.12 * Math.sin(t * 15 + seed * 2);
-		top.push(`${n(x)} ${n(y - em * 0.036 * ends * swell)}`);
+		top.push(`${n(x)} ${n(y - em * 0.036 * thick * ends * swell)}`);
 		under.unshift(`${n(x)} ${n(y + em * (0.014 + 0.016 * Math.max(0, Math.sin(t * 11 + seed))) * ends)}`);
 	});
 	return tint('ice', `<path d="M${top.concat(under).join('L')}Z" fill="url(#ID-snow)" stroke="var(--main)" stroke-width="${n(em * 0.004)}" />`);
@@ -93,12 +94,27 @@ function string(points, em, colors) {
 	}
 	return tint('green', `<path d="${wires}" stroke="var(--deep)" stroke-width="${n(em * 0.012)}" /><path d="${wires}" stroke="var(--main)" stroke-width="${n(em * 0.005)}" />`) + bulbs;
 }
+// Hoa lá đậu trên đỉnh chữ, để trang mở càng lâu (mức từ 0 tới 5) càng nhiều. Món đã đậu thì nằm yên chỗ cũ.
+function bits({ pile, shapes }, runs, em, levelOf) {
+	if (pile !== 'bits') return '';
+	const chance = (a, b) => Math.abs((Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1);
+	let out = '';
+	runs.forEach((run, r) => {
+		const room = Math.max(1, Math.round((run.at(-1)[0] - run[0][0]) / (em * 0.075)));
+		for (let k = 0; k < Math.ceil((room * levelOf(run.letter)) / 5); k++) {
+			const [x, y] = run[Math.floor((0.08 + 0.84 * chance(k + 1, r)) * run.length)];
+			const size = em * (0.07 + 0.035 * chance(r, k + 3));
+			out += `<g transform="translate(${n(x)} ${n(y - size * 0.2 - em * 0.012 * chance(k, r + 5))}) scale(1 0.62) rotate(${n(360 * chance(k, r + 9))}) scale(${(size / 100).toFixed(3)})">${make(shapes[(k + r) % shapes.length])}</g>`;
+		}
+	});
+	return out;
+}
 // shape: { em, glyphs: [{ left, right, top }], runs }. Chữ ngắn hơn sáu ký tự (404) thì đồ của chữ thứ mấy dồn về ký tự tương ứng.
-export function dressUp(key, { em, glyphs, runs }) {
+export function dressUp(key, { em, glyphs, runs }, levelOf) {
 	const { wear, snow, lights } = OUTFITS[key];
 	const short = glyphs.length < 6;
 	const spot = (index) => (short ? [0, 1, 1, 1, 2, 2][index] : index);
-	let out = snow ? runs.map((run, i) => drift(run, em, i * 1.7)).join('') : '';
+	let out = snow ? runs.map((run, i) => drift(run, em, i * 1.7, 1 + levelOf(run.letter) * 0.36)).join('') : bits(LOOKS[key].fine, runs, em, levelOf);
 	if (lights) {
 		const at = ([index, across]) => [glyphs[index].left + (glyphs[index].right - glyphs[index].left) * across, glyphs[index].top + em * (index ? 0.1 : 0.3)];
 		out += string((short ? [[0, 0.2], [1, 0.5], [2, 0.9]] : [[0, 0.1], [0, 0.9], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.6], [5, 0.95]]).map(at), em, lights);

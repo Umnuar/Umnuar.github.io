@@ -6,9 +6,10 @@ import { FEAST_KEYS, feast, feastName, feastText, month, nextDate, readDay } fro
 import { createFireworks } from './fireworks.js';
 import { inkCopy } from './ink.js';
 import { LOOKS } from './looks.js';
+import { createPile } from './pile.js';
 import { PIECES } from './pieces.js';
 import { drawMoon, onSky, sky } from './sky.js';
-import { tilt } from './tilt.js';
+import { onShake, tilt } from './tilt.js';
 
 // Trang trí theo mùa và theo ngày lễ ở Việt Nam, chất kính có màu, nổi trên trang trắng đen. Mỗi kiểu được tả trong looks.js.
 const KEY = 'umnuar-season';
@@ -81,8 +82,9 @@ const pick = (from, to) => from + Math.random() * (to - from);
 let hosts = 0;
 
 // heavens: có trăng và pháo hoa; share: phần nhỏ của số vật ở đầu trang; perch: thứ mà vật rơi có thể đậu lên;
+// poke(side): gọi khi cái tên bị chạm;
 // branched(): có cành cây, gọi mỗi khi bản chép của nó và của trăng (dành cho thấu kính) đổi. Trả về hàm lấy các bản chép đó.
-export function decorate(host, { share = 1, perch = null, branched = null, heavens = true } = {}) {
+export function decorate(host, { share = 1, perch = null, branched = null, heavens = true, poke = null } = {}) {
 	if (opaque.matches) return () => [];
 	const id = `season-${hosts++}`;
 	const layers = ['back', 'front'].map((name) => {
@@ -153,6 +155,8 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 		size = { width: host.clientWidth, height: host.clientHeight };
 		rockets?.resize(size);
 		const area = host.getBoundingClientRect();
+		const box = document.querySelector('.bar')?.getBoundingClientRect();
+		pile.resize(size, box && { left: box.left - area.left, right: box.right - area.left });
 		quiet = [...host.querySelectorAll('.lead, .daily, .topline > *, .lost, h2, .offer, li')].map((element) => {
 			const box = element.getBoundingClientRect();
 			return [box.left - area.left, box.top - area.top, box.right - area.left, box.bottom - area.top];
@@ -166,6 +170,7 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 		return least + (1 - least) * (gap / 60);
 	};
 
+	const pile = createPile(host, calmNear, Boolean(perch));
 	const place = (item, first) => {
 		const { width, height } = size;
 		item.x = pick(-0.05, 1) * width;
@@ -199,6 +204,7 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 			}
 			copyForLens();
 		}
+		pile.start(off ? null : look.fine);
 		if (off) return;
 		const small = innerWidth < 760;
 		layers.forEach((layer, depth) => {
@@ -272,15 +278,17 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 			item.landed = pick(4, 7);
 		}
 	}
+	// Mặt trên của thanh kính, chỉ tính khi đang ở đầu trang.
+	function ledgeNow() {
+		if (!perch || scrollY >= 3) return null;
+		const [box, area] = [perch.getBoundingClientRect(), host.getBoundingClientRect()];
+		return { top: box.top - area.top, left: box.left - area.left + 22, right: box.right - area.left - 22 };
+	}
 	function step(now) {
 		frame = 0;
 		const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
 		last = now;
-		let ledge = null;
-		if (perch && scrollY < 3) {
-			const [box, area] = [perch.getBoundingClientRect(), host.getBoundingClientRect()];
-			ledge = { top: box.top - area.top, left: box.left - area.left + 22, right: box.right - area.left - 22 };
-		}
+		const ledge = ledgeNow();
 		for (const item of items) {
 			item.phase += item.rate * dt;
 			if (!item.landed) item.fade = Math.min(1, item.fade + dt * 1.4);
@@ -293,6 +301,7 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 			if (item.x > size.width + item.size) item.x = -item.size;
 			if (item.x < -item.size * 1.5) item.x = size.width + item.size;
 		}
+		pile.step(dt, ledge);
 		draw();
 		rockets?.step(dt, feast?.key !== season || !feast.left);
 		wake();
@@ -302,20 +311,31 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 		if (calm.matches) {
 			for (const item of items) item.fade = 1;
 			rockets?.still();
+			pile.still();
 			return draw();
 		}
-		if (!frame && seen && items.length && !document.hidden) frame = requestAnimationFrame(step);
+		if (!frame && seen && pile.active && !document.hidden) {
+			pile.resume();
+			frame = requestAnimationFrame(step);
+		}
 	}
 	function sleep() {
 		cancelAnimationFrame(frame);
 		frame = last = 0;
+		pile.pause();
 	}
-	// Con trỏ lướt qua tạo gió đẩy những thứ ở gần.
+	// Con trỏ lướt qua tạo gió đẩy những thứ ở gần, và gạt những gì đã đọng.
+	let trail = null;
 	host.addEventListener(
 		'pointermove',
 		(event) => {
-			if (event.pointerType !== 'mouse' || calm.matches) return;
+			if (calm.matches || host.classList.contains('counting')) return;
 			const area = host.getBoundingClientRect();
+			const spot = { x: event.clientX - area.left, y: event.clientY - area.top };
+			if (trail) pile.sweep(trail, spot.x, spot.y, event.pointerType === 'mouse' ? 8 : 46);
+			trail = spot;
+			if (event.pointerType !== 'mouse') return;
+			pile.blow(event.clientX - area.left, event.clientY - area.top, event.movementX);
 			for (const item of items) {
 				const away = Math.hypot(item.x - event.clientX + area.left, item.y - event.clientY + area.top);
 				if (away > 170 || item.landed) continue;
@@ -326,8 +346,32 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 		},
 		{ passive: true }
 	);
+	for (const type of ['pointerleave', 'pointercancel']) host.addEventListener(type, () => (trail = press = null));
+	// Chạm hay bấm vào chỗ không phải chữ liên kết hay nút. Dùng pointerup vì gắn click thì iPhone nháy xám cả khung.
+	let press = null;
+	host.addEventListener('pointerdown', (event) => {
+		const area = host.getBoundingClientRect();
+		trail = { x: event.clientX - area.left, y: event.clientY - area.top };
+		press = event.isPrimary && !event.button ? { x: event.clientX, y: event.clientY, at: event.timeStamp } : null;
+	});
+	host.addEventListener('pointerup', ({ clientX, clientY, timeStamp, pointerType }) => {
+		const still = press && Math.hypot(clientX - press.x, clientY - press.y) < 10 && timeStamp - press.at < 500;
+		press = null;
+		if (pointerType !== 'mouse') trail = null;
+		if (!still || calm.matches || host.classList.contains('counting') || document.elementsFromPoint(clientX, clientY).some((element) => element.closest('a, button, dialog'))) return;
+		const area = host.getBoundingClientRect();
+		const [x, y] = [clientX - area.left, clientY - area.top];
+		const touched = pile.tap(x, y, pointerType === 'mouse' ? 14 : 40, pointerType === 'mouse' ? Math.min(innerWidth * 0.09, 130) : 6);
+		if (touched === 'letter') poke?.((x / area.width) * 2 - 1);
+		if (touched === 'air') rockets?.fire(x, y);
+	});
+	onShake(() => frame && pile.jolt());
 	document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()));
 	calm.addEventListener('change', wake);
+	onTheme(() => {
+		pile.paint();
+		if (calm.matches && look) pile.still();
+	});
 	new ResizeObserver(() => {
 		const next = { width: host.clientWidth, height: host.clientHeight };
 		const [kx, ky] = [next.width / (size.width || next.width), next.height / (size.height || next.height)];
@@ -341,13 +385,13 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 			placeMoon();
 			copyForLens();
 		}
-	}).observe(host);
+	}).observe(host, { box: 'border-box' }); // tính cả khoảng đệm, vì trên điện thoại chân trang chừa thêm chỗ cho cành cây
 	new IntersectionObserver(([entry]) => {
 		seen = entry.isIntersecting;
 		if (!seen) return sleep();
 		measure();
 		if (!look) {
-			layers[0].before(defs);
+			layers[0].before(defs, pile.floor, pile.falling);
 			if (branched) layers[0].before(...(heavens ? [moon, canvas, branch] : [branch]));
 			fill();
 		} else wake();

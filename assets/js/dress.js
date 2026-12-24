@@ -3,6 +3,7 @@ import { inkCopy } from './ink.js';
 import { onTheme, opaque } from './theme.js';
 import { onSeason, seasonNow } from './season.js';
 import { dressUp } from './outfits.js';
+import { onSettle, settled } from './pile.js';
 
 // Mặc đồ cho cái tên: một mặt phẳng nằm sát mặt trước khối chữ 3D, xoay theo khối chữ.
 // changed() được gọi khi bản chép cho thấu kính đổi.
@@ -48,7 +49,7 @@ export function dressName(hero, changed) {
 			const [x, base] = [place.left - area.left, place.top - area.top + ink.fontBoundingBoxAscent];
 			context.clearRect(0, 0, area.width, area.height);
 			context.fillText(letter, x, base);
-			runs.push(...crests(context.getImageData(0, 0, canvas.width, canvas.height), scale, em));
+			for (const run of crests(context.getImageData(0, 0, canvas.width, canvas.height), scale, em)) runs.push(Object.assign(run, { letter: i }));
 			return { left: x - ink.actualBoundingBoxLeft, right: x + ink.actualBoundingBoxRight, top: base - ink.actualBoundingBoxAscent };
 		});
 		return { em, glyphs, runs };
@@ -69,7 +70,7 @@ export function dressName(hero, changed) {
 		close();
 		return found;
 	}
-	async function draw() {
+	async function draw(worn = false) {
 		const turn = ++round;
 		const key = seasonNow();
 		place();
@@ -80,7 +81,9 @@ export function dressName(hero, changed) {
 			return changed();
 		}
 		const shape = measure();
-		const markup = dressUp(key, shape).replaceAll('ID', 'dress-0');
+		settled.shape = { ...shape, top: box.offsetTop, height: box.offsetHeight };
+		const markup = dressUp(key, shape, settled.of).replaceAll('ID', 'dress-0');
+		plane.classList.toggle('worn', worn);
 		plane.innerHTML = `<svg viewBox="0 0 ${width} ${height}" fill="none" stroke-linecap="round" stroke-linejoin="round">${markup}</svg><svg><defs>${gradientsFor(markup)}</defs></svg>`;
 		const next = await inkCopy(plane, box, Math.round(shape.em * 0.5));
 		if (turn !== round) return;
@@ -89,8 +92,10 @@ export function dressName(hero, changed) {
 	}
 	document.fonts.ready.then(() => {
 		draw();
-		onSeason(draw);
-		onTheme(draw);
+		onSeason(() => draw());
+		// Đọng thêm thì đồ đang mặc cứ để yên, không đội lại từ đầu.
+		onSettle(() => draw(true));
+		onTheme(() => draw());
 		let size = '';
 		new ResizeObserver(() => {
 			const now = `${hero.offsetWidth} ${name.offsetTop} ${name.offsetHeight}`;

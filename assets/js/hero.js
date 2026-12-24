@@ -5,7 +5,7 @@ import { createLens } from './lens.js';
 import { dressName } from './dress.js';
 import { clockText, countdown, feast, secondsLeft } from './calendar.js';
 import { count, setStage, welcome } from './newyear.js';
-import { decorate, newDay, onSeason, seasonName } from './season.js';
+import { decorate, newDay, onSeason, seasonName, seasonNow } from './season.js';
 import { readSky } from './sky.js';
 import { askTilt, whenAskNeeded } from './tilt.js';
 
@@ -30,10 +30,11 @@ if (lead) {
 		row.append(ask);
 	});
 }
+const floor = () => (seasonNow() ? 66 : 0);
 let pictures = () => [];
 let dress = null;
 // Kính nằm trên chữ “u” của tên. Trang 404 đặt chỗ khác bằng data-rest.
-const lens = createLens(hero, { text: 'h1, .lead, .daily-label, .clock', anchor: 'h1', at: [hero.querySelector('h1').dataset.rest ?? 0.675, 0.53], solid: true, picture: () => pictures(), dress: () => dress });
+const lens = createLens(hero, { text: 'h1, .lead, .daily-label, .clock', anchor: 'h1', at: [hero.querySelector('h1').dataset.rest ?? 0.675, 0.53], solid: true, picture: () => pictures(), dress: () => dress, floor });
 
 const clock = byId('clock');
 const updateClock = () => {
@@ -61,5 +62,5 @@ setTimeout(function second() {
 	setTimeout(second, 1004 - (Date.now() % 1000));
 }, 1004 - (Date.now() % 1000));
 onSeason(tick);
-pictures = decorate(hero, { perch: document.querySelector('.bar'), branched: () => lens.reread() });
+pictures = decorate(hero, { perch: document.querySelector('.bar'), branched: () => lens.reread(), poke: (side) => lens.letters()?.nudge?.(side) });
 dress = dressName(hero, () => lens.reread());

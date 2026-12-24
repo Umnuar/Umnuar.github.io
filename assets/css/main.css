@@ -158,6 +158,7 @@ img { display: block; width: 100%; height: auto; }
 .dress svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dress svg + svg { position: absolute; width: 0; height: 0; }
 .wear { animation: puton 0.7s both cubic-bezier(0.3, 1.5, 0.5, 1); }
+.worn .wear { animation: none; }
 g.wave { animation: wave 2.6s infinite ease-in-out alternate; }
 .whirl { animation: whirl 1.4s infinite linear; }
 .float { animation: swing 4.2s infinite ease-in-out alternate; }
@@ -199,7 +200,12 @@ kbd { padding: 2px 8px; border: 1px solid var(--line); border-radius: 7px; color
 
 /* Trang trí theo mùa (season.js): một lớp sau chữ, một lớp trước mặt kính. */
 .hero, .hero ~ footer, footer:has(.finale) { isolation: isolate; }
+/* Vuốt ngang thì gạt tuyết, vuốt dọc vẫn cuộn trang. */
+.hero, footer:has(.finale) { touch-action: pan-y pinch-zoom; }
 footer:has(.finale) { position: relative; overflow: clip; }
+/* Vật li ti đang rơi, và phần đã đọng ở chân trang (pile.js). */
+.heap { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.heap.floor { top: auto; bottom: 0; }
 .season { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .season.front { z-index: 0; }
 .season > div { position: absolute; left: 0; top: 0; aspect-ratio: 1; opacity: 0; will-change: transform; transition: opacity 0.12s linear; }
