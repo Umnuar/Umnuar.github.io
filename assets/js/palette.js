@@ -27,7 +27,7 @@ const COMMANDS = (english
 	? [
 			['Back to top', 'Home', go('./#top'), 'umnuar'],
 			['See the projects', 'Home', go('./#projects'), 'work'],
-			['Contact', 'Home', go('./#contact'), 'mail'],
+			['Contact', 'Home', go('./#contact'), 'mail hire price'],
 			['Open the Xơ Đăng Dictionary', 'App', go('/xodang/'), 'sedang xodang translate'],
 			['Open Học Mây', 'App', go('/hoc-may/'), 'english listening dictation'],
 			['How the Xơ Đăng Dictionary was made', 'Story', go('projects/xo-dang-dictionary/'), 'sedang xodang'],
@@ -41,6 +41,7 @@ const COMMANDS = (english
 			['Seasonal decorations on or off', 'Action', seasonal && switchSeason, 'stop hide'],
 			['Tiếng Việt', 'Action', switchLanguage, 'vietnamese language'],
 			['Copy email', 'Action', copyEmail, 'mail contact'],
+			['Message me on Messenger', 'Link', go('https://m.me/Umnuar'), 'hire price cost contact chat facebook'],
 			['GitHub', 'Link', go('https://github.com/Umnuar'), 'source code'],
 			['Facebook', 'Link', go('https://facebook.com/Umnuar'), ''],
 			['Discord', 'Link', go('https://discord.gg/h33GtuwkZ9'), ''],
@@ -49,7 +50,7 @@ const COMMANDS = (english
 	: [
 			['Về đầu trang', 'Trang chủ', go('./#top'), 'umnuar home'],
 			['Xem các dự án', 'Trang chủ', go('./#du-an'), 'project'],
-			['Liên hệ', 'Trang chủ', go('./#lien-he'), 'contact'],
+			['Liên hệ', 'Trang chủ', go('./#lien-he'), 'contact thue bang gia'],
 			['Mở Từ Điển Xơ Đăng', 'Ứng dụng', go('/xodang/'), 'xodang dich tra tu'],
 			['Vào Học Mây', 'Ứng dụng', go('/hoc-may/'), 'tieng anh nghe dictation'],
 			['Chuyện làm Từ Điển Xơ Đăng', 'Bài viết', go('du-an/tu-dien-xo-dang/'), 'xodang'],
@@ -63,6 +64,7 @@ const COMMANDS = (english
 			['Đổi giờ trong ngày', 'Thao tác', seasonal && changeHour, 'sang trua chieu toi dem trang mat troi anh sang'],
 			['Bật tắt trang trí mùa', 'Thao tác', seasonal && switchSeason, 'an hien'],
 			['English', 'Thao tác', switchLanguage, 'tieng anh ngon ngu language'],
+			['Nhắn Messenger', 'Liên kết', go('https://m.me/Umnuar'), 'thue gia bao nhieu lien he chat facebook'],
 			['GitHub', 'Liên kết', go('https://github.com/Umnuar'), 'ma nguon code'],
 			['Facebook', 'Liên kết', go('https://facebook.com/Umnuar'), ''],
 			['Discord', 'Liên kết', go('https://discord.gg/h33GtuwkZ9'), ''],
