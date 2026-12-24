@@ -1,4 +1,4 @@
-import { byId, calm, density, drawText, isDark, onTheme, opaque, root, skipClick, spring } from './theme.js';
+import { byId, calm, density, drawText, isDark, onLanguage, onTheme, opaque, root, skipClick, spring } from './theme.js';
 
 const toast = document.createElement('div');
 toast.className = 'glass toast';
@@ -422,6 +422,7 @@ for (const element of glasses) {
 }
 for (const type of ['scroll', 'resize', 'load']) addEventListener(type, queueGround, { passive: true });
 new ResizeObserver(refreshBar).observe(bar);
+onLanguage(refreshBar);
 onTheme(() => {
 	// Đổi sáng tối thì thứ nằm dưới thanh vẫn vậy, chỉ đổi màu. Tính ngay để ảnh chụp trang mới có chữ đúng màu.
 	if (ground.over) setGround([!isLight(ground.over), !isLight(ground.under)], ground.cut, bar.offsetHeight);

@@ -1,4 +1,4 @@
-import { calm, onTheme, opaque, t } from './theme.js';
+import { calm, onLanguage, onTheme, opaque, t } from './theme.js';
 import { make } from './art.js';
 import { gradientsFor } from './colors.js';
 import { BRANCH, drawBranch } from './branch.js';
@@ -386,6 +386,7 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 			copyForLens();
 		}
 	}).observe(host, { box: 'border-box' }); // tính cả khoảng đệm, vì trên điện thoại chân trang chừa thêm chỗ cho cành cây
+	onLanguage(measure);
 	new IntersectionObserver(([entry]) => {
 		seen = entry.isIntersecting;
 		if (!seen) return sleep();

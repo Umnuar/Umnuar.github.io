@@ -1,4 +1,5 @@
 import { byId } from './theme.js';
+import './language.js';
 import './hero.js';
 import { copyEmail } from './palette.js';
 import './try.js';
