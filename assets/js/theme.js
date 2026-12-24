@@ -4,8 +4,8 @@ export const byId = (id) => document.getElementById(id);
 export const density = Math.min(devicePixelRatio || 1, 2);
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const opaque = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
-// real: máy có card đồ họa thật (lens.js kiểm tra).
-export const graphics = { real: false };
+// Sóng kính và việc máy có card đồ họa thật hay không (sweep.js).
+export const graphics = globalThis.sweep;
 // Trang có bản tiếng Việt và bản tiếng Anh: t('tiếng Việt', 'English') chọn theo trang đang mở.
 export const english = root.lang === 'en';
 export const t = (vi, en) => (english ? en : vi);
@@ -75,39 +75,21 @@ export function toggleTheme() {
 	} catch {}
 	syncTheme();
 }
-const ring = document.createElement('div');
-ring.className = 'sweep';
-ring.setAttribute('aria-hidden', 'true');
-document.body.append(ring);
-let sweep = null;
 export function sweepTheme() {
 	if (!document.startViewTransition || calm.matches || opaque.matches) return toggleTheme();
 	const box = themeButton.getBoundingClientRect();
-	const x = box.left + box.width / 2;
-	const y = box.top + box.height / 2;
-	const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 60;
-	root.style.setProperty('--sweep-x', `${x}px`);
-	root.style.setProperty('--sweep-y', `${y}px`);
-	root.classList.add('sweeping');
-	// Máy không có card đồ họa thì bỏ phần làm mờ và phóng cho nhẹ.
-	root.classList.toggle('frosted', graphics.real);
-	const turn = document.startViewTransition(toggleTheme);
-	const parts = [];
-	sweep = turn;
-	turn.ready
-		.then(() => {
-			const play = (part, frames, options) => parts.push(root.animate(frames, { duration: 1100, easing: 'cubic-bezier(0.5, 0, 0.25, 1)', fill: 'both', pseudoElement: `::view-transition-${part}`, ...options }));
-			play('new(root)', { clipPath: [0, reach].map((radius) => `circle(${radius}px at ${x}px ${y}px)`), scale: graphics.real ? [1.05, 1] : [1, 1] });
-			// Trang cũ bị sóng đẩy nhẹ ra ngoài.
-			play('old(root)', { scale: graphics.real ? [1, 1.03] : [1, 1] });
-			play('group(sweep)', { '--sweep': ['0px', `${reach}px`] });
-			play('group(sweep)', { opacity: [0, 1, 1, 0], offset: [0, 0.12, 0.8, 1] }, { easing: 'linear' });
-		})
-		.catch(() => {});
-	turn.finished.finally(() => {
-		// fill: both giữ hiệu ứng lại mãi, không dọn thì lần đổi sau bị chồng lên.
-		for (const part of parts) part.cancel();
-		if (sweep === turn) root.classList.remove('sweeping', 'frosted');
-	});
+	const from = { x: box.left + box.width / 2, y: box.top + box.height / 2, real: graphics.real };
+	graphics.prepare(from);
+	graphics.play(document.startViewTransition(toggleTheme), from);
 }
 themeButton.addEventListener('click', sweepTheme);
+
+// Đổi tiếng thì giữ nguyên mùa hay giờ đang xem thử, và tải sẵn trang kia khi con trỏ tới gần.
+const other = document.querySelector('.tools [hreflang]');
+if (location.search) other.search = location.search;
+if (HTMLScriptElement.supports?.('speculationrules')) {
+	const rules = document.createElement('script');
+	rules.type = 'speculationrules';
+	rules.textContent = JSON.stringify({ prefetch: [{ where: { selector_matches: '.tools [hreflang]' }, eagerness: 'moderate' }] });
+	document.head.append(rules);
+}

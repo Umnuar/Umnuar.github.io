@@ -18,6 +18,7 @@ Trang cá nhân của Umnuar. Trắng đen, tối giản, có kính lỏng và t
 ## Có gì trong trang
 
 - **Kính lỏng:** thấu kính bẻ cong và tán sắc chữ nằm dưới nó, thanh điều hướng trong suốt lấy màu của nền phía sau.
+- **Sóng kính:** đổi sáng tối hay đổi tiếng Việt, tiếng Anh thì một vòng sóng lan ra từ chỗ bấm, đi tới đâu trang đổi tới đó.
 - **Tên 3D:** khối chữ xoay theo chuột hoặc theo độ nghiêng của điện thoại, ánh sáng đổi theo giờ Việt Nam.
 - **Bốn mùa và 12 ngày lễ:** cành cây, vật rơi, đồ đội trên chữ và biểu tượng trên tab đều đổi theo ngày. Tết, Giỗ Tổ, Vu Lan và Trung thu tính bằng âm lịch nên không phải cập nhật mỗi năm.
 - **Tuyết đọng lại:** để trang mở càng lâu thì tuyết, hoa, lá đọng càng dày. Gạt bằng chuột hay ngón tay, hoặc lắc điện thoại cho rơi xuống.
@@ -76,6 +77,7 @@ du-an/              chuyện làm từng dự án
 assets/css/         một tệp CSS dùng chung
 assets/js/
   lens, glass       thấu kính và thanh kính (WebGL2)
+  sweep             sóng kính khi đổi sáng tối và đổi tiếng
   letters, sky      khối chữ 3D và ánh sáng theo giờ
   calendar, lunar   ngày lễ và âm lịch Việt Nam
   season, looks     trang trí từng mùa, từng ngày lễ
