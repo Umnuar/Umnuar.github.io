@@ -25,7 +25,7 @@ function build(host, place) {
 		<div class="screen"><div class="log" role="log" aria-live="off" aria-label="Terminal"></div>
 		<form><label for="terminal-line"><span class="sr">${t('Gõ lệnh', 'Type a command')}</span><span class="path" aria-hidden="true"></span></label><input id="terminal-line" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" /><i class="caret" aria-hidden="true"></i></form></div>
 		<div class="keys"></div>`;
-	place === 'after' ? host.after(box) : host.append(box);
+	host[place](box);
 	const [screen, log, form, field, path, keys] = ['.screen', '.log', 'form', 'input', '.path', '.keys'].map((name) => box.querySelector(name));
 	let folder = '~';
 	let cloned = false;
@@ -270,7 +270,7 @@ function build(host, place) {
 		play();
 	}, { threshold: 0.5 }).observe(box);
 }
-const rules = document.querySelector('.rules');
+const stage = document.querySelector('#agent-rules > .stage');
 const files = document.querySelector('.files'); // trang chuyện của agent-rules
-if (rules) build(rules);
+if (stage) build(stage, 'prepend');
 else if (files) build(files, 'after');
