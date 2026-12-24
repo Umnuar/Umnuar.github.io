@@ -132,17 +132,25 @@
 				</form>
 			</section>
 
-			<section class="project rules">
+			<section class="project" id="agent-rules">
 				<div class="info">
-					<h2><a href="du-an/agent-rules/">agent-rules</a></h2>
-					<p class="fill"><span>Một bộ quy tắc ngắn cho trợ lý lập trình AI. Chép cùng một file vào Claude Code, Codex CLI hoặc Gemini CLI là dùng được.</span></p>
+					<h2>agent-rules</h2>
+					<p class="fill"><span>Một bộ quy tắc ngắn cho trợ lý lập trình AI. Chép cùng một tệp vào Claude Code, Codex CLI hoặc Gemini CLI là dùng được.</span></p>
+					<ul><li>Một tệp chừng 9 KB</li><li>4 tình huống để thử</li><li>Giấy phép MIT</li></ul>
 				</div>
-				<div class="sheets" role="img" aria-label="Cùng một tệp RULES.md được chép vào Claude Code, Codex CLI và Gemini CLI">
-					<p class="behind">RULES.md</p>
-					<div class="glass sheet"><p class="to"><b>Claude Code</b><code>~/.claude/CLAUDE.md</code></p><div lang="en"><p><b>Surgical diffs</b> — edit only what the task requires. Leave unrelated formatting, names, and structure alone.</p><p>Keep temporary scripts and loose plan files out of the workspace.</p><p>Prefer a small, clear diff. Avoid speculative features, interfaces, and wrappers.</p></div></div>
-					<div class="glass sheet"><p class="to"><b>Codex CLI</b><code>~/.codex/AGENTS.md</code></p><div lang="en"><p><b>Surgical diffs</b> — edit only what the task requires. Leave unrelated formatting, names, and structure alone.</p><p>Keep temporary scripts and loose plan files out of the workspace.</p><p>Prefer a small, clear diff. Avoid speculative features, interfaces, and wrappers.</p></div></div>
-					<div class="glass sheet"><p class="to"><b>Gemini CLI</b><code>~/.gemini/GEMINI.md</code></p><div lang="en"><p><b>Surgical diffs</b> — edit only what the task requires. Leave unrelated formatting, names, and structure alone.</p><p>Keep temporary scripts and loose plan files out of the workspace.</p><p>Prefer a small, clear diff. Avoid speculative features, interfaces, and wrappers.</p></div></div>
+				<div class="stage">
+					<div class="shot-actions">
+						<a class="glass pill" href="du-an/agent-rules/">Chuyện làm</a>
+						<a class="glass pill" href="https://github.com/Umnuar/agent-rules">Mã nguồn</a>
+					</div>
 				</div>
+				<ol class="rulebook">
+					<li><b>An toàn</b><span>Xóa dữ liệu hay cài thêm gói thì phải hỏi bạn trước.</span></li>
+					<li><b>Kiến trúc</b><span>Theo cách làm sẵn có của dự án, không viết thừa.</span></li>
+					<li><b>Kiểm thử</b><span>Tạo lại lỗi rồi mới sửa. Sai ba lần thì đổi hướng.</span></li>
+					<li><b>Công cụ</b><span>Đọc tài liệu trước khi viết. Thiếu công cụ thì nói là thiếu.</span></li>
+					<li><b>Báo cáo</b><span>Nói rõ đã chạy lệnh nào và còn gì chưa kiểm tra.</span></li>
+				</ol>
 			</section>
 		</main>
 

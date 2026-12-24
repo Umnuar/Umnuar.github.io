@@ -132,17 +132,25 @@
 				</form>
 			</section>
 
-			<section class="project rules">
+			<section class="project" id="agent-rules">
 				<div class="info">
-					<h2><a href="projects/agent-rules/">agent-rules</a></h2>
+					<h2>agent-rules</h2>
 					<p class="fill"><span>A short set of rules for AI coding assistants. Copy the same file into Claude Code, Codex CLI or Gemini CLI and it works.</span></p>
+					<ul><li>One file, about 9 KB</li><li>4 situations to try</li><li>MIT license</li></ul>
 				</div>
-				<div class="sheets" role="img" aria-label="The same RULES.md file copied into Claude Code, Codex CLI and Gemini CLI">
-					<p class="behind">RULES.md</p>
-					<div class="glass sheet"><p class="to"><b>Claude Code</b><code>~/.claude/CLAUDE.md</code></p><div lang="en"><p><b>Surgical diffs</b> — edit only what the task requires. Leave unrelated formatting, names, and structure alone.</p><p>Keep temporary scripts and loose plan files out of the workspace.</p><p>Prefer a small, clear diff. Avoid speculative features, interfaces, and wrappers.</p></div></div>
-					<div class="glass sheet"><p class="to"><b>Codex CLI</b><code>~/.codex/AGENTS.md</code></p><div lang="en"><p><b>Surgical diffs</b> — edit only what the task requires. Leave unrelated formatting, names, and structure alone.</p><p>Keep temporary scripts and loose plan files out of the workspace.</p><p>Prefer a small, clear diff. Avoid speculative features, interfaces, and wrappers.</p></div></div>
-					<div class="glass sheet"><p class="to"><b>Gemini CLI</b><code>~/.gemini/GEMINI.md</code></p><div lang="en"><p><b>Surgical diffs</b> — edit only what the task requires. Leave unrelated formatting, names, and structure alone.</p><p>Keep temporary scripts and loose plan files out of the workspace.</p><p>Prefer a small, clear diff. Avoid speculative features, interfaces, and wrappers.</p></div></div>
+				<div class="stage">
+					<div class="shot-actions">
+						<a class="glass pill" href="projects/agent-rules/">How it was made</a>
+						<a class="glass pill" href="https://github.com/Umnuar/agent-rules">Source code</a>
+					</div>
 				</div>
+				<ol class="rulebook">
+					<li><b>Safety</b><span>Ask you before deleting data or adding a package.</span></li>
+					<li><b>Architecture</b><span>Follow the project’s own habits and write nothing extra.</span></li>
+					<li><b>Testing</b><span>Reproduce the bug, then fix it. After three misses, change course.</span></li>
+					<li><b>Tools</b><span>Read the docs before coding. Say so when a tool is missing.</span></li>
+					<li><b>Reporting</b><span>Say which commands ran and what is still unchecked.</span></li>
+				</ol>
 			</section>
 		</main>
 
