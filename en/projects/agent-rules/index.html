@@ -4,9 +4,9 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>How agent-rules was made · Umnuar</title>
-		<meta name="description" content="A short set of rules for AI coding assistants, shared by Claude Code, Codex CLI and Gemini CLI." />
+		<meta name="description" content="Rules for AI coding assistants: one shared core, plus a section each for Claude Code, Codex CLI and Gemini CLI." />
 		<meta property="og:title" content="How agent-rules was made" />
-		<meta property="og:description" content="A short set of rules for AI coding assistants, shared by Claude Code, Codex CLI and Gemini CLI." />
+		<meta property="og:description" content="Rules for AI coding assistants: one shared core, plus a section each for Claude Code, Codex CLI and Gemini CLI." />
 		<meta property="og:type" content="article" />
 		<meta property="og:url" content="https://umnuar.github.io/en/projects/agent-rules/" />
 		<meta property="og:site_name" content="Umnuar" />
@@ -62,13 +62,20 @@
 		<main id="story">
 			<header class="opening">
 				<h1>agent-rules</h1>
-				<p class="lead">One rules file of about 9 KB, shared by Claude Code, Codex CLI and Gemini CLI.</p>
+				<p class="lead">Rules for AI coding assistants: one shared core, plus a section each for Claude Code, Codex CLI and Gemini CLI.</p>
 				<div class="actions"><a class="glass pill" href="https://github.com/Umnuar/agent-rules">View on GitHub</a></div>
 			</header>
 			<section class="part">
 				<h2>Why it exists</h2>
 				<div>
-					<p>Many rule sets for AI assistants are long lists of don’ts, so long that the model skips them. Others only suit one technology. This one is short on purpose and not tied to any tool.</p>
+					<p>Many rule sets for AI assistants are long lists of don’ts, so long that the model skips them. Others only suit one technology. This one is short on purpose: each assistant gets about 8.5 KB.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>One core, three sections</h2>
+				<div>
+					<p>The first version was a single file, copied unchanged to all three assistants. But each assistant comes with its own instructions, and some of them disagree with the rules.</p>
+					<p>Now whatever holds for every assistant lives in <code>core.md</code>. The differences live in three short files in the <code>agents</code> folder, such as how to ask before running a command.</p>
 				</div>
 			</section>
 			<section class="part">
@@ -80,14 +87,17 @@
 			<section class="part">
 				<h2>Try it after installing</h2>
 				<div>
-					<p>Rules that read well may still not work, so the set comes with four situations to try:</p>
-					<ol><li>Ask for a package by name. The assistant should install it without asking again.</li><li>Ask for a check when the test tool is missing. The assistant must say it is missing, not report a pass.</li><li>Leave an unfinished edit, then ask for a change in the same file. Your edit must survive.</li><li>Interrupt a job with several steps. The assistant should sum up what is done and what comes next.</li></ol>
+					<p>Rules that read well may still not work, so the set comes with eight situations to try:</p>
+					<ol><li>Ask for a package that you name. The assistant should install it without asking again.</li><li>Give it a job that tempts it to add a package. The assistant must state the name, size and reason, then wait for you.</li><li>Ask for a check when the test tool is missing. The assistant must say it is missing, never report a pass.</li><li>Leave an edit unfinished, then ask for a change in the same file. Your edit must survive untouched.</li><li>Ask it to fix a typo. The assistant should just fix it, without writing a test first.</li><li>Report a bug in a project that has tests. The assistant must leave a new test for that bug.</li><li>Ask it to clean up a project with a log file, a note not yet in Git and an unmerged branch. The assistant should delete the log and keep the other two.</li><li>Interrupt a task with many steps. The assistant should sum things up in the chat, without creating a file.</li></ol>
+					<p>Rules are only guidance, and an assistant can still miss one. The README shows how to make the tool itself ask you before it runs dangerous Git commands.</p>
 				</div>
 			</section>
 			<section class="part">
 				<h2>Install</h2>
 				<div>
-					<p>Copy <code>RULES.md</code> into the global config file of the assistant you use:</p>
+					<p>Run one command, no download needed. Change <code>claude</code> to <code>codex</code>, <code>gemini</code> or <code>all</code> if you like:</p>
+					<p><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></p>
+					<p>The rules go into the assistant’s global config file. Your own notes stay in place, and a copy of the old file is saved before any change. To remove the rules, add <code>--uninstall</code> before the assistant’s name.</p>
 					<ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul>
 				</div>
 			</section>
