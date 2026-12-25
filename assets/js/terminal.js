@@ -1,4 +1,4 @@
-import { byId, calm, pick, t } from './theme.js';
+import { calm, onPage, pick, t } from './theme.js';
 import { showToast } from './glass.js';
 
 // Terminal mô phỏng của agent-rules: tự gõ các lệnh cài đặt, rồi người xem gõ tiếp được. Không chạm vào máy của ai.
@@ -318,7 +318,9 @@ function build(host, place) {
 		play();
 	}, { threshold: 0.5 }).observe(box);
 }
-const stage = document.querySelector('#agent-rules > .stage');
-const files = document.querySelector('.files'); // trang chuyện của agent-rules
-if (stage) build(stage, 'prepend');
-else if (files) build(files, 'after');
+onPage((page) => {
+	const stage = page.querySelector('#agent-rules > .stage');
+	const files = page.querySelector('.part > div > .files'); // trang chuyện của agent-rules
+	if (stage) build(stage, 'prepend');
+	else if (files) build(files, 'after');
+});

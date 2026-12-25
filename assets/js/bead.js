@@ -1,4 +1,4 @@
-import { calm, opaque, spring, t } from './theme.js';
+import { calm, onShow, opaque, spring, t } from './theme.js';
 
 // Giọt kính đi theo con trỏ, tới nút thì ôm khít nút, tới liên kết thì bọc quanh chữ.
 // Con trỏ thật vẫn hiện. Đầu trang đã có kính riêng nên giọt này ẩn đi.
@@ -87,6 +87,7 @@ if (mouse.matches) {
 		look();
 	}, { passive: true });
 	addEventListener('scroll', () => at && look(), { passive: true });
+	onShow(() => at && look());
 	new MutationObserver(() => at && look()).observe(document.querySelector('.bar'), { attributeFilter: ['class'] });
 	document.documentElement.addEventListener('pointerleave', () => {
 		held = at = null;

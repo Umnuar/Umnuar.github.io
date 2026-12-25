@@ -460,7 +460,7 @@ export function createLetters(hero, changed, lost) {
 		wake();
 	};
 	const handheld = () => {
-		if (!coarse.matches || calm.matches || !letters.active || stage.on || scrollY > innerHeight) return;
+		if (!coarse.matches || calm.matches || !letters.active || stage.on || scrollY > innerHeight || hero.closest('.away')) return;
 		goal.pitch = REST.pitch - (scrollY / innerHeight) * 0.75 + tilt.y * 0.42;
 		goal.yaw = REST.yaw + (scrollY / innerHeight) * 0.5 - tilt.x * 0.6;
 		wake();

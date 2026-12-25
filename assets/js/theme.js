@@ -29,6 +29,16 @@ export function setLanguage(lang) {
 	findHome();
 }
 setLanguage.tell = () => speakers.forEach((listener) => listener());
+// Đi sang trang khác không tải lại (travel.js). onPage: chạy cho trang đang mở và cho mỗi trang được thêm vào. onShow: chạy mỗi lần đổi trang.
+const arrivals = [];
+export function onPage(listener) {
+	arrivals.push(listener);
+	listener(document.querySelector('.page:not(.away, .leaving)') ?? document);
+}
+onPage.tell = (page) => arrivals.forEach((listener) => listener(page));
+const shows = [];
+export const onShow = (listener) => shows.push(listener);
+onShow.tell = (marked) => shows.forEach((listener) => listener(marked));
 // Bỏ dấu tiếng Việt để tìm kiếm.
 export const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').trim();
 

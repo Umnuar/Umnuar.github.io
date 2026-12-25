@@ -1,4 +1,4 @@
-import { byId, calm, density, drawText, isDark, onLanguage, onTheme, opaque, root, skipClick, spring } from './theme.js';
+import { byId, calm, density, drawText, isDark, onLanguage, onPage, onShow, onTheme, opaque, root, skipClick, spring } from './theme.js';
 
 const toast = document.createElement('div');
 toast.className = 'glass toast';
@@ -55,11 +55,12 @@ function displacementMap(width, height, bezel) {
 	return canvas.toDataURL();
 }
 
-function refract(element, index) {
+let lenses = 0;
+function refract(element) {
 	const filter = document.createElementNS(SVG, 'filter');
 	const map = document.createElementNS(SVG, 'feImage');
 	const displace = document.createElementNS(SVG, 'feDisplacementMap');
-	filter.id = `glass-${index}`;
+	filter.id = `glass-${lenses++}`;
 	filter.setAttribute('filterUnits', 'userSpaceOnUse');
 	filter.setAttribute('color-interpolation-filters', 'sRGB');
 	map.setAttribute('result', 'map');
@@ -88,7 +89,6 @@ function refract(element, index) {
 	element.style.setProperty('--refract', `url(#${filter.id})`);
 	element.classList.add('refracts');
 }
-if (canRefract) document.querySelectorAll('.glass').forEach(refract);
 
 // Thanh kính trong suốt. Màu kính và màu chữ đều do trình duyệt lấy từ nền ngay dưới thanh khi dựng từng khung hình
 // (.pane làm mờ, .ink đảo sáng tối, khoét theo nét chữ), nên lướt nhanh cỡ nào cũng không trễ. JavaScript chỉ vẽ khuôn chữ.
@@ -153,9 +153,15 @@ const thumb = bar.querySelector('.thumb');
 const drop = bar.querySelector('.drop');
 const dropCanvas = drop.querySelector('canvas');
 const dropContext = dropCanvas.getContext('2d');
-const stops = [...bar.querySelectorAll('a')].map((link) => ({ link, section: link.hash ? byId(link.hash.slice(1)) : null }));
-const sections = stops.filter(({ section }) => section);
-const glasses = document.querySelectorAll('.glass');
+const stops = [...bar.querySelectorAll('a')].map((link) => ({ link, section: null }));
+let sections = [];
+// Mục nào trỏ tới một phần của chính trang đang mở.
+function locate() {
+	for (const stop of stops) stop.section = stop.link.hash && stop.link.pathname === location.pathname ? byId(stop.link.hash.slice(1)) : null;
+	sections = stops.filter(({ section }) => section);
+}
+locate();
+const glasses = document.getElementsByClassName('glass');
 // Nhịp lò xo theo Liquid Glass UI (MIT, github.com/bilalgursen/liquid-glass).
 const SLIDE = { omega: 14, zeta: 0.75 };
 const FOLLOW = { omega: 40, zeta: 1 };
@@ -170,6 +176,7 @@ let hold = null; // { x, start, moved } khi đang nhấn trên thanh
 let chosen = null; // mục vừa bấm; giữ tới khi trang cuộn xong
 let ambient = '-45deg';
 let current = null;
+let marked = bar.querySelector('a[aria-current]'); // mục của trang không có các phần ấy
 
 function captureLabels() {
 	const area = bar.getBoundingClientRect();
@@ -338,8 +345,8 @@ function select(link) {
 function followSection() {
 	const atEnd = innerHeight + scrollY >= root.scrollHeight - 4;
 	const passed = sections.filter(({ section }) => section.getBoundingClientRect().top <= innerHeight * 0.5);
-	// Trang con không có các mục này: giữ mục được đánh dấu sẵn trong HTML.
-	const seen = sections.length ? ((atEnd ? sections : passed).at(-1)?.link ?? stops[0].link) : bar.querySelector('[aria-current]');
+	// Trang con không có các mục này: theo mục được đánh dấu sẵn trong HTML.
+	const seen = sections.length ? ((atEnd ? sections : passed).at(-1)?.link ?? stops[0].link) : marked;
 	if (seen === chosen) chosen = null;
 	if (!chosen && !hold) select(seen);
 	// Khi cuộn, đèn chạy vòng quanh viền kính.
@@ -372,6 +379,13 @@ for (const { link } of stops) {
 	});
 }
 addEventListener('scrollend', () => chosen && release());
+// Sang trang khác thì thanh vẫn là thanh này, giọt kính đang chạy cứ chạy tiếp.
+onShow((index) => {
+	marked = stops[index]?.link ?? marked;
+	locate();
+	followSection();
+	queueGround();
+});
 
 // Kéo giọt kính bằng chuột hoặc ngón tay, thả ở đâu thì tới mục đó.
 bar.addEventListener('dragstart', (event) => event.preventDefault());
@@ -402,7 +416,7 @@ bar.addEventListener('pointerdown', (event) => {
 });
 
 // Kính sáng lên dưới con trỏ, viền bắt sáng về phía đó.
-for (const element of glasses) {
+const shineOn = (element) => {
 	const shine = (event) => {
 		const box = element.getBoundingClientRect();
 		element.style.setProperty('--mx', `${event.clientX - box.left}px`);
@@ -419,7 +433,7 @@ for (const element of glasses) {
 			element.style.setProperty('--light', ambient);
 		});
 	}
-}
+};
 for (const type of ['scroll', 'resize', 'load']) addEventListener(type, queueGround, { passive: true });
 new ResizeObserver(refreshBar).observe(bar);
 onLanguage(refreshBar);
@@ -434,7 +448,7 @@ queueGround();
 
 // Nút kính kéo được như gel: đi theo tay một quãng ngắn, giãn dọc hướng kéo, thả ra thì nảy về.
 const PULL = { reach: 16, resistance: 0.55, stretch: 0.14 };
-for (const pill of document.querySelectorAll('.pill')) {
+const gel = (pill) => {
 	const place = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } };
 	const goal = { x: 0, y: 0 };
 	let held = false;
@@ -481,7 +495,17 @@ for (const pill of document.querySelectorAll('.pill')) {
 		addEventListener('pointermove', move, { passive: true });
 		for (const type of ['pointerup', 'pointercancel']) addEventListener(type, end);
 	});
-}
+};
+const finish = (element) => {
+	if (canRefract) refract(element);
+	shineOn(element);
+	element.style.setProperty('--light', ambient);
+};
+for (const element of [bar, toast]) finish(element);
+onPage((page) => {
+	for (const element of page.querySelectorAll('.glass')) if (element !== bar && element !== toast) finish(element);
+	page.querySelectorAll('.pill').forEach(gel);
+});
 
 // Thông báo bằng kính, nổi lên ngay trên thanh điều hướng.
 let toastTimer = 0;
@@ -500,3 +524,5 @@ export function showToast(message, done) {
 		live.textContent = '';
 	}, 2400);
 }
+// Chỉ báo cho trình đọc màn hình.
+export const say = (message) => (live.textContent = message);
