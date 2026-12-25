@@ -50,8 +50,8 @@ function fly(pictures, boxes) {
 		if (!from || !to || !onScreen(from) || !onScreen(to)) return;
 		picture.animate(
 			[
-				{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`, zIndex: 2, position: 'relative' },
-				{ transformOrigin: '0 0', transform: 'none', zIndex: 2, position: 'relative' }
+				{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`, zIndex: 9, position: 'relative' },
+				{ transformOrigin: '0 0', transform: 'none', zIndex: 9, position: 'relative' }
 			],
 			{ duration: 850, easing: 'cubic-bezier(0.45, 0, 0.15, 1)' }
 		);
@@ -134,18 +134,34 @@ function show(view, lang, url, back) {
 	if (!calm.matches) fly(twin(view.page), boxes);
 	if (view.page.querySelector('.hero')) startHome(view, hash, spot);
 }
-// Phần đầu trang 3D, dùng thử và cuối trang chỉ cần khi mở trang chủ. Đợi giọt kính trên thanh chạy xong rồi mới dựng, để không giật.
+// Phần đầu trang 3D, dùng thử và cuối trang chỉ có ở trang chủ. Đang đọc trang khác thì dựng sẵn nó phía ngoài màn hình,
+// để lúc mở ra là đủ mọi thứ, không có gì hiện muộn rồi đẩy nội dung nhảy chỗ.
 let homeReady = Boolean(document.querySelector('.hero'));
+let building = null;
 let homeTimer = 0;
+const build = () => (building ??= import('./main.js').then(() => (homeReady = true)));
+async function warm() {
+	if (homeReady || building) return;
+	const view = await fetchView(root.lang === 'en' ? '/en/' : '/');
+	if (view.page.ownerDocument !== document) {
+		detach(view);
+		view.page.classList.add('away');
+		current.page.after(view.page);
+		onPage.tell(view.page);
+	}
+	await build();
+}
+// Bấm về trang chủ trước khi kịp dựng sẵn: đợi giọt kính trên thanh chạy xong rồi mới dựng, để không giật.
 async function startHome(view, hash, spot) {
 	if (homeReady) return;
 	const landed = scrollY;
-	clearTimeout(homeTimer);
-	await new Promise((done) => (homeTimer = setTimeout(done, calm.matches ? 0 : 950)));
-	// Chỉ ghé qua rồi đi ngay thì để lần sau.
-	if (current !== view || homeReady) return;
-	homeReady = true;
-	await import('./main.js');
+	if (!building) {
+		clearTimeout(homeTimer);
+		await new Promise((done) => (homeTimer = setTimeout(done, calm.matches ? 0 : 950)));
+		// Chỉ ghé qua rồi đi ngay thì để lần sau.
+		if (current !== view || homeReady) return;
+	}
+	await build();
 	if (current === view && Math.abs(scrollY - landed) < 2) land(hash, spot);
 }
 
@@ -161,6 +177,7 @@ async function visit(url, back = false, link = null) {
 	const loading = prepare(path);
 	// Chỉ việc tải trang mới bị giới hạn thời gian, đợi sóng chạy nốt thì không tính.
 	const { view, lang } = await (back ? loading : Promise.race([loading, late()]));
+	if (building && !homeReady && view.page.querySelector('.hero')) await Promise.race([building, new Promise((done) => setTimeout(done, 400))]);
 	while (busy()) await hurry();
 	// Trong lúc đợi mà trang vừa đổi tiếng thì đường dẫn của nút đã bấm cũng đổi theo.
 	if (turn === latest && link?.isConnected && link.href !== String(url)) return follow(link.href, link);
@@ -266,7 +283,9 @@ if (current) {
 	};
 	const early = () => setTimeout(() => {
 		ready(current.link);
-		if (!navigator.connection?.saveData) document.querySelectorAll('.bar > a').forEach(ready);
+		if (navigator.connection?.saveData) return;
+		document.querySelectorAll('.bar > a').forEach(ready);
+		setTimeout(() => warm().catch(() => {}), 700);
 	}, 300);
 	document.readyState === 'complete' ? early() : addEventListener('load', early, { once: true });
 	for (const type of ['pointerover', 'focusin']) document.addEventListener(type, ({ target }) => {

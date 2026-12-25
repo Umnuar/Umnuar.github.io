@@ -39,7 +39,7 @@ img { display: block; width: 100%; height: auto; }
 
 /* Sang trang khác không tải lại (travel.js): trang cũ mờ dần ở trên, rồi đợi sẵn phía ngoài mép trên màn hình. */
 .page.leaving, .page.away { position: fixed; left: 0; right: 0; pointer-events: none; }
-.page.leaving { z-index: 1; }
+.page.leaving { z-index: 1; min-height: 100vh; background: var(--bg); } /* có nền riêng thì cả nền cũ cũng tan dần, không tắt phụt */
 .page.away { bottom: 300vh; visibility: hidden; }
 
 /* Kính. Mức nền: làm mờ. main.js thêm khúc xạ (--refract) trên trình duyệt nhân Chromium. */
