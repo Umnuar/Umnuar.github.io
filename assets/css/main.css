@@ -37,6 +37,11 @@ img { display: block; width: 100%; height: auto; }
 .skip { position: fixed; left: 16px; top: 16px; z-index: 20; padding: 10px 16px; background: var(--ink); color: var(--bg); }
 .skip:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 
+/* Sang trang khác không tải lại (travel.js): trang cũ mờ dần ở trên, rồi đợi sẵn phía ngoài mép trên màn hình. */
+.page.leaving, .page.away { position: fixed; left: 0; right: 0; pointer-events: none; }
+.page.leaving { z-index: 1; }
+.page.away { bottom: 300vh; visibility: hidden; }
+
 /* Kính. Mức nền: làm mờ. main.js thêm khúc xạ (--refract) trên trình duyệt nhân Chromium. */
 .glass {
 	--glass: blur(14px);

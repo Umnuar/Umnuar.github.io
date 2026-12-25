@@ -1,5 +1,6 @@
-import { byId, english, home, onLanguage, plain, sweepTheme, t } from './theme.js';
+import { english, home, onLanguage, onPage, onShow, plain, sweepTheme, t } from './theme.js';
 import { showToast } from './glass.js';
+import { follow } from './travel.js';
 import { nextFeast, nextSeason, toggleSeason } from './season.js';
 import { nextHour } from './sky.js';
 import { previewCount } from './newyear.js';
@@ -15,14 +16,15 @@ export async function copyEmail() {
 }
 
 // Bảng lệnh: Ctrl K (hoặc ⌘ K) rồi gõ vài chữ, có dấu hay không đều được.
-const go = (path) => () => location.assign(new URL(path, home));
+const go = (path) => () => follow(new URL(path, home));
 // Trang trí theo mùa chỉ có ở những trang có phần đầu trang lớn.
-const seasonal = document.querySelector('.hero');
+const HERE = ':not(.away, .leaving) > ';
+let seasonal = null;
 const changeSeason = () => showToast(t('Đang xem ', 'Now showing ') + nextSeason(), true);
 const changeFeast = () => showToast(t('Đang xem ', 'Now showing ') + nextFeast(), true);
 const changeHour = () => showToast(t('Đang xem ', 'Now showing ') + nextHour(), true);
 const switchSeason = () => showToast(toggleSeason() ? t('Đã bật trang trí theo mùa', 'Seasonal decorations are on') : t('Đã tắt trang trí theo mùa', 'Seasonal decorations are off'), true);
-const switchLanguage = () => document.querySelector('.tools [hreflang]').click();
+const switchLanguage = () => document.querySelector(`${HERE}.topline .tools [hreflang], ${HERE}.hero .tools [hreflang]`).click();
 const commands = () => (english
 	? [
 			['Back to top', 'Home', go('./#top'), 'umnuar'],
@@ -88,6 +90,7 @@ let picked = 0;
 
 let COMMANDS = [];
 function fill() {
+	seasonal = document.querySelector(`${HERE}.hero`);
 	list.replaceChildren();
 	COMMANDS = commands();
 	COMMANDS.forEach((command, index) => {
@@ -105,6 +108,7 @@ function fill() {
 }
 fill();
 onLanguage(fill);
+onShow(fill);
 
 function pick(index) {
 	if (!options.length) return input.removeAttribute('aria-activedescendant');
@@ -148,7 +152,9 @@ addEventListener('keydown', (event) => {
 	event.preventDefault();
 	openPalette();
 });
-const opener = byId('open-palette');
-if (/Mac|iPhone|iPad/.test(navigator.platform)) opener.querySelector('kbd').textContent = '⌘ K';
-opener.hidden = false;
-opener.addEventListener('click', openPalette);
+onPage((page) => {
+	const opener = page.querySelector('.quick');
+	if (/Mac|iPhone|iPad/.test(navigator.platform)) opener.querySelector('kbd').textContent = '⌘ K';
+	opener.hidden = false;
+	opener.addEventListener('click', openPalette);
+});
