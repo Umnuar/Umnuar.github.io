@@ -83,6 +83,7 @@ assets/js/
   season, looks     trang trí từng mùa, từng ngày lễ
   pile, tilt        tuyết đọng, nghiêng và lắc điện thoại
   palette, terminal bảng lệnh và terminal mô phỏng
+  sheets, bead      ba tấm kính của agent-rules và giọt kính theo chuột
 ```
 
 ## Dễ tiếp cận

@@ -135,7 +135,7 @@
 			<section class="project" id="agent-rules">
 				<div class="info">
 					<h2>agent-rules</h2>
-					<p class="fill"><span>Bộ quy tắc ngắn cho trợ lý lập trình AI: một phần lõi dùng chung, cộng phần riêng cho Claude Code, Codex CLI và Gemini CLI. Cài bằng một lệnh.</span></p>
+					<p class="fill"><span>Bộ quy tắc ngắn cho trợ lý lập trình AI: phần lõi về an toàn, thiết kế, kiểm thử và báo cáo, cộng phần riêng cho từng trợ lý. Cài bằng một lệnh.</span></p>
 					<ul><li>Chừng 8,5 KB mỗi trợ lý</li><li>8 tình huống để thử</li><li>Giấy phép MIT</li></ul>
 				</div>
 				<div class="stage">
@@ -144,13 +144,11 @@
 						<a class="glass pill" href="https://github.com/Umnuar/agent-rules">Mã nguồn</a>
 					</div>
 				</div>
-				<ol class="rulebook">
-					<li><b>An toàn</b><span>Xóa dữ liệu hay tự thêm gói thì phải hỏi bạn trước.</span></li>
-					<li><b>Thiết kế</b><span>Theo cách làm sẵn có của dự án, chỉ làm thứ được nhờ.</span></li>
-					<li><b>Kiểm thử</b><span>Tạo lại lỗi rồi mới sửa. Sai ba lần thì đổi hướng.</span></li>
-					<li><b>Báo cáo</b><span>Nói rõ đã chạy lệnh nào và còn gì chưa kiểm tra.</span></li>
-					<li><b>Phần riêng</b><span>Vài quy tắc cho cách làm việc của từng trợ lý.</span></li>
-				</ol>
+				<div class="sheets">
+					<div class="glass sheet" data-agent="gemini"><button type="button"><b>Gemini CLI</b><code>~/.gemini/GEMINI.md</code></button><p>Đã có hộp xác nhận thì không hỏi lại lần nữa trong chat.</p><p>Chỉ viết thêm lớp bọc khi việc thật sự cần.</p></div>
+					<div class="glass sheet" data-agent="codex"><button type="button"><b>Codex CLI</b><code>~/.codex/AGENTS.md</code></button><p>Không ghi được tệp hay mất mạng thì xin quyền trước, đừng vội nghi mã sai.</p><p>Có ý hay thì gợi ý ở cuối, không tự làm thêm.</p></div>
+					<div class="glass sheet" data-agent="claude"><button type="button"><b>Claude Code</b><code>~/.claude/CLAUDE.md</code></button><p>Chế độ tự chạy ít hiện hộp xin phép, nên trước việc nguy hiểm phải tự hỏi bạn.</p><p>Giao việc tìm kiếm dài cho trợ lý phụ, việc sửa nhanh thì tự làm.</p></div>
+				</div>
 			</section>
 		</main>
 

@@ -6,6 +6,7 @@ import './try.js';
 import './bead.js';
 import './finale.js';
 import './trims.js';
+import './sheets.js';
 import './terminal.js';
 import './tab.js';
 
