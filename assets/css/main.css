@@ -354,14 +354,9 @@ mark { background: none; color: inherit; text-decoration: underline; text-decora
 .part ol { display: grid; gap: 0.7em; margin: 0; padding-left: 1.4em; }
 .part code { font: 500 0.92em/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
 .files li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
-/* Trang giới thiệu: chọn dự án ở cột trái, các bước ở cột phải (guide.js). */
+/* Trang cài đặt: chọn dự án ở cột trái, các bước ở cột phải (guide.js). */
 .part :is(h3, h4) { margin: 0; font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 .part p a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-.trio li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
-.trio li:last-child { border-bottom: 1px solid var(--line); }
-.trio a { font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-.trio span { grid-area: 2 / 1 / auto / -1; color: var(--soft); }
-.trio b { font-size: 1rem; font-weight: 500; }
 .part > .chooser { align-content: start; align-self: start; gap: 24px; line-height: 1.12; }
 .part .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .part .tabs > * { display: flex; align-items: center; min-height: 46px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; font-size: 1.05rem; font-weight: 500; text-decoration: none; }

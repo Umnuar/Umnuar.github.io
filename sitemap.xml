@@ -13,16 +13,16 @@
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/" />
 	</url>
 	<url>
-		<loc>https://umnuar.github.io/gioi-thieu/</loc>
-		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/gioi-thieu/" />
-		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/introduction/" />
-		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/gioi-thieu/" />
+		<loc>https://umnuar.github.io/cai-dat/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/cai-dat/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/setup/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/cai-dat/" />
 	</url>
 	<url>
-		<loc>https://umnuar.github.io/en/introduction/</loc>
-		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/gioi-thieu/" />
-		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/introduction/" />
-		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/gioi-thieu/" />
+		<loc>https://umnuar.github.io/en/setup/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/cai-dat/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/setup/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/cai-dat/" />
 	</url>
 	<url>
 		<loc>https://umnuar.github.io/du-an/tu-dien-xo-dang/</loc>

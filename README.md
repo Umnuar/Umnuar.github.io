@@ -11,7 +11,7 @@
 
 Trang cá nhân của Umnuar. Trắng đen, tối giản, có kính lỏng và tự thay đồ theo mùa.
 
-**[Mở trang](https://umnuar.github.io)** · [English version](https://umnuar.github.io/en/) · [Giới thiệu và cách cài](https://umnuar.github.io/gioi-thieu/) · [Thuê mình làm web](https://umnuar.github.io/#lien-he)
+**[Mở trang](https://umnuar.github.io)** · [English version](https://umnuar.github.io/en/) · [Cài đặt](https://umnuar.github.io/cai-dat/) · [Thuê mình làm web](https://umnuar.github.io/#lien-he)
 
 </div>
 
@@ -72,7 +72,7 @@ Sau đó mở `http://localhost:8000`. Đẩy lên nhánh `main` là GitHub Page
 ```text
 index.html          trang chính, tiếng Việt
 en/                 bản tiếng Anh
-gioi-thieu/         giới thiệu và cách cài từng dự án
+cai-dat/            cách cài từng dự án
 du-an/              chuyện làm từng dự án
 404.html            trang báo không tìm thấy
 assets/css/         một tệp CSS dùng chung
@@ -85,7 +85,7 @@ assets/js/
   pile, tilt        tuyết đọng, nghiêng và lắc điện thoại
   palette, terminal bảng lệnh và terminal mô phỏng
   sheets, bead      ba tấm kính của agent-rules và giọt kính theo chuột
-  guide             chọn dự án, hệ điều hành và nút chép lệnh ở trang giới thiệu
+  guide             chọn dự án, hệ điều hành và nút chép lệnh ở trang cài đặt
 ```
 
 ## Dễ tiếp cận

@@ -1,7 +1,7 @@
 import { onLanguage, t } from './theme.js';
 import { showToast } from './glass.js';
 
-// Trang giới thiệu: mỗi dự án một thẻ hướng dẫn, và nút chép bên cạnh từng khối lệnh.
+// Trang cài đặt: mỗi dự án một thẻ hướng dẫn, và nút chép bên cạnh từng khối lệnh.
 // Không có JavaScript thì các hướng dẫn nằm nối nhau, thẻ là liên kết tới từng phần.
 const guide = document.querySelector('.guide');
 
@@ -49,7 +49,7 @@ if (guide) {
 		press(tab);
 		tab.focus({ preventScroll: true });
 	});
-	// Mở thẳng một dự án từ trang khác, ví dụ gioi-thieu/#setup-hoc-may.
+	// Mở thẳng một dự án từ trang khác, ví dụ cai-dat/#setup-hoc-may.
 	const follow = () => {
 		const tab = tabs.find(({ hash }) => hash === location.hash);
 		if (tab) open(tab);
@@ -77,8 +77,8 @@ if (guide) {
 }
 
 // Lệnh đổi theo hệ điều hành. Đoán theo máy đang mở, chọn rồi thì nhớ. Điện thoại thì hiện Windows trước.
-const switches = [...document.querySelectorAll('.systems')];
-if (switches.length) {
+const systems = document.querySelector('.systems');
+if (systems) {
 	const KEY = 'umnuar-os';
 	const names = ['windows', 'macos', 'linux'];
 	const blocks = [...document.querySelectorAll('[data-os]')];
@@ -90,24 +90,18 @@ if (switches.length) {
 	} catch {}
 	const show = (system) => {
 		for (const block of blocks) block.hidden = !block.dataset.os.split(' ').includes(system);
-		for (const group of switches) for (const button of group.children) button.setAttribute('aria-pressed', String(button.value === system));
+		for (const button of systems.children) button.setAttribute('aria-pressed', String(button.value === system));
 	};
 	document.documentElement.classList.add('choosing');
 	show(names.includes(saved) ? saved : guess);
-	for (const group of switches) {
-		group.hidden = false;
-		group.addEventListener('click', ({ target }) => {
-			if (!names.includes(target.value)) return;
-			// Lệnh ở phần trên dài ngắn khác nhau, nên giữ phần đang đọc đứng yên.
-			const part = group.closest('.part');
-			const before = part.getBoundingClientRect().top;
-			show(target.value);
-			scrollBy({ top: part.getBoundingClientRect().top - before, behavior: 'instant' });
-			try {
-				localStorage.setItem(KEY, target.value);
-			} catch {}
-		});
-	}
+	systems.hidden = false;
+	systems.addEventListener('click', ({ target }) => {
+		if (!names.includes(target.value)) return;
+		show(target.value);
+		try {
+			localStorage.setItem(KEY, target.value);
+		} catch {}
+	});
 }
 
 if (navigator.clipboard) {

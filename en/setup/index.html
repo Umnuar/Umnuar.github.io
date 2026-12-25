@@ -3,12 +3,12 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Introduction and setup · Umnuar</title>
-		<meta name="description" content="Who Umnuar is, what the three projects do, and how to set each one up on your computer." />
-		<meta property="og:title" content="Introduction and setup" />
-		<meta property="og:description" content="Who Umnuar is, what the three projects do, and how to set each one up on your computer." />
+		<title>Setup · Umnuar</title>
+		<meta name="description" content="How to set up the Xơ Đăng Dictionary, Học Mây and agent-rules on Windows, macOS and Linux." />
+		<meta property="og:title" content="Setup" />
+		<meta property="og:description" content="How to set up the Xơ Đăng Dictionary, Học Mây and agent-rules on Windows, macOS and Linux." />
 		<meta property="og:type" content="website" />
-		<meta property="og:url" content="https://umnuar.github.io/en/introduction/" />
+		<meta property="og:url" content="https://umnuar.github.io/en/setup/" />
 		<meta property="og:site_name" content="Umnuar" />
 		<meta property="og:locale" content="en_US" />
 		<meta property="og:locale:alternate" content="vi_VN" />
@@ -17,10 +17,10 @@
 		<meta property="og:image:height" content="630" />
 		<meta property="og:image:alt" content="The name Umnuar in glass on black" />
 		<meta name="twitter:card" content="summary_large_image" />
-		<link rel="canonical" href="https://umnuar.github.io/en/introduction/" />
-		<link rel="alternate" hreflang="vi" href="https://umnuar.github.io/gioi-thieu/" />
-		<link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/introduction/" />
-		<link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/gioi-thieu/" />
+		<link rel="canonical" href="https://umnuar.github.io/en/setup/" />
+		<link rel="alternate" hreflang="vi" href="https://umnuar.github.io/cai-dat/" />
+		<link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/setup/" />
+		<link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/cai-dat/" />
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="../../assets/images/icon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png" />
@@ -52,57 +52,22 @@
 			<a href="../">Umnuar</a>
 			<a href="../#projects">Projects</a>
 			<a href="../#contact">Contact</a>
-			<a href="./" aria-current="true">About</a>
+			<a href="./" aria-current="true">Setup</a>
 			<button type="button" id="theme-toggle" aria-label="Switch between light and dark" hidden>
 				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
 				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
 			</button>
 		</nav>
 
-		<div class="topline"><a href="../">Umnuar</a><div class="tools"><a href="../../gioi-thieu/" lang="vi" hreflang="vi">Tiếng Việt</a><button type="button" class="quick" id="open-palette" hidden>Search <kbd>Ctrl K</kbd></button></div></div>
+		<div class="topline"><a href="../">Umnuar</a><div class="tools"><a href="../../cai-dat/" lang="vi" hreflang="vi">Tiếng Việt</a><button type="button" class="quick" id="open-palette" hidden>Search <kbd>Ctrl K</kbd></button></div></div>
 		<main id="story">
 			<header class="opening">
-				<h1>Introduction</h1>
-				<p class="lead">I’m Umnuar. Here’s a little about me, the three projects I work on, and how to run them on Windows, macOS or Linux.</p>
+				<h1>Setup</h1>
+				<p class="lead">Pick a project and your operating system, then copy the commands into a terminal. The dictionary and Học Mây also work right on the web, with nothing to install.</p>
 			</header>
-			<section class="part">
-				<h2>About me</h2>
-				<div>
-					<p>I’m a student who builds full stack websites and apps, from the interface to the server and database. I write code together with AI assistants, and agent-rules came out of that.</p>
-					<p>I also build websites and apps for other people. <a href="../#contact">See prices and contact me</a>.</p>
-				</div>
-			</section>
-			<section class="part">
-				<h2>Three projects</h2>
-				<div>
-					<ul class="trio"><li><a href="../projects/xo-dang-dictionary/">Xơ Đăng Dictionary</a><span>Look up and translate between Vietnamese and Xơ Đăng, with native recordings.</span><b>Works on the web</b></li><li><a href="../projects/hoc-may/">Học Mây</a><span>Practise English by writing down what you hear and translating sentences.</span><b>Works on the web</b></li><li><a href="../projects/agent-rules/">agent-rules</a><span>A short set of rules for AI coding assistants.</span><b>One command to install</b></li></ul>
-					<p>Click a name to read how it was made. The code for all three is open on <a href="https://github.com/Umnuar">GitHub</a>.</p>
-				</div>
-			</section>
-			<section class="part">
+			<section class="part guide">
 				<div class="chooser">
-					<h2>Get your computer ready</h2>
-					<p class="tabs systems" role="group" aria-label="Operating system" hidden><button type="button" value="windows">Windows</button><button type="button" value="macos">macOS</button><button type="button" value="linux">Linux</button></p>
-				</div>
-				<div>
-					<p>You only do this once. The dictionary and Học Mây need Git and Node.js. agent-rules doesn’t need Node.js.</p>
-					<div class="os" data-os="windows"><p class="system">Windows</p><p>Open PowerShell and paste these two commands. The first installs Git with Git Bash, the second installs Node.js.</p><div class="cmd"><pre><code>winget install -e --id Git.Git
-winget install -e --id OpenJS.NodeJS.LTS</code></pre></div><p>When they finish, close PowerShell and open it again. If you don’t have winget, download the installers from <a href="https://git-scm.com/downloads">git-scm.com</a> and <a href="https://nodejs.org">nodejs.org</a>.</p></div>
-					<div class="os" data-os="macos"><p class="system">macOS</p><p>Open Terminal and run this to install Git. Your Mac shows a dialog: choose install and wait for it to finish.</p><div class="cmd"><pre><code>xcode-select --install</code></pre></div><p>Then install Node.js with nvm, the way the Node.js site shows:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
-\. "$HOME/.nvm/nvm.sh"
-nvm install 26</code></pre></div></div>
-					<div class="os" data-os="linux"><p class="system">Linux</p><p>Open a terminal. On Ubuntu or Debian, install Git and curl:</p><div class="cmd"><pre><code>sudo apt update
-sudo apt install -y git curl</code></pre></div><p>On Fedora, use <code>sudo dnf install git curl</code>.</p><p>Then install Node.js with nvm, the way the Node.js site shows:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
-\. "$HOME/.nvm/nvm.sh"
-nvm install 26</code></pre></div></div>
-					<p>Check that it worked. Both should print a version number, and Node.js should be 24 or newer:</p>
-					<div class="cmd"><pre><code>git --version
-node --version</code></pre></div>
-				</div>
-			</section>
-			<section class="part guide" id="setup">
-				<div class="chooser">
-					<h2>Each project</h2>
+					<h2>Pick a project</h2>
 					<p class="tabs projects"><a href="#setup-xodang">Xơ Đăng Dictionary</a><a href="#setup-hoc-may">Học Mây</a><a href="#setup-agent-rules">agent-rules</a></p>
 					<p class="tabs systems" role="group" aria-label="Operating system" hidden><button type="button" value="windows">Windows</button><button type="button" value="macos">macOS</button><button type="button" value="linux">Linux</button></p>
 				</div>
@@ -111,15 +76,23 @@ node --version</code></pre></div>
 						<h3 class="name">Xơ Đăng Dictionary</h3>
 						<p>Xơ Đăng is spoken by the Xơ Đăng people in the northern Central Highlands of Vietnam. This dictionary helps you look up, hear and learn the language. To just use it, <a href="https://umnuar.github.io/xodang/">open it on the web</a>. Nothing to install.</p>
 						<dl class="facts"><div><dt>You need</dt><dd>Git, Node.js 20 or newer</dd></div><div><dt>Built with</dt><dd>TypeScript, Vite, Supabase, Rust</dd></div><div><dt>Size</dt><dd>about 130 MB with the recordings</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl>
-						<h3>What it does</h3>
-						<ul class="points"><li>Translates both ways between Vietnamese and Xơ Đăng, with a keyboard for Xơ Đăng letters.</li><li>Plays native recordings for more than 1,260 entries.</li><li>Has flashcards, quizzes and four games.</li><li>Works offline after your first visit.</li><li>Accepts new words and recordings from users.</li></ul>
 						<h3>Set it up</h3>
+						<details><summary>First time? Get Git and Node.js</summary><div><div class="os" data-os="windows"><p class="system">Windows</p><p>Open PowerShell and paste these two commands. The first installs Git with Git Bash, the second installs Node.js.</p><div class="cmd"><pre><code>winget install -e --id Git.Git
+winget install -e --id OpenJS.NodeJS.LTS</code></pre></div><p>When they finish, close PowerShell and open it again. If you don’t have winget, download the installers from <a href="https://git-scm.com/downloads">git-scm.com</a> and <a href="https://nodejs.org">nodejs.org</a>.</p></div><div class="os" data-os="macos"><p class="system">macOS</p><p>Open Terminal and run this to install Git. Your Mac shows a dialog: choose install and wait for it to finish.</p><div class="cmd"><pre><code>xcode-select --install</code></pre></div><p>Then install Node.js with nvm, the way the Node.js site shows:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div><div class="os" data-os="linux"><p class="system">Linux</p><p>Open a terminal. On Ubuntu or Debian, install Git and curl:</p><div class="cmd"><pre><code>sudo apt update
+sudo apt install -y git curl</code></pre></div><p>On Fedora, use <code>sudo dnf install git curl</code>.</p><p>Then install Node.js with nvm, the way the Node.js site shows:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div><p>Check that it worked. Both should print a version number, and Node.js should be 24 or newer:</p><div class="cmd"><pre><code>git --version
+node --version</code></pre></div></div></details>
 						<ol class="steps">
 							<li><h4>Get the code</h4><div class="cmd"><pre><code>git clone --depth 1 https://github.com/Umnuar/xodang.git
 cd xodang</code></pre></div></li>
 							<li><h4>Install the packages</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm ci</code></pre></div></div></li>
 							<li><h4>Start it</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run dev</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run dev</code></pre></div></div><p>Open <code>http://localhost:3000</code>. Looking up words, audio and games work right away. Press Ctrl C in the terminal to stop.</p></li>
 						</ol>
+						<h3>What it does</h3>
+						<ul class="points"><li>Translates both ways between Vietnamese and Xơ Đăng, with a keyboard for Xơ Đăng letters.</li><li>Plays native recordings for more than 1,260 entries.</li><li>Has flashcards, quizzes and four games.</li><li>Works offline after your first visit.</li><li>Accepts new words and recordings from users.</li></ul>
 						<details><summary>Where your data goes</summary><div><p>Look-ups run in your browser. The web version has AI translation turned on: text of three words or more that isn’t already in the dictionary is sent to a translation server, even if you haven’t pressed the AI button. Don’t paste anything private.</p><p>A copy on your computer sends nothing for translation unless you turn AI on yourself.</p></div></details>
 						<details><summary>Use it offline</summary><div><p>The development version does not work offline. Build the finished version, then open <code>http://localhost:4173</code> once while you are online:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run build
 npm.cmd run preview</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run build
@@ -144,15 +117,23 @@ npm ci</code></pre></div></div><p>To remove it, delete that folder.</p></div></d
 						<h3 class="name">Học Mây</h3>
 						<p>A place to practise English by writing down what you hear and translating sentence by sentence. To start now, <a href="https://umnuar.github.io/hoc-may/">open it on the web</a>. No account needed. Running it on your computer adds optional AI marking for writing.</p>
 						<dl class="facts"><div><dt>You need</dt><dd>Git, Node.js 24 or newer</dd></div><div><dt>Built with</dt><dd>React, TypeScript, Vite, SQLite</dd></div><div><dt>Size</dt><dd>about 12 MB before packages</dd></div><div><dt>Licence</dt><dd>ISC</dd></div></dl>
-						<h3>What it does</h3>
-						<ul class="points"><li>26 listening lessons with 110 sentences, in 13 topics from A1 to C2.</li><li>Points to the word you misheard instead of marking the whole sentence wrong.</li><li>24 writing lessons, translating one sentence at a time from Vietnamese to English.</li><li>Pick a word to hear it, see its phonetics and save it.</li></ul>
 						<h3>Set it up</h3>
+						<details><summary>First time? Get Git and Node.js</summary><div><div class="os" data-os="windows"><p class="system">Windows</p><p>Open PowerShell and paste these two commands. The first installs Git with Git Bash, the second installs Node.js.</p><div class="cmd"><pre><code>winget install -e --id Git.Git
+winget install -e --id OpenJS.NodeJS.LTS</code></pre></div><p>When they finish, close PowerShell and open it again. If you don’t have winget, download the installers from <a href="https://git-scm.com/downloads">git-scm.com</a> and <a href="https://nodejs.org">nodejs.org</a>.</p></div><div class="os" data-os="macos"><p class="system">macOS</p><p>Open Terminal and run this to install Git. Your Mac shows a dialog: choose install and wait for it to finish.</p><div class="cmd"><pre><code>xcode-select --install</code></pre></div><p>Then install Node.js with nvm, the way the Node.js site shows:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div><div class="os" data-os="linux"><p class="system">Linux</p><p>Open a terminal. On Ubuntu or Debian, install Git and curl:</p><div class="cmd"><pre><code>sudo apt update
+sudo apt install -y git curl</code></pre></div><p>On Fedora, use <code>sudo dnf install git curl</code>.</p><p>Then install Node.js with nvm, the way the Node.js site shows:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div><p>Check that it worked. Both should print a version number, and Node.js should be 24 or newer:</p><div class="cmd"><pre><code>git --version
+node --version</code></pre></div></div></details>
 						<ol class="steps">
 							<li><h4>Get the code</h4><div class="cmd"><pre><code>git clone https://github.com/Umnuar/hoc-may.git
 cd hoc-may</code></pre></div></li>
 							<li><h4>Install the packages</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm ci</code></pre></div></div></li>
 							<li><h4>Start it</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run dev</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run dev</code></pre></div></div><p>Open <code>http://localhost:5173</code>. Dictation is at <code>/exercises</code>, writing is at <code>/writing</code>. Press Ctrl C in the terminal to stop.</p></li>
 						</ol>
+						<h3>What it does</h3>
+						<ul class="points"><li>26 listening lessons with 110 sentences, in 13 topics from A1 to C2.</li><li>Points to the word you misheard instead of marking the whole sentence wrong.</li><li>24 writing lessons, translating one sentence at a time from Vietnamese to English.</li><li>Pick a word to hear it, see its phonetics and save it.</li></ul>
 						<details><summary>Dictation shortcuts</summary><div><ul class="files"><li><span>Check, next sentence</span><code>Enter</code></li><li><span>Listen again</span><code>Ctrl</code></li><li><span>Play or pause</span><code>`</code></li></ul></div></details>
 						<details><summary>Where your data goes</summary><div><p>On the web, your progress and writing stay in your browser. Clearing the site’s data deletes them, and they don’t sync to other devices.</p><p>A copy on your computer keeps writing progress in a file named <code>.hocmay-writing.sqlite</code> in your user folder. To start over, stop the program and delete that file.</p></div></details>
 						<details><summary>Mark writing with AI</summary><div><p>Without any settings, your sentence is compared with a sample answer. To have AI mark it, create a file named <code>.env.local</code> in the project folder, then start it again:</p><div class="cmd"><pre><code>WRITING_AI_URL=https://YOUR_PROVIDER/v1/chat/completions
@@ -168,14 +149,14 @@ npm ci</code></pre></div></div><p>To remove it, delete that folder.</p></div></d
 						<h3 class="name">agent-rules</h3>
 						<p>AI coding assistants sometimes add packages on their own, delete the wrong files or say they’re done without testing. agent-rules is a short file of rules the assistant reads before it starts, so it asks at the right time and reports honestly.</p>
 						<dl class="facts"><div><dt>You need</dt><dd>Claude Code, Codex CLI or Gemini CLI</dd></div><div><dt>Built with</dt><dd>Markdown, Bash</dd></div><div><dt>Size</dt><dd>about 8.5 KB per assistant</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl>
-						<h3>What it does</h3>
-						<ul class="points"><li>Before adding a package, the assistant gives its name, size and reason, then waits for your approval.</li><li>Your unfinished edits in a file are left as they are.</li><li>If a testing tool is missing, it says so instead of claiming a pass.</li><li>Small jobs like fixing a typo are simply done, with no extra steps.</li></ul>
 						<h3>Set it up</h3>
 						<ol class="steps">
-							<li><h4>Preview</h4><div class="os" data-os="windows"><p class="system">Windows</p><p>Open <b>Git Bash</b> from the Start menu and paste the command there. It doesn’t run in PowerShell.</p></div><p>This only prints the rules on screen. Nothing on your computer changes.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --print claude</code></pre></div></li>
+							<li><h4>Preview</h4><div class="os" data-os="windows"><p class="system">Windows</p><p>The commands below run in Git Bash, not in PowerShell. If you don’t have Git Bash, open PowerShell and install it:</p><div class="cmd"><pre><code>winget install -e --id Git.Git</code></pre></div><p>Then open <b>Git Bash</b> from the Start menu and paste the other commands there.</p></div><p>This only prints the rules on screen. Nothing on your computer changes.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --print claude</code></pre></div></li>
 							<li><h4>Install</h4><p>Change <code>claude</code> to <code>codex</code>, <code>gemini</code> or <code>all</code> if you use a different assistant.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></pre></div><p>Your own notes are kept. The old file is saved next to it as a <code>.bak</code> copy.</p></li>
 							<li><h4>See if it works</h4><p>Open a new session of your assistant and give it one of the <a href="../projects/agent-rules/">eight test situations</a>.</p></li>
 						</ol>
+						<h3>What it does</h3>
+						<ul class="points"><li>Before adding a package, the assistant gives its name, size and reason, then waits for your approval.</li><li>Your unfinished edits in a file are left as they are.</li><li>If a testing tool is missing, it says so instead of claiming a pass.</li><li>Small jobs like fixing a typo are simply done, with no extra steps.</li></ul>
 						<details><summary>Where the rules go</summary><div><ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul><div class="os" data-os="windows"><p class="system">Windows</p><p>The <code>~</code> is your user folder, for example <code>C:\Users\your-name</code>.</p></div><div class="os" data-os="macos"><p class="system">macOS</p><p>The <code>~</code> is your user folder. Finder hides folders that start with a dot. Press Command Shift and the full stop key to show them.</p></div><div class="os" data-os="linux"><p class="system">Linux</p><p>The <code>~</code> is your user folder, usually <code>/home/your-name</code>.</p></div></div></details>
 						<details><summary>Update and remove</summary><div><p>To update, run the install command again. To remove it, run:</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --uninstall claude</code></pre></div><p>This only removes the rules. The <code>.bak</code> copies stay until you delete them yourself.</p></div></details>
 						<details><summary>Change the rules</summary><div><p>Get the repository, edit <code>core.md</code> or a file in the <code>agents</code> folder, then install from your copy:</p><div class="cmd"><pre><code>git clone https://github.com/Umnuar/agent-rules.git
