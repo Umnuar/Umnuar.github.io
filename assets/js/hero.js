@@ -1,4 +1,4 @@
-import { byId, onLanguage, t } from './theme.js';
+import { byId, flat, onLanguage, t } from './theme.js';
 import { showDaily } from './daily.js';
 import { showToast } from './glass.js';
 import { createLens } from './lens.js';
@@ -33,8 +33,10 @@ if (lead) {
 const floor = () => (seasonNow() ? 66 : 0);
 let pictures = () => [];
 let dress = null;
-// Kính nằm trên chữ “u” của tên. Trang 404 đặt chỗ khác bằng data-rest.
-const lens = createLens(hero, { text: 'h1, .lead, .daily-label, .clock', anchor: 'h1', at: [hero.querySelector('h1').dataset.rest ?? 0.675, 0.53], solid: true, picture: () => pictures(), dress: () => dress, floor });
+// Kính nằm trên chữ “u” của tên. Trên điện thoại chữ nhỏ, kính che thì khó đọc, nên nó đậu ở chỗ trống bên phải. Trang 404 đặt chỗ khác bằng data-rest.
+const narrow = matchMedia('(max-width: 760px)');
+const spot = () => (flat.matches ? ['h1', lead ? 0.87 : 0.24, 0.5] : lead && narrow.matches ? ['.daily', 0.84, 0.36] : ['h1', hero.querySelector('h1').dataset.rest ?? 0.675, 0.53]);
+const lens = createLens(hero, { text: 'h1, .lead, .daily-label, .clock', spot, solid: true, picture: () => pictures(), dress: () => dress, floor });
 
 const clock = byId('clock');
 const updateClock = () => {

@@ -87,6 +87,6 @@ export function showDaily(lead) {
 	button.querySelector('span').textContent = t(vietnamese.toLowerCase(), meaning);
 	button.setAttribute('aria-label', t(`Nghe từ Xơ Đăng hôm nay: ${word}, nghĩa là ${vietnamese.toLowerCase()}`, `Listen to the Xơ Đăng word of the day: ${word}, meaning ${meaning}`));
 	button.addEventListener('click', () => play(`${SITE}/xodang/audio/${voice}.webm`, button));
-	lead.after(box);
+	(lead.parentNode.querySelector(':scope > .actions') ?? lead).after(box);
 	return box.querySelector('.daily-row');
 }

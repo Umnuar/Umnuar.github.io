@@ -9,10 +9,10 @@ const SAMPLES = density > 1 ? 1 : 4;
 
 // Thấu kính trôi theo con trỏ trong vùng chứa; trên màn cảm ứng thì kéo bằng ngón tay.
 // Khúc xạ tự tính (WebGL2, dự phòng canvas 2D) nên trông giống nhau ở mọi trình duyệt.
-// text: những dòng chữ kính nhìn thấy; anchor và at: chỗ kính nằm nghỉ; solid: có khối chữ 3D;
+// text: những dòng chữ kính nhìn thấy; spot(): chỗ kính nằm nghỉ, gồm [dòng làm mốc, phần bề ngang vùng chứa, phần chiều cao của dòng đó]; solid: có khối chữ 3D;
 // picture(): những hình nằm sau chữ mà kính cũng nhìn thấy; dress(): đồ cái tên đang mặc (dress.js).
 // floor(): chừa bao nhiêu px ở đáy, để kính không che chỗ tuyết đang được gạt.
-export function createLens(host, { text, anchor, at, solid = false, picture = () => [], dress = () => null, floor = () => 0 }) {
+export function createLens(host, { text, spot, solid = false, picture = () => [], dress = () => null, floor = () => 0 }) {
 	const lens = host.querySelector('.lens');
 	const flipped = Boolean(host.closest('.flip'));
 	const dark = () => isDark() !== flipped;
@@ -362,8 +362,9 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		captureScene();
 		buildLens();
 		// Chưa ai chạm vào thì kính nằm yên trên dòng chữ chính.
+		const [anchor, across, down] = spot();
 		const line = host.querySelector(anchor);
-		rest = { x: sizes.width * at[0] - sizes.lens / 2, y: line.offsetTop + line.offsetHeight * at[1] - sizes.lens / 2 };
+		rest = { x: sizes.width * across - sizes.lens / 2, y: line.offsetTop + line.offsetHeight * down - sizes.lens / 2 };
 		if (!position) lens.style.transform = `translate(${rest.x}px, ${rest.y}px)`;
 		drawLens();
 	}

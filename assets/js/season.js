@@ -1,4 +1,4 @@
-import { calm, onLanguage, onTheme, opaque, t } from './theme.js';
+import { calm, flat, onLanguage, onTheme, opaque, t } from './theme.js';
 import { make } from './art.js';
 import { gradientsFor } from './colors.js';
 import { BRANCH, drawBranch } from './branch.js';
@@ -125,11 +125,11 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 		if (!shown) moon.replaceChildren();
 		else {
 			const along = (sky.night ? sky.along : 0.3) * (look.piece ? 0.5 : 1); // không đi vào chỗ của hình lớn
-			const small = innerWidth < 760;
-			const width = Math.min(innerWidth * (small ? 0.19 : 0.11), 140) * (full ? 1.5 : 1);
+			const small = innerWidth < 760 && !flat.matches;
+			const width = Math.min(innerWidth * (small ? 0.19 : 0.11), innerHeight * 0.22, 140) * (full ? 1.5 : 1);
 			moon.style.width = `${width}px`;
 			moon.style.left = `${(small ? 0.08 + along * 0.62 : 0.06 + along * 0.78) * size.width}px`;
-			moon.style.top = `${76 + (1 - Math.sin(Math.PI * along)) * size.height * 0.1}px`;
+			moon.style.top = `${(flat.matches ? 52 : 76) + (1 - Math.sin(Math.PI * along)) * size.height * 0.1}px`;
 			moon.innerHTML = `<svg viewBox="-46.4 -46.4 92.8 92.8" fill="none">${drawMoon(full).replaceAll('ID', id)}</svg>`;
 		}
 	}
@@ -157,7 +157,7 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 		const area = host.getBoundingClientRect();
 		const box = document.querySelector('.bar')?.getBoundingClientRect();
 		pile.resize(size, box && { left: box.left - area.left, right: box.right - area.left });
-		quiet = [...host.querySelectorAll('.lead, .daily, .topline > *, .lost, h2, .offer, li')].map((element) => {
+		quiet = [...host.querySelectorAll('.lead, .actions, .daily, .topline > *, .lost, h2, .offer, li')].map((element) => {
 			const box = element.getBoundingClientRect();
 			return [box.left - area.left, box.top - area.top, box.right - area.left, box.bottom - area.top];
 		});

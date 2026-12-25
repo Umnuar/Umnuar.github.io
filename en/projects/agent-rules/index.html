@@ -62,10 +62,10 @@
 		<div class="page story">
 		<div class="topline"><a href="../../">Umnuar</a><div class="tools"><a href="../../../du-an/agent-rules/" lang="vi" hreflang="vi">Tiếng Việt</a><button type="button" class="quick" id="open-palette" hidden>Search <kbd>Ctrl K</kbd></button></div></div>
 		<main id="story">
-			<header class="opening">
+			<header class="opening beside">
 				<h1>agent-rules</h1>
 				<p class="lead">Rules for AI coding assistants: one shared core, plus a section each for Claude Code, Codex CLI and Gemini CLI.</p>
-				<div class="actions"><a class="glass pill" href="../../setup/#setup-agent-rules">Setup</a><a class="glass pill" href="https://github.com/Umnuar/agent-rules">View on GitHub</a></div>
+				<div class="actions"><a class="pill call" href="../../setup/#setup-agent-rules">Setup</a><a class="glass pill" href="https://github.com/Umnuar/agent-rules">View on GitHub</a></div>
 			</header>
 			<section class="part">
 				<h2>Why it exists</h2>
@@ -98,7 +98,7 @@
 				<h2>Install</h2>
 				<div>
 					<p>Run one command, no download needed. Change <code>claude</code> to <code>codex</code>, <code>gemini</code> or <code>all</code> if you like:</p>
-					<p><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></p>
+					<div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></pre></div>
 					<p>The rules go into the assistant’s global config file. Your own notes stay in place, and a copy of the old file is saved before any change. To remove the rules, add <code>--uninstall</code> before the assistant’s name.</p>
 					<ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul>
 				</div>
