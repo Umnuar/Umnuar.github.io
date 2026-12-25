@@ -13,6 +13,18 @@
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/" />
 	</url>
 	<url>
+		<loc>https://umnuar.github.io/gioi-thieu/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/gioi-thieu/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/introduction/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/gioi-thieu/" />
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/en/introduction/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/gioi-thieu/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/introduction/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/gioi-thieu/" />
+	</url>
+	<url>
 		<loc>https://umnuar.github.io/du-an/tu-dien-xo-dang/</loc>
 		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/tu-dien-xo-dang/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/xo-dang-dictionary/" />

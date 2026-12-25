@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Giới thiệu và cách cài · Umnuar</title>
+		<meta name="description" content="Umnuar là ai, ba dự án làm gì, và cách cài từng dự án trên máy của bạn." />
+		<meta property="og:title" content="Giới thiệu và cách cài" />
+		<meta property="og:description" content="Umnuar là ai, ba dự án làm gì, và cách cài từng dự án trên máy của bạn." />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://umnuar.github.io/gioi-thieu/" />
+		<meta property="og:site_name" content="Umnuar" />
+		<meta property="og:locale" content="vi_VN" />
+		<meta property="og:locale:alternate" content="en_US" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/share/home.jpg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Chữ Umnuar bằng kính trên nền đen" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="canonical" href="https://umnuar.github.io/gioi-thieu/" />
+		<link rel="alternate" hreflang="vi" href="https://umnuar.github.io/gioi-thieu/" />
+		<link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/introduction/" />
+		<link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/gioi-thieu/" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="../assets/images/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
+		<link rel="stylesheet" href="../assets/css/main.css" />
+		<script src="../assets/js/story.js" type="module"></script>
+	</head>
+	<body class="story">
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
+			<defs id="glass-filters"></defs>
+		</svg>
+
+		<a class="skip" href="#chuyen">Tới phần nội dung</a>
+
+		<nav class="glass bar" aria-label="Chính">
+			<span class="thumb" aria-hidden="true"></span>
+			<span class="drop" aria-hidden="true"><canvas></canvas></span>
+			<a href="../" aria-current="true">Umnuar</a>
+			<a href="../#du-an">Dự án</a>
+			<a href="../#lien-he">Liên hệ</a>
+			<button type="button" id="theme-toggle" aria-label="Đổi giao diện sáng tối" hidden>
+				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+			</button>
+		</nav>
+
+		<div class="topline"><a href="../">Umnuar</a><div class="tools"><a href="../en/introduction/" lang="en" hreflang="en">English</a><button type="button" class="quick" id="open-palette" hidden>Tìm nhanh <kbd>Ctrl K</kbd></button></div></div>
+		<main id="chuyen">
+			<header class="opening">
+				<h1>Giới thiệu</h1>
+				<p class="lead">Mình là Umnuar, đang đi học và làm web, ứng dụng full stack. Trang này nói về ba dự án của mình và cách cài từng cái.</p>
+			</header>
+			<section class="part">
+				<h2>Ba dự án</h2>
+				<div>
+					<ul class="trio"><li><a href="../du-an/tu-dien-xo-dang/">Từ Điển Xơ Đăng</a><span>Tra từ và dịch hai chiều Việt – Xơ Đăng, có giọng đọc bản địa.</span><b>Mở web là dùng được</b></li><li><a href="../du-an/hoc-may/">Học Mây</a><span>Luyện tiếng Anh bằng cách nghe chép và dịch từng câu.</span><b>Mở web là dùng được</b></li><li><a href="../du-an/agent-rules/">agent-rules</a><span>Bộ quy tắc ngắn cho trợ lý lập trình AI.</span><b>Cài bằng một lệnh</b></li></ul>
+					<p>Mình viết code cùng trợ lý AI, và agent-rules ra đời từ chính việc đó. Mã nguồn cả ba đều mở trên <a href="https://github.com/Umnuar">GitHub</a>.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Chuẩn bị</h2>
+				<div>
+					<p>Cài <a href="https://git-scm.com/downloads">Git</a> và <a href="https://nodejs.org">Node.js</a> 24 trở lên là đủ cho cả ba. Riêng agent-rules không cần Node.js.</p>
+					<p>Mở terminal rồi gõ hai lệnh này. Cả hai hiện ra số phiên bản là được:</p>
+					<div class="cmd"><pre><code>git --version
+node --version</code></pre></div>
+				</div>
+			</section>
+			<section class="part guide" id="cai-dat">
+				<div class="chooser">
+					<h2>Cài từng dự án</h2>
+					<p class="tabs"><a href="#setup-xodang">Từ Điển Xơ Đăng</a><a href="#setup-hoc-may">Học Mây</a><a href="#setup-agent-rules">agent-rules</a></p>
+				</div>
+				<div class="panels">
+					<article class="panel" id="setup-xodang">
+						<h3 class="name">Từ Điển Xơ Đăng</h3>
+						<p>Chỉ muốn tra từ thì <a href="https://umnuar.github.io/xodang/">mở từ điển trên web</a>, không cần cài gì. Phần dưới dành cho ai muốn chạy và sửa mã trên máy. Cần Git và Node.js 20 trở lên.</p>
+						<ol class="steps">
+							<li><h3>Tải mã về</h3><p>Kho nặng chừng 130 MB vì có sẵn giọng đọc.</p><div class="cmd"><pre><code>git clone --depth 1 https://github.com/Umnuar/xodang.git
+cd xodang</code></pre></div></li>
+							<li><h3>Cài các gói</h3><div class="cmd"><pre><code>npm ci</code></pre></div></li>
+							<li><h3>Chạy thử</h3><div class="cmd"><pre><code>npm run dev</code></pre></div><p>Mở <code>http://localhost:3000</code>. Tra từ, dịch tại chỗ, nghe đọc và trò chơi dùng được ngay, chưa cần cấu hình gì.</p></li>
+						</ol>
+						<details><summary>Dùng khi mất mạng</summary><div><p>Bản đang phát triển không chạy được khi mất mạng. Hãy tạo bản hoàn chỉnh rồi mở <code>http://localhost:4173</code> một lần khi còn mạng:</p><div class="cmd"><pre><code>npm run build
+npm run preview</code></pre></div></div></details>
+						<details><summary>Bật đóng góp từ và trang quản trị</summary><div><p>Hai phần này cần một dự án <a href="https://supabase.com">Supabase</a>, gói miễn phí là đủ.</p><ol><li>Trong SQL Editor của Supabase, chạy hết tệp <code>supabase/schema.sql</code>.</li><li>Tạo tài khoản ở Authentication, Users. Rồi thêm một dòng vào bảng <code>admin_users</code> với <code>user_id</code> và <code>email</code> của tài khoản đó.</li><li>Chép tệp cấu hình mẫu bằng lệnh bên dưới. Trong <code>.env</code>, điền <code>VITE_SUPABASE_URL</code> và <code>VITE_SUPABASE_ANON_KEY</code>, xóa những dòng còn chữ <code>YOUR_</code> mà bạn không dùng.</li><li>Đưa dữ liệu từ điển lên Supabase bằng lệnh thứ hai. Chỉ cần làm một lần, trên Windows thì chạy trong Git Bash.</li></ol><div class="cmd"><pre><code>cp .env.example .env</code></pre></div><div class="cmd"><pre><code>SUPABASE_URL=https://YOUR_PROJECT.supabase.co SUPABASE_SERVICE_ROLE_KEY=YOUR_KEY npm run seed:supabase</code></pre></div><p>Khóa service role có toàn quyền với dữ liệu. Chỉ dùng nó trên máy bạn, đừng đưa lên Git hay đặt vào biến bắt đầu bằng <code>VITE_</code>.</p></div></details>
+						<details><summary>Bật dịch mượt bằng AI</summary><div><p>Phần này chạy trên Cloudflare Workers, cần một tài khoản Cloudflare. Khóa Gemini không bắt buộc, thiếu nó thì dùng mô hình của Cloudflare.</p><div class="cmd"><pre><code>cd workers
+npx wrangler login
+npx wrangler deploy
+npx wrangler secret put GEMINI_API_KEY</code></pre></div><p>Chép địa chỉ Worker vừa hiện ra vào <code>VITE_AI_TRANSLATE_URL</code> trong <code>.env</code>, rồi chạy lại <code>npm run dev</code>. Nên giới hạn trang được phép gọi bằng dòng <code>ALLOWED_ORIGINS</code> trong <code>wrangler.toml</code>.</p></div></details>
+						<details><summary>Kiểm tra sau khi sửa mã</summary><div><div class="cmd"><pre><code>npm test</code></pre></div><p>Phần viết bằng Rust để nén giọng đọc có hướng dẫn riêng trong <a href="https://github.com/Umnuar/xodang#readme">README</a>.</p></div></details>
+					</article>
+					<article class="panel" id="setup-hoc-may">
+						<h3 class="name">Học Mây</h3>
+						<p>Muốn học ngay thì <a href="https://umnuar.github.io/hoc-may/">vào học trên web</a>, không cần tài khoản. Chạy trên máy thì có thêm phần chấm bài viết bằng AI. Cần Git và Node.js 24 trở lên.</p>
+						<ol class="steps">
+							<li><h3>Tải mã về</h3><div class="cmd"><pre><code>git clone https://github.com/Umnuar/hoc-may.git
+cd hoc-may</code></pre></div></li>
+							<li><h3>Cài các gói</h3><div class="cmd"><pre><code>npm ci</code></pre></div></li>
+							<li><h3>Chạy thử</h3><div class="cmd"><pre><code>npm run dev</code></pre></div><p>Mở <code>http://localhost:5173</code>. Phần nghe chép ở <code>/exercises</code>, phần viết ở <code>/writing</code>.</p></li>
+						</ol>
+						<details><summary>Chấm bài viết bằng AI</summary><div><p>Không cấu hình thì máy so câu của bạn với câu mẫu. Muốn AI chấm, tạo tệp <code>.env.local</code> trong thư mục dự án rồi chạy lại <code>npm run dev</code>:</p><div class="cmd"><pre><code>WRITING_AI_URL=https://YOUR_PROVIDER/v1/chat/completions
+WRITING_AI_MODEL=YOUR_MODEL
+WRITING_AI_KEY=YOUR_KEY</code></pre></div><p>Dùng được với dịch vụ có API kiểu Chat Completions và trả về JSON. Câu bạn viết sẽ được gửi tới dịch vụ đó và có thể tốn phí.</p></div></details>
+						<details><summary>Tiến độ được lưu ở đâu</summary><div><p>Phần nghe chép lưu trong trình duyệt. Phần viết lưu ở tệp <code>.hocmay-writing.sqlite</code> trong thư mục người dùng của bạn. Muốn học lại từ đầu thì tắt máy chủ rồi xóa tệp đó.</p></div></details>
+						<details><summary>Đăng bản của bạn lên GitHub Pages</summary><div><p>Fork kho mã, vào Settings, Pages và chọn nguồn là GitHub Actions. Mỗi lần đẩy lên nhánh <code>main</code>, trang sẽ được kiểm tra rồi đăng. Nếu đổi tên kho, sửa <code>/hoc-may/</code> trong lệnh <code>build:pages</code> ở <code>package.json</code> cho khớp.</p><p>Bản trên GitHub Pages không chấm bằng AI. Đừng mở máy chủ <code>npm run dev</code> cho người ngoài dùng, vì nó chưa có đăng nhập.</p></div></details>
+						<details><summary>Kiểm tra sau khi sửa mã</summary><div><div class="cmd"><pre><code>npm test
+npm run build</code></pre></div></div></details>
+					</article>
+					<article class="panel" id="setup-agent-rules">
+						<h3 class="name">agent-rules</h3>
+						<p>Dự án này thì phải cài mới dùng được, nhưng chỉ cần một lệnh, không cần Node.js. Trên Windows, chạy trong Git Bash.</p>
+						<ol class="steps">
+							<li><h3>Xem trước</h3><p>Lệnh này chỉ in bộ quy tắc ra màn hình, chưa sửa gì trên máy.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --print claude</code></pre></div></li>
+							<li><h3>Cài đặt</h3><p>Đổi <code>claude</code> thành <code>codex</code>, <code>gemini</code> hoặc <code>all</code> nếu bạn dùng trợ lý khác.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></pre></div><p>Ghi chú có sẵn của bạn được giữ nguyên. Tệp cũ được lưu lại một bản <code>.bak</code> ngay bên cạnh.</p></li>
+							<li><h3>Thử xem đã có tác dụng chưa</h3><p>Mở một phiên mới của trợ lý, rồi nhờ nó làm một trong <a href="../du-an/agent-rules/">tám tình huống thử</a>.</p></li>
+						</ol>
+						<details><summary>Quy tắc được ghi vào đâu</summary><div><ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul></div></details>
+						<details><summary>Cập nhật và gỡ</summary><div><p>Muốn cập nhật thì chạy lại đúng lệnh cài. Muốn gỡ thì chạy:</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --uninstall claude</code></pre></div><p>Lệnh gỡ chỉ xóa phần quy tắc. Các bản <code>.bak</code> vẫn còn cho tới khi bạn tự xóa.</p></div></details>
+						<details><summary>Tự sửa quy tắc</summary><div><p>Tải kho về, sửa <code>core.md</code> hoặc tệp trong thư mục <code>agents</code>, rồi cài từ bản của bạn:</p><div class="cmd"><pre><code>git clone https://github.com/Umnuar/agent-rules.git
+cd agent-rules</code></pre></div><div class="cmd"><pre><code>./install.sh claude</code></pre></div></div></details>
+						<details><summary>Chặn hẳn lệnh nguy hiểm</summary><div><p>Quy tắc chỉ là lời dặn, trợ lý vẫn có thể bỏ sót. <a href="https://github.com/Umnuar/agent-rules/blob/main/README.vi.md">README</a> có mẫu cấu hình để công cụ luôn hỏi bạn trước khi chạy <code>git push</code> hay <code>git reset --hard</code>.</p></div></details>
+					</article>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Khi gặp lỗi</h2>
+				<div>
+					<details><summary>Máy báo không tìm thấy lệnh git, node hoặc npm</summary><div><p>Máy chưa cài, hoặc terminal đã mở từ trước khi cài. Đóng terminal, mở lại rồi thử lần nữa.</p></div></details>
+					<details><summary>PowerShell không cho chạy npm</summary><div><p>Nếu lỗi nhắc tới <code>npm.ps1</code>, gõ <code>npm.cmd</code> thay cho <code>npm</code>, hoặc dùng Git Bash.</p></div></details>
+					<details><summary>Học Mây báo thiếu node:sqlite</summary><div><p>Node.js trên máy quá cũ. Cài bản 24 trở lên rồi chạy lại từ <code>npm ci</code>.</p></div></details>
+					<details><summary>Mở địa chỉ localhost không thấy gì</summary><div><p>Có thể cổng đó đang có chương trình khác dùng, nên trang đã chuyển sang cổng kế tiếp. Xem địa chỉ ở dòng <code>Local</code> trong terminal, và đừng đóng terminal khi đang dùng.</p></div></details>
+					<details><summary>agent-rules dừng lại vì có bộ quy tắc cũ</summary><div><p>Bạn từng chép tay bản cũ và đã sửa nó, nên lệnh cài không dám ghi đè. Mở tệp mà lệnh vừa nêu tên, xóa phần quy tắc cũ, giữ ghi chú của bạn rồi chạy lại.</p></div></details>
+					<p>Vẫn chưa được thì <a href="https://m.me/Umnuar">nhắn mình qua Messenger</a>, kèm ảnh chụp dòng báo lỗi.</p>
+				</div>
+			</section>
+		</main>
+		<footer class="flip next">
+			<p class="soft">Đọc thêm</p>
+			<h2><a href="../du-an/tu-dien-xo-dang/">Chuyện làm Từ Điển Xơ Đăng</a></h2>
+		</footer>
+	</body>
+</html>
