@@ -17,14 +17,15 @@ export async function copyEmail() {
 
 // Bảng lệnh: Ctrl K (hoặc ⌘ K) rồi gõ vài chữ, có dấu hay không đều được.
 const go = (path) => () => follow(new URL(path, home));
+// Trang đang mở. Trang 404 đứng riêng, không có .page.
+const here = () => document.querySelector('.page:not(.away, .leaving)') ?? document;
 // Trang trí theo mùa chỉ có ở những trang có phần đầu trang lớn.
-const HERE = ':not(.away, .leaving) > ';
 let seasonal = null;
 const changeSeason = () => showToast(t('Đang xem ', 'Now showing ') + nextSeason(), true);
 const changeFeast = () => showToast(t('Đang xem ', 'Now showing ') + nextFeast(), true);
 const changeHour = () => showToast(t('Đang xem ', 'Now showing ') + nextHour(), true);
 const switchSeason = () => showToast(toggleSeason() ? t('Đã bật trang trí theo mùa', 'Seasonal decorations are on') : t('Đã tắt trang trí theo mùa', 'Seasonal decorations are off'), true);
-const switchLanguage = () => document.querySelector(`${HERE}.topline .tools [hreflang], ${HERE}.hero .tools [hreflang]`).click();
+const switchLanguage = () => here().querySelector('.tools [hreflang]').click();
 const commands = () => (english
 	? [
 			['Back to top', 'Home', go('./#top'), 'umnuar'],
@@ -90,7 +91,7 @@ let picked = 0;
 
 let COMMANDS = [];
 function fill() {
-	seasonal = document.querySelector(`${HERE}.hero`);
+	seasonal = here().querySelector('.hero');
 	list.replaceChildren();
 	COMMANDS = commands();
 	COMMANDS.forEach((command, index) => {

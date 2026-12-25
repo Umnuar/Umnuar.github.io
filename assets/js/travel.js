@@ -1,6 +1,7 @@
 import { addView, bring, detach, fetchPage, langAt, pair, pathOf, showShared, translate, viewAt, views } from './language.js';
 import { busy, calm, hurry, onPage, onShow, root, setLanguage, wave } from './theme.js';
 import { say } from './glass.js';
+import { showing, swell } from './swell.js';
 
 // Đi giữa các trang và đổi tiếng mà không tải lại: thanh điều hướng luôn là một, nên giọt kính chạy trọn đường.
 // Trang vừa rời được giữ lại phía trên màn hình, quay về là có ngay. Không tải được thì mở như liên kết thường.
@@ -39,83 +40,31 @@ const fetchView = (path) => {
 };
 const late = () => new Promise((_, fail) => setTimeout(fail, WAIT));
 
-// Ảnh dự án có ở cả hai trang thì chính ảnh đó bay sang chỗ mới.
-const TWINS = [['#xodang .frame', '.frame-xodang'], ['#hoc-may .frame', '.frame-hoc-may']];
-const twin = (page) => TWINS.map((pick) => page.querySelector(pick.join()));
-const onScreen = ({ top, bottom }) => bottom > 0 && top < innerHeight;
-function fly(pictures, boxes) {
-	pictures.forEach((picture, index) => {
-		const from = boxes[index];
-		const to = picture?.getBoundingClientRect();
-		if (!from || !to || !onScreen(from) || !onScreen(to)) return;
-		picture.animate(
-			[
-				{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`, zIndex: 2, position: 'relative' },
-				{ transformOrigin: '0 0', transform: 'none', zIndex: 2, position: 'relative' }
-			],
-			{ duration: 850, easing: 'cubic-bezier(0.45, 0, 0.15, 1)' }
-		);
-	});
-}
-
-// Bấm dồn thì nhiều trang cùng đang tan. Trang trên cùng đứng đầu danh sách; phần hiện của mỗi trang trên màn hình
-// được giữ nguyên lúc đổi thứ tự, nên quay lại giữa chừng cũng không chớp.
-let fading = [];
-// Tan chậm để mắt kịp quen: có khi đang ở phần nền đen mà trang mới nền trắng.
-const FADE = { duration: 850, easing: 'cubic-bezier(0.45, 0, 0.4, 1)' };
-function crossfade(old, view) {
-	let left = 1;
-	const layers = [...fading, old].map((one) => {
-		const opacity = one === old ? 1 : Number(getComputedStyle(one.page).opacity);
-		const share = left * opacity;
-		left -= share;
-		return { one, share };
-	});
-	left = 1;
-	fading = [];
-	for (const { one, share } of layers) {
-		one.fade?.cancel();
-		one.fade = null;
-		if (one === view) continue;
-		const from = left > 0.001 ? Math.min(1, share / left) : 0;
-		left -= share;
-		if (calm.matches || from < 0.02) {
-			park(one);
-			continue;
-		}
-		fading.push(one);
-		one.page.style.zIndex = 9 - Math.min(8, fading.length);
-		one.fade = one.page.animate({ opacity: [from, 0] }, FADE);
-		one.fade.finished.then(() => {
-			fading = fading.filter((other) => other !== one);
-			park(one);
-		}, () => {});
-	}
-}
-function park({ page }) {
-	page.classList.replace('leaving', 'away');
-	page.style.top = page.style.zIndex = '';
-}
-
-function land(hash, spot) {
+// Trang còn đang hiện dở thì đi tiếp từ chỗ nó đang đứng, như khi bấm mục trong trang; không thì tới thẳng nơi.
+function land(hash, spot, behavior = 'instant') {
 	const target = !spot && hash && document.getElementById(decodeURIComponent(hash.slice(1)));
-	if (target) target.scrollIntoView({ behavior: 'instant' });
-	else scrollTo({ top: spot ?? 0, behavior: 'instant' });
+	if (target) target.scrollIntoView({ behavior });
+	else scrollTo({ top: spot ?? 0, behavior });
 }
-function show(view, lang, url, back) {
+// Sóng lan từ nút vừa bấm. Không có nút (bảng lệnh, nút Back) thì từ mục của trang ấy trên thanh.
+function origin(link) {
+	const box = link?.getBoundingClientRect();
+	return box?.width && box.bottom > 0 && box.top < innerHeight ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
+}
+function show(view, lang, url, back, link) {
 	const old = current;
 	const { hash } = new URL(url, location.href);
 	const top = -scrollY;
-	const boxes = twin(old.page).map((picture) => picture?.getBoundingClientRect());
+	const from = origin(link);
+	const stood = showing(view) ? -parseFloat(view.page.style.top) : null;
 	if (!back) enter(url);
 	detach(old);
 	detach(view);
 	const known = view.page.ownerDocument === document; // trang vừa tải về còn nằm trong tài liệu riêng
 	old.page.style.top = `${top}px`;
 	old.page.classList.add('leaving');
-	crossfade(old, view);
 	view.page.classList.remove('leaving', 'away');
-	view.page.style.top = view.page.style.zIndex = '';
+	view.page.style.top = '';
 	if (!known) old.page.after(view.page);
 	current = view;
 	if (view.changes) bring(view, lang);
@@ -125,27 +74,43 @@ function show(view, lang, url, back) {
 	if (turned) setLanguage.tell();
 	const spot = back ? spots.get(here) : undefined;
 	if (!known) onPage.tell(view.page);
-	land(hash, spot);
+	if (stood !== null) scrollTo({ top: stood, behavior: 'instant' });
+	land(hash, spot, stood === null || calm.matches ? 'instant' : 'smooth');
 	// Trang cài đặt tự mở đúng dự án theo địa chỉ.
 	if (known && hash && spot === undefined) dispatchEvent(new HashChangeEvent('hashchange'));
 	onShow.tell(view.shared[lang].marked);
 	say(document.title);
-
-	if (!calm.matches) fly(twin(view.page), boxes);
+	swell(old, view, from ?? origin(document.querySelector('.bar [aria-current]')) ?? { x: innerWidth / 2, y: innerHeight });
 	if (view.page.querySelector('.hero')) startHome(view, hash, spot);
 }
-// Phần đầu trang 3D, dùng thử và cuối trang chỉ cần khi mở trang chủ. Đợi giọt kính trên thanh chạy xong rồi mới dựng, để không giật.
+// Phần đầu trang 3D, dùng thử và cuối trang chỉ có ở trang chủ. Đang đọc trang khác thì dựng sẵn nó phía ngoài màn hình,
+// để lúc mở ra là đủ mọi thứ, không có gì hiện muộn rồi đẩy nội dung nhảy chỗ.
 let homeReady = Boolean(document.querySelector('.hero'));
+let building = null;
 let homeTimer = 0;
+const build = () => (building ??= import('./main.js').then(() => (homeReady = true)));
+async function warm() {
+	if (homeReady || building) return;
+	const view = await fetchView(root.lang === 'en' ? '/en/' : '/');
+	if (view.page.ownerDocument !== document) {
+		detach(view);
+		view.page.classList.add('away');
+		current.page.after(view.page);
+		onPage.tell(view.page);
+	}
+	await build();
+}
+// Bấm về trang chủ trước khi kịp dựng sẵn: đợi giọt kính trên thanh chạy xong rồi mới dựng, để không giật.
 async function startHome(view, hash, spot) {
 	if (homeReady) return;
 	const landed = scrollY;
-	clearTimeout(homeTimer);
-	await new Promise((done) => (homeTimer = setTimeout(done, calm.matches ? 0 : 950)));
-	// Chỉ ghé qua rồi đi ngay thì để lần sau.
-	if (current !== view || homeReady) return;
-	homeReady = true;
-	await import('./main.js');
+	if (!building) {
+		clearTimeout(homeTimer);
+		await new Promise((done) => (homeTimer = setTimeout(done, calm.matches ? 0 : 950)));
+		// Chỉ ghé qua rồi đi ngay thì để lần sau.
+		if (current !== view || homeReady) return;
+	}
+	await build();
 	if (current === view && Math.abs(scrollY - landed) < 2) land(hash, spot);
 }
 
@@ -161,10 +126,11 @@ async function visit(url, back = false, link = null) {
 	const loading = prepare(path);
 	// Chỉ việc tải trang mới bị giới hạn thời gian, đợi sóng chạy nốt thì không tính.
 	const { view, lang } = await (back ? loading : Promise.race([loading, late()]));
+	if (building && !homeReady && view.page.querySelector('.hero')) await Promise.race([building, new Promise((done) => setTimeout(done, 400))]);
 	while (busy()) await hurry();
 	// Trong lúc đợi mà trang vừa đổi tiếng thì đường dẫn của nút đã bấm cũng đổi theo.
 	if (turn === latest && link?.isConnected && link.href !== String(url)) return follow(link.href, link);
-	if (turn === latest && view !== current) show(view, lang, url, back);
+	if (turn === latest && view !== current) show(view, lang, url, back, link);
 }
 const plainly = (url) => location.assign(url);
 // Mở một địa chỉ: trang của mình thì đổi tại chỗ, nơi khác thì đi như thường.
@@ -266,7 +232,9 @@ if (current) {
 	};
 	const early = () => setTimeout(() => {
 		ready(current.link);
-		if (!navigator.connection?.saveData) document.querySelectorAll('.bar > a').forEach(ready);
+		if (navigator.connection?.saveData) return;
+		document.querySelectorAll('.bar > a').forEach(ready);
+		setTimeout(() => warm().catch(() => {}), 700);
 	}, 300);
 	document.readyState === 'complete' ? early() : addEventListener('load', early, { once: true });
 	for (const type of ['pointerover', 'focusin']) document.addEventListener(type, ({ target }) => {

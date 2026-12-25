@@ -79,7 +79,7 @@ assets/css/         một tệp CSS dùng chung
 assets/js/
   lens, glass       thấu kính và thanh kính (WebGL2)
   theme, language   sáng tối, đổi tiếng ngay trên trang và sóng kính
-  travel            đi giữa các trang không tải lại, giữ nguyên thanh điều hướng
+  travel, swell     đi giữa các trang không tải lại, trang mới lan ra trong vòng sóng kính
   letters, sky      khối chữ 3D và ánh sáng theo giờ
   calendar, lunar   ngày lễ và âm lịch Việt Nam
   season, looks     trang trí từng mùa, từng ngày lễ

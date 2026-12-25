@@ -37,10 +37,14 @@ img { display: block; width: 100%; height: auto; }
 .skip { position: fixed; left: 16px; top: 16px; z-index: 20; padding: 10px 16px; background: var(--ink); color: var(--bg); }
 .skip:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 
-/* Sang trang khác không tải lại (travel.js): trang cũ mờ dần ở trên, rồi đợi sẵn phía ngoài mép trên màn hình. */
-.page.leaving, .page.away { position: fixed; left: 0; right: 0; pointer-events: none; }
-.page.leaving { z-index: 1; }
-.page.away { bottom: 300vh; visibility: hidden; }
+/* Sang trang khác không tải lại (travel.js, swell.js): các trang đang hiện xếp chồng, trang mới lan ra trong vòng sóng; trang khuất hẳn thì đợi sẵn phía ngoài mép trên màn hình. */
+@property --down { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.page.stacked { position: relative; min-height: 100vh; background: var(--bg); }
+.page.spreading { clip-path: circle(var(--sweep) at var(--sweep-x) var(--down)); } /* --down: tâm sóng cách mép trên của trang bao nhiêu */
+.page.leaving, .page.away { position: fixed; left: 0; right: 0; }
+.page.away { position: fixed; left: 0; right: 0; pointer-events: none; }
+.page.leaving { z-index: 1; min-height: 100vh; background: var(--bg); } /* có nền riêng thì cả nền cũ cũng tan dần, không tắt phụt */
+.page.away { bottom: 300vh; visibility: hidden; pointer-events: none; }
 
 /* Kính. Mức nền: làm mờ. main.js thêm khúc xạ (--refract) trên trình duyệt nhân Chromium. */
 .glass {
@@ -141,7 +145,7 @@ img { display: block; width: 100%; height: auto; }
 
 /* Sóng kính khi đổi sáng tối và đổi tiếng. theme.js cho --sweep (bán kính) chạy từ nút ra hết màn hình. */
 @property --sweep { syntax: '<length>'; inherits: false; initial-value: 0px; }
-.sweep { position: fixed; inset: 0; pointer-events: none; }
+.sweep, .swell { position: fixed; inset: 0; pointer-events: none; }
 .sweeping { view-transition-name: root; }
 .sweeping .sweep { view-transition-name: sweep; }
 .sweeping::view-transition-image-pair(root) { isolation: auto; }
@@ -150,7 +154,8 @@ img { display: block; width: 100%; height: auto; }
 .sweeping::view-transition-new(root) { clip-path: circle(var(--sweep) at var(--sweep-x) var(--sweep-y)); }
 /* Bấm dồn dập vẫn tới được nút, sóng mới thay sóng cũ. */
 .sweeping::view-transition { pointer-events: none; }
-.sweeping::view-transition-group(sweep) { z-index: 1;
+.sweeping::view-transition-group(sweep) { z-index: 1; }
+.swell, .sweeping::view-transition-group(sweep) {
 	background: radial-gradient(circle at var(--sweep-x) var(--sweep-y),
 		transparent calc(var(--sweep) - 56px), rgb(255 255 255 / 0.22) calc(var(--sweep) - 10px),
 		rgb(255 240 0 / 0.85) calc(var(--sweep) - 5px), rgb(255 40 40 / 0.85) calc(var(--sweep) - 3px), #fff calc(var(--sweep) - 1px) calc(var(--sweep) + 1px),
@@ -166,6 +171,7 @@ img { display: block; width: 100%; height: auto; }
 .apart::view-transition-old(bar) { mask: radial-gradient(circle at var(--bar-x) var(--bar-y), transparent var(--sweep), #000 calc(var(--sweep) + 1px)); }
 .apart.caught .bar > .pane { -webkit-backdrop-filter: none; backdrop-filter: none; } /* chụp xong thì mặt kính là việc của lớp riêng. Trước và sau đó hai loại chữ chồng lên nhau, để không có khung hình nào trống chữ. */
 .sweeping.frosted::view-transition-group(sweep) { backdrop-filter: blur(7px); }
+.swell.frosted { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
 
 @media (pointer: coarse) { kbd { display: none; } }
 

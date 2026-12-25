@@ -109,11 +109,15 @@ bar.append(inkLayer);
 let groundFrame = 0;
 const ground = { over: null, under: null, dark: [false, false], cut: 0, shown: '' }; // thứ nằm dưới mép trên và mép dưới, sáng tối ở nửa trên và nửa dưới, đường ranh cách mép trên thanh bao nhiêu
 const isLight = (element) => !element.closest('.terminal') && (Boolean(element.closest('.frame')) || isDark() === Boolean(element.closest('.flip')));
-const behindBar = (y) => document.elementsFromPoint(innerWidth / 2, y).find((element) => !bar.contains(element) && !element.closest('.lens'));
+const behindBar = (x, y) => document.elementsFromPoint(x, y).find((element) => !bar.contains(element) && !element.closest('.lens'));
 function readGround() {
 	groundFrame = 0;
-	const { top, height } = bar.getBoundingClientRect();
-	const [over, under] = [behindBar(top + 1), behindBar(top + height - 1)];
+	const { left, top, height } = bar.getBoundingClientRect();
+	// Sóng chuyển trang đang chạy ngang qua thanh: xem ở đúng chỗ giọt kính, từng khung hình một.
+	const passing = document.querySelector('.page.leaving');
+	const x = passing && dropFrame ? left + centre.x : innerWidth / 2;
+	if (passing) queueGround();
+	const [over, under] = [behindBar(x, top + 1), behindBar(x, top + height - 1)];
 	// Đang chuyển trang thì ảnh chụp che hết mọi thứ, giữ như cũ rồi xem lại sau.
 	if (!over || !under || over === root || under === root) return void setTimeout(queueGround, 200);
 	const dark = [!isLight(over), !isLight(under)];
@@ -122,7 +126,7 @@ function readGround() {
 		let low = 1;
 		while (cut - low > 0.6) {
 			const middle = (low + cut) / 2;
-			const element = behindBar(top + middle);
+			const element = behindBar(x, top + middle);
 			if (element && !isLight(element) === dark[0]) low = middle;
 			else cut = middle;
 		}
