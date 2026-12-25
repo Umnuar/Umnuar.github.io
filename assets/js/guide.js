@@ -57,10 +57,21 @@ if (guide) {
 	};
 	if (!follow()) open(tabs[0]);
 	else {
-		// Trình duyệt tự cuộn tới hướng dẫn, khuất mất hàng thẻ phía trên, nên cuộn lại sau nó.
-		const settle = () => setTimeout(() => guide.scrollIntoView({ behavior: 'instant' }));
-		if (document.readyState === 'complete') settle();
-		else addEventListener('load', settle, { once: true });
+		// Trình duyệt tự cuộn tới hướng dẫn, khuất mất hàng thẻ phía trên, rồi phông chữ tải xong lại đẩy trang lệch đi.
+		// Giữ phần này ở đầu màn hình cho tới khi trang yên, hoặc người xem bắt đầu tự cuộn.
+		const stay = () => guide.scrollIntoView({ behavior: 'instant' });
+		const watch = new ResizeObserver(stay);
+		const stop = () => {
+			watch.disconnect();
+			removeEventListener('scroll', stay);
+			for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) removeEventListener(type, stop);
+		};
+		watch.observe(document.body);
+		addEventListener('scroll', stay, { passive: true });
+		for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, stop, { passive: true });
+		const calmDown = () => document.fonts.ready.then(() => setTimeout(stop, 400));
+		if (document.readyState === 'complete') calmDown();
+		else addEventListener('load', calmDown, { once: true });
 	}
 	addEventListener('hashchange', () => follow() && guide.scrollIntoView());
 }
