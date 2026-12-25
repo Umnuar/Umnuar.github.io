@@ -53,7 +53,7 @@ function fly(pictures, boxes) {
 				{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`, zIndex: 2, position: 'relative' },
 				{ transformOrigin: '0 0', transform: 'none', zIndex: 2, position: 'relative' }
 			],
-			{ duration: 500, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' }
+			{ duration: 850, easing: 'cubic-bezier(0.45, 0, 0.15, 1)' }
 		);
 	});
 }
@@ -97,9 +97,10 @@ function show(view, lang, url, back) {
 		old.page.classList.replace('leaving', 'away');
 		old.page.style.top = '';
 	};
+	// Tan chậm để mắt kịp quen: có khi đang ở phần nền đen mà trang mới nền trắng.
 	if (calm.matches) away();
 	else {
-		old.fade = old.page.animate({ opacity: [1, 0] }, { duration: 280, easing: 'ease-out' });
+		old.fade = old.page.animate({ opacity: [1, 0] }, { duration: 850, easing: 'cubic-bezier(0.45, 0, 0.4, 1)' });
 		old.fade.finished.then(away, () => {});
 		fly(twin(view.page), boxes);
 	}
@@ -108,7 +109,7 @@ function show(view, lang, url, back) {
 // Phần đầu trang 3D, dùng thử và cuối trang chỉ cần khi mở trang chủ. Đợi giọt kính trên thanh chạy xong rồi mới dựng, để không giật.
 async function startHome(hash, spot) {
 	const landed = scrollY;
-	await new Promise((done) => setTimeout(done, calm.matches ? 0 : 700));
+	await new Promise((done) => setTimeout(done, calm.matches ? 0 : 950));
 	await import('./main.js');
 	if (Math.abs(scrollY - landed) < 2) land(hash, spot);
 }

@@ -136,7 +136,10 @@ function setGround(dark, cut, height) {
 	Object.assign(ground, { dark, cut, shown: now });
 	bar.dataset.ground = dark[cut > height / 2 ? 0 : 1] ? 'dark' : 'light';
 	bar.style.setProperty('--cut', `${cut.toFixed(1)}px`);
-	['over', 'under'].forEach((half, index) => bar.style.setProperty(`--ink-${half}`, dark[index] ? '#fff' : '#000'));
+	['over', 'under'].forEach((half, index) => {
+		bar.style.setProperty(`--ink-${half}`, dark[index] ? '#fff' : '#000');
+		bar.style.setProperty(`--paper-${half}`, dark[index] ? 'rgb(8 8 8 / 0.88)' : 'rgb(255 255 255 / 0.88)');
+	});
 	if (bar.classList.contains('flowing')) drawDrop();
 }
 const queueGround = () => {
@@ -441,7 +444,10 @@ onTheme(() => {
 	// Đổi sáng tối thì thứ nằm dưới thanh vẫn vậy, chỉ đổi màu. Tính ngay để ảnh chụp trang mới có chữ đúng màu.
 	if (ground.over) setGround([!isLight(ground.over), !isLight(ground.under)], ground.cut, bar.offsetHeight);
 	queueGround();
-	refreshBar();
+	// Chữ không đổi chỗ, khuôn đã có sẵn cho cả hai màu nên không phải làm lại.
+	if (!dropFrame) return;
+	stopDrop();
+	placeThumb();
 });
 opaque.addEventListener('change', refreshBar);
 queueGround();
