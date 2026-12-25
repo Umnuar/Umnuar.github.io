@@ -5,6 +5,7 @@
 	--soft: light-dark(#595959, #a6a6a6);
 	--line: light-dark(#d9d9d9, #2e2e2e);
 	--faint: light-dark(#c9c9c9, #3d3d3d);
+	--tray: light-dark(#e9e9ec, #1d1d20);
 	--tint: light-dark(rgb(255 255 255 / 0.62), rgb(0 0 0 / 0.6));
 	/* Lò xo hơi quá đà rồi dừng, cho cảm giác gel. */
 	--spring: linear(0, 0.18 7%, 0.62 18%, 0.94 28%, 1.07 38%, 1.09 45%, 1.04 58%, 0.995 72%, 1);
@@ -19,6 +20,7 @@
 	--soft: light-dark(#a6a6a6, #595959);
 	--line: light-dark(#2e2e2e, #d9d9d9);
 	--faint: light-dark(#3d3d3d, #c9c9c9);
+	--tray: light-dark(#1d1d20, #e9e9ec);
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
@@ -216,6 +218,14 @@ kbd { padding: 2px 8px; border: 1px solid var(--line); border-radius: 7px; color
 		radial-gradient(circle at calc(100% - var(--lx, 32%)) calc(112% - var(--ly, 22%)), rgb(255 255 255 / calc(0.36 + var(--press, 0) * 0.3)), rgb(255 255 255 / 0.1) 16%, transparent 34%); box-shadow: inset 2px 2px 2px -0.5px rgb(255 255 255 / 0.95), inset -2px -2px 2px -0.5px rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(128 128 128 / 0.4), inset 0 -14px 34px -10px rgb(128 128 128 / 0.45); }
 .lens:active { cursor: grabbing; }
 
+.hero > .actions { position: relative; z-index: 1; margin-top: 26px; }
+@media (min-width: 961px) {
+	/* Hai nút và từ hôm nay cùng một hàng. */
+	.hero { grid-template-columns: auto 1fr; column-gap: clamp(28px, 4vw, 64px); }
+	.hero > :is(.topline, h1, .lead, .lost) { grid-column: 1 / -1; }
+	.hero > .actions { align-self: end; }
+}
+
 /* Mỗi ngày một từ Xơ Đăng (daily.js) */
 .daily { position: relative; margin-top: 26px; }
 .daily-label { margin-bottom: 8px; }
@@ -266,7 +276,9 @@ footer:has(.finale) { position: relative; overflow: clip; }
 .shot { position: relative; margin-top: 28px; }
 /* Chỉ lấy phần trên của ảnh cho gọn trong khoảng một màn hình. */
 .shot img { aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 0; }
-.frame { display: block; overflow: hidden; border-radius: clamp(14px, 2vw, 28px); outline: 1px solid var(--line); outline-offset: -1px; }
+/* Ảnh chụp ứng dụng đặt trên một tấm nền, để giao diện trong ảnh không lẫn với giao diện của trang. */
+.frame, .cover, .story figure { display: block; overflow: hidden; margin: 0; padding: var(--mat) var(--mat) 0; border-radius: clamp(14px, 2vw, 28px); background: var(--tray); --mat: clamp(14px, 2vw, 30px); }
+.frame img, .cover img, .story figure img { border-radius: clamp(8px, 1vw, 14px) clamp(8px, 1vw, 14px) 0 0; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 14px 40px rgb(0 0 0 / 0.14); }
 .shot-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 @media (max-width: 1240px) { .shot-actions .pill { padding: 0 18px; } }
 .flip .shot-actions .glass { --tint: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.62)); }
@@ -279,7 +291,7 @@ footer:has(.finale) { position: relative; overflow: clip; }
 .project:has(.trim) { overflow-x: clip; }
 .trim { position: absolute; inset: 0; pointer-events: none; }
 .shot > .trim { z-index: 1; }
-.shot:has(> .trim > svg) { margin-top: 96px; }
+.shot:has(> .trim > svg) { margin-top: 64px; }
 .trim .piece { position: absolute; top: 0; width: clamp(76px, 9vw, 124px); aspect-ratio: 1; translate: -50% -50%; overflow: visible; }
 .trim .drifts { position: absolute; left: 0; top: -22px; width: 100%; height: 44px; overflow: visible; }
 /* Chữ đậm dần theo tay cuộn. */
@@ -367,9 +379,9 @@ mark { background: none; color: inherit; text-decoration: underline; text-decora
 /* Trang kể chuyện */
 .story > .topline { padding: 16px var(--gutter); font-weight: 600; }
 .story main { padding: 0 var(--gutter); }
-.cover, .story figure { overflow: hidden; margin: 0; border-radius: clamp(14px, 2vw, 28px); outline: 1px solid var(--line); outline-offset: -1px; }
+.cover, .story figure { --mat: clamp(18px, 4vw, 56px); }
 .cover picture { display: block; }
-.cover img { height: min(54svh, 62.5vw); object-fit: cover; object-position: 50% 0; }
+.cover img { height: min(48svh, 56vw); object-fit: cover; object-position: 50% 0; }
 .opening { padding: clamp(36px, 4.4vw, 72px) 0 clamp(40px, 5vw, 72px); }
 .opening h1 { margin-left: -0.04em; font-size: clamp(3rem, 11.4vw, 11.5rem); font-weight: 600; letter-spacing: -0.055em; line-height: 0.98; text-wrap: balance; }
 .opening .lead { margin-top: 28px; max-width: 34ch; }
@@ -530,9 +542,9 @@ details > div { display: grid; gap: 0.9em; padding-bottom: 26px; }
 /* Liên hệ */
 footer { padding: clamp(64px, 9vw, 144px) var(--gutter) 128px; background: var(--bg); color: var(--ink); }
 .finale { position: relative; }
-.finale h2 { font-size: clamp(1.7rem, 3vw, 2.9rem); }
+.finale h2 { max-width: 11ch; font-size: clamp(2.5rem, 6.2vw, 6.2rem); letter-spacing: -0.05em; line-height: 1.02; }
 .offer { max-width: 46ch; margin-top: 14px; font-size: 1.15rem; }
-.email { margin: clamp(20px, 3vw, 44px) 0 0 -0.04em; font-size: 8.9vw; font-weight: 600; letter-spacing: -0.05em; line-height: 1.06; }
+.email { font-size: clamp(1.1rem, min(5vw, 0.7rem + 1.1vw), 1.7rem); font-weight: 600; letter-spacing: -0.02em; }
 footer .branch { bottom: auto; top: 0; width: min(38vw, 620px); }
 footer .whole { top: clamp(24px, 3vw, 48px); right: calc(var(--gutter) + 2vw); width: min(19vw, 280px); }
 /* Kính không được chắn đường bấm vào email. */
@@ -548,23 +560,32 @@ footer .whole { top: clamp(24px, 3vw, 48px); right: calc(var(--gutter) + 2vw); w
 .prices li > :nth-child(even) { text-align: right; white-space: nowrap; }
 .finale .actions { position: relative; z-index: 1; margin: 24px 0 clamp(32px, 3.4vw, 52px); }
 .call { background: var(--ink); color: var(--bg); border-radius: 999px; }
+/* Màn rộng: lời mời và cách liên hệ bên trái, bảng giá bên phải. */
+@media (min-width: 961px) {
+	.finale { display: grid; grid-template: auto auto auto auto 1fr / minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(40px, 7vw, 120px); }
+	.finale h2 { grid-column: 1 / -1; margin-bottom: clamp(28px, 4vw, 60px); }
+	.finale > :is(.offer, .actions, .email) { grid-column: 1; margin-top: 0; }
+	.finale > .actions { margin: 28px 0 22px; }
+	.finale > .prices { grid-area: 2 / 2 / span 3; max-width: none; margin-top: 0; }
+	.finale > .prices + .offer { grid-area: 5 / 2; margin-top: 20px; max-width: 60ch; }
+}
 footer > ul { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: clamp(40px, 6vw, 88px); padding-top: 12px; border-top: 1px solid var(--line); }
 footer > ul > li > * { display: flex; align-items: center; min-height: 44px; }
 footer > ul > li > *:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
 @media (max-width: 760px) {
 	/* Cành cây, tên và lời giới thiệu đi liền thành một cụm giữa màn hình. --air: khoảng trống còn lại ở mỗi phía. */
-	.hero { --air: max(0px, (100svh - 60.6vw - 364px) / 2); grid-template-rows: auto auto auto; align-content: start; padding: 16px var(--gutter) 100px; }
+	.hero { --air: max(0px, (100svh - 60.6vw - 416px) / 2); grid-template-rows: auto auto auto; align-content: start; padding: 16px var(--gutter) 100px; }
 	.hero h1 { margin-top: calc(33vw + var(--air)); font-size: 27.6vw; }
 	.hero .lead { margin-top: 16px; }
 	.hero:has(.lost) { --air: 0px; }
-	.daily { margin-top: 20px; }
+	.hero > .actions, .daily { margin-top: 20px; }
 	.branch { bottom: auto; top: calc(54px + var(--air, 0px) * 0.35); width: 88vw; }
 	.whole { right: 7vw; width: 40vw; }
 	.lens { width: 24vw; }
 	.project { padding-block: 40px; }
 	.info { grid-template-columns: minmax(0, 1fr); }
-	.shot:has(> .trim > svg) { margin-top: 64px; }
+	.shot:has(> .trim > svg) { margin-top: 48px; }
 	.trim .piece { width: 84px; }
 	.shot img { aspect-ratio: 4 / 5; }
 	/* Mã nguồn có trong trang chuyện. */
@@ -577,7 +598,7 @@ footer > ul > li > *:hover { text-decoration: underline; text-underline-offset: 
 	.answer { min-height: 9em; padding-top: 0; }
 	#try-listen .answer { min-height: 6em; }
 	.cover img { height: 34svh; }
-	/* Kính đậu cạnh dòng dưới của email, không che chữ. */
+	/* Kính đậu cạnh nút nhắn tin, không che chữ. */
 	.finale { padding-bottom: 56px; }
 	.finale .lens { width: 20vw; }
 	footer { padding-top: 56px; }
@@ -589,14 +610,15 @@ footer > ul > li > *:hover { text-decoration: underline; text-underline-offset: 
 	.bar { font-size: clamp(15px, 4.6vw, 17px); }
 	.bar > * { padding: 0 clamp(5px, 5.6vw - 13px, 13px); }
 	.pill { padding: 0 20px; }
-	.shot-actions { gap: 8px; }
-	.shot-actions .pill { padding: 0 14px; }
+	.shot-actions, .opening .actions { gap: 8px; }
+	.screen { height: 210px; }
+	:is(.shot-actions, .opening .actions) .pill { padding: 0 14px; }
 	.cmd code { font-size: 0.88rem; }
 }
 
 /* Kính đặc lại khi người xem cần độ tương phản hoặc tắt độ trong suốt. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-	.bar, .pill, .sheet { background: light-dark(#fff, #000); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px light-dark(#000, #fff); }
+	.bar, .pill:not(.call), .sheet { background: light-dark(#fff, #000); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px light-dark(#000, #fff); }
 	.toast { background: light-dark(#fff, #000); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px light-dark(#000, #fff); }
 	.palette { background: light-dark(#fff, #000); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px light-dark(#000, #fff); }
 	.lens, .bead, .glass::before, .glass::after { display: none; }

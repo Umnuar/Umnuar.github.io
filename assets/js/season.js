@@ -157,7 +157,7 @@ export function decorate(host, { share = 1, perch = null, branched = null, heave
 		const area = host.getBoundingClientRect();
 		const box = document.querySelector('.bar')?.getBoundingClientRect();
 		pile.resize(size, box && { left: box.left - area.left, right: box.right - area.left });
-		quiet = [...host.querySelectorAll('.lead, .daily, .topline > *, .lost, h2, .offer, li')].map((element) => {
+		quiet = [...host.querySelectorAll('.lead, .actions, .daily, .topline > *, .lost, h2, .offer, li')].map((element) => {
 			const box = element.getBoundingClientRect();
 			return [box.left - area.left, box.top - area.top, box.right - area.left, box.bottom - area.top];
 		});

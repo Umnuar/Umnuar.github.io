@@ -33,8 +33,9 @@ if (lead) {
 const floor = () => (seasonNow() ? 66 : 0);
 let pictures = () => [];
 let dress = null;
-// Kính nằm trên chữ “u” của tên. Trang 404 đặt chỗ khác bằng data-rest.
-const lens = createLens(hero, { text: 'h1, .lead, .daily-label, .clock', anchor: 'h1', at: [hero.querySelector('h1').dataset.rest ?? 0.675, 0.53], solid: true, picture: () => pictures(), dress: () => dress, floor });
+// Kính nằm trên chữ “u” của tên. Trên điện thoại chữ nhỏ, kính che thì khó đọc, nên nó đậu ở chỗ trống bên phải. Trang 404 đặt chỗ khác bằng data-rest.
+const aside = lead && matchMedia('(max-width: 760px)').matches;
+const lens = createLens(hero, { text: 'h1, .lead, .daily-label, .clock', anchor: aside ? '.daily' : 'h1', at: aside ? [0.84, 0.36] : [hero.querySelector('h1').dataset.rest ?? 0.675, 0.53], solid: true, picture: () => pictures(), dress: () => dress, floor });
 
 const clock = byId('clock');
 const updateClock = () => {

@@ -2,7 +2,7 @@ import { createLens } from './lens.js';
 import { decorate } from './season.js';
 import { onLanguage } from './theme.js';
 
-// Cuối trang: thấu kính trở lại, lướt qua dòng email rồi nằm đợi.
+// Cuối trang: thấu kính trở lại, lướt vào rồi nằm đợi cạnh tiêu đề, trên điện thoại thì cạnh nút nhắn tin.
 const host = document.querySelector('.finale');
 let lens = null;
 const pictures = decorate(host.closest('footer'), { share: 0.6, heavens: false, branched: () => lens?.reread() });
@@ -17,7 +17,8 @@ new IntersectionObserver(([entry], observer) => {
 	element.setAttribute('aria-hidden', 'true');
 	element.append(document.createElement('canvas'));
 	host.append(element);
-	lens = createLens(host, { picture, text: 'h2, .offer, .prices b, .prices span, .email a', anchor: '.email', at: matchMedia('(max-width: 760px)').matches ? [0.86, 1.16] : [0.74, 0.27] });
+	const phone = matchMedia('(max-width: 760px)').matches;
+	lens = createLens(host, { picture, text: 'h2, .offer, .prices b, .prices span, .email a', anchor: phone ? '.actions' : 'h2', at: phone ? [0.84, 0.5] : [0.52, 0.5] });
 	host.addEventListener('pointerleave', lens.goHome);
 	new IntersectionObserver(([seen], watcher) => {
 		if (!seen.isIntersecting) return;
