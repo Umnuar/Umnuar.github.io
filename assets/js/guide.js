@@ -6,7 +6,7 @@ import { showToast } from './glass.js';
 const guide = document.querySelector('.guide');
 
 if (guide) {
-	const list = guide.querySelector('.tabs');
+	const list = guide.querySelector('.projects');
 	const tabs = [...list.querySelectorAll('a')];
 	const panelOf = (tab) => document.getElementById(tab.hash.slice(1));
 	const name = () => list.setAttribute('aria-label', t('Chọn dự án', 'Choose a project'));
@@ -74,6 +74,40 @@ if (guide) {
 		else addEventListener('load', calmDown, { once: true });
 	}
 	addEventListener('hashchange', () => follow() && guide.scrollIntoView());
+}
+
+// Lệnh đổi theo hệ điều hành. Đoán theo máy đang mở, chọn rồi thì nhớ. Điện thoại thì hiện Windows trước.
+const switches = [...document.querySelectorAll('.systems')];
+if (switches.length) {
+	const KEY = 'umnuar-os';
+	const names = ['windows', 'macos', 'linux'];
+	const blocks = [...document.querySelectorAll('[data-os]')];
+	const platform = navigator.userAgentData?.platform || navigator.platform;
+	const guess = /mac/i.test(platform) && !navigator.maxTouchPoints ? 'macos' : /linux/i.test(platform) && !/Android/.test(navigator.userAgent) ? 'linux' : 'windows';
+	let saved = null;
+	try {
+		saved = localStorage.getItem(KEY);
+	} catch {}
+	const show = (system) => {
+		for (const block of blocks) block.hidden = !block.dataset.os.split(' ').includes(system);
+		for (const group of switches) for (const button of group.children) button.setAttribute('aria-pressed', String(button.value === system));
+	};
+	document.documentElement.classList.add('choosing');
+	show(names.includes(saved) ? saved : guess);
+	for (const group of switches) {
+		group.hidden = false;
+		group.addEventListener('click', ({ target }) => {
+			if (!names.includes(target.value)) return;
+			// Lệnh ở phần trên dài ngắn khác nhau, nên giữ phần đang đọc đứng yên.
+			const part = group.closest('.part');
+			const before = part.getBoundingClientRect().top;
+			show(target.value);
+			scrollBy({ top: part.getBoundingClientRect().top - before, behavior: 'instant' });
+			try {
+				localStorage.setItem(KEY, target.value);
+			} catch {}
+		});
+	}
 }
 
 if (navigator.clipboard) {

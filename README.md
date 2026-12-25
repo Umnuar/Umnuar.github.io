@@ -85,7 +85,7 @@ assets/js/
   pile, tilt        tuyết đọng, nghiêng và lắc điện thoại
   palette, terminal bảng lệnh và terminal mô phỏng
   sheets, bead      ba tấm kính của agent-rules và giọt kính theo chuột
-  guide             thẻ chọn dự án và nút chép lệnh ở trang giới thiệu
+  guide             chọn dự án, hệ điều hành và nút chép lệnh ở trang giới thiệu
 ```
 
 ## Dễ tiếp cận

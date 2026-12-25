@@ -49,9 +49,10 @@
 		<nav class="glass bar" aria-label="Main">
 			<span class="thumb" aria-hidden="true"></span>
 			<span class="drop" aria-hidden="true"><canvas></canvas></span>
-			<a href="../" aria-current="true">Umnuar</a>
+			<a href="../">Umnuar</a>
 			<a href="../#projects">Projects</a>
 			<a href="../#contact">Contact</a>
+			<a href="./" aria-current="true">About</a>
 			<button type="button" id="theme-toggle" aria-label="Switch between light and dark" hidden>
 				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
 				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
@@ -62,74 +63,120 @@
 		<main id="story">
 			<header class="opening">
 				<h1>Introduction</h1>
-				<p class="lead">I’m Umnuar, a student who builds full stack websites and apps. This page covers my three projects and how to set each one up.</p>
+				<p class="lead">I’m Umnuar. Here’s a little about me, the three projects I work on, and how to run them on Windows, macOS or Linux.</p>
 			</header>
+			<section class="part">
+				<h2>About me</h2>
+				<div>
+					<p>I’m a student who builds full stack websites and apps, from the interface to the server and database. I write code together with AI assistants, and agent-rules came out of that.</p>
+					<p>I also build websites and apps for other people. <a href="../#contact">See prices and contact me</a>.</p>
+				</div>
+			</section>
 			<section class="part">
 				<h2>Three projects</h2>
 				<div>
 					<ul class="trio"><li><a href="../projects/xo-dang-dictionary/">Xơ Đăng Dictionary</a><span>Look up and translate between Vietnamese and Xơ Đăng, with native recordings.</span><b>Works on the web</b></li><li><a href="../projects/hoc-may/">Học Mây</a><span>Practise English by writing down what you hear and translating sentences.</span><b>Works on the web</b></li><li><a href="../projects/agent-rules/">agent-rules</a><span>A short set of rules for AI coding assistants.</span><b>One command to install</b></li></ul>
-					<p>I write code together with AI assistants, and agent-rules came out of that. The code for all three is open on <a href="https://github.com/Umnuar">GitHub</a>.</p>
+					<p>Click a name to read how it was made. The code for all three is open on <a href="https://github.com/Umnuar">GitHub</a>.</p>
 				</div>
 			</section>
 			<section class="part">
-				<h2>Before you start</h2>
+				<div class="chooser">
+					<h2>Get your computer ready</h2>
+					<p class="tabs systems" role="group" aria-label="Operating system" hidden><button type="button" value="windows">Windows</button><button type="button" value="macos">macOS</button><button type="button" value="linux">Linux</button></p>
+				</div>
 				<div>
-					<p>Install <a href="https://git-scm.com/downloads">Git</a> and <a href="https://nodejs.org">Node.js</a> 24 or newer and you’re ready for all three. agent-rules doesn’t need Node.js.</p>
-					<p>Open a terminal and type these two commands. If both print a version number, you’re set:</p>
+					<p>You only do this once. The dictionary and Học Mây need Git and Node.js. agent-rules doesn’t need Node.js.</p>
+					<div class="os" data-os="windows"><p class="system">Windows</p><p>Open PowerShell and paste these two commands. The first installs Git with Git Bash, the second installs Node.js.</p><div class="cmd"><pre><code>winget install -e --id Git.Git
+winget install -e --id OpenJS.NodeJS.LTS</code></pre></div><p>When they finish, close PowerShell and open it again. If you don’t have winget, download the installers from <a href="https://git-scm.com/downloads">git-scm.com</a> and <a href="https://nodejs.org">nodejs.org</a>.</p></div>
+					<div class="os" data-os="macos"><p class="system">macOS</p><p>Open Terminal and run this to install Git. Your Mac shows a dialog: choose install and wait for it to finish.</p><div class="cmd"><pre><code>xcode-select --install</code></pre></div><p>Then install Node.js with nvm, the way the Node.js site shows:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div>
+					<div class="os" data-os="linux"><p class="system">Linux</p><p>Open a terminal. On Ubuntu or Debian, install Git and curl:</p><div class="cmd"><pre><code>sudo apt update
+sudo apt install -y git curl</code></pre></div><p>On Fedora, use <code>sudo dnf install git curl</code>.</p><p>Then install Node.js with nvm, the way the Node.js site shows:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div>
+					<p>Check that it worked. Both should print a version number, and Node.js should be 24 or newer:</p>
 					<div class="cmd"><pre><code>git --version
 node --version</code></pre></div>
 				</div>
 			</section>
 			<section class="part guide" id="setup">
 				<div class="chooser">
-					<h2>Set up a project</h2>
-					<p class="tabs"><a href="#setup-xodang">Xơ Đăng Dictionary</a><a href="#setup-hoc-may">Học Mây</a><a href="#setup-agent-rules">agent-rules</a></p>
+					<h2>Each project</h2>
+					<p class="tabs projects"><a href="#setup-xodang">Xơ Đăng Dictionary</a><a href="#setup-hoc-may">Học Mây</a><a href="#setup-agent-rules">agent-rules</a></p>
+					<p class="tabs systems" role="group" aria-label="Operating system" hidden><button type="button" value="windows">Windows</button><button type="button" value="macos">macOS</button><button type="button" value="linux">Linux</button></p>
 				</div>
 				<div class="panels">
 					<article class="panel" id="setup-xodang">
 						<h3 class="name">Xơ Đăng Dictionary</h3>
-						<p>If you only want to look up words, <a href="https://umnuar.github.io/xodang/">open the dictionary on the web</a>. Nothing to install. The steps below are for running and changing the code on your computer. You need Git and Node.js 20 or newer.</p>
+						<p>Xơ Đăng is spoken by the Xơ Đăng people in the northern Central Highlands of Vietnam. This dictionary helps you look up, hear and learn the language. To just use it, <a href="https://umnuar.github.io/xodang/">open it on the web</a>. Nothing to install.</p>
+						<dl class="facts"><div><dt>You need</dt><dd>Git, Node.js 20 or newer</dd></div><div><dt>Built with</dt><dd>TypeScript, Vite, Supabase, Rust</dd></div><div><dt>Size</dt><dd>about 130 MB with the recordings</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl>
+						<h3>What it does</h3>
+						<ul class="points"><li>Translates both ways between Vietnamese and Xơ Đăng, with a keyboard for Xơ Đăng letters.</li><li>Plays native recordings for more than 1,260 entries.</li><li>Has flashcards, quizzes and four games.</li><li>Works offline after your first visit.</li><li>Accepts new words and recordings from users.</li></ul>
+						<h3>Set it up</h3>
 						<ol class="steps">
-							<li><h3>Get the code</h3><p>It is about 130 MB because the recordings are included.</p><div class="cmd"><pre><code>git clone --depth 1 https://github.com/Umnuar/xodang.git
+							<li><h4>Get the code</h4><div class="cmd"><pre><code>git clone --depth 1 https://github.com/Umnuar/xodang.git
 cd xodang</code></pre></div></li>
-							<li><h3>Install the packages</h3><div class="cmd"><pre><code>npm ci</code></pre></div></li>
-							<li><h3>Start it</h3><div class="cmd"><pre><code>npm run dev</code></pre></div><p>Open <code>http://localhost:3000</code>. Looking up words, on-device translation, audio and games work right away, with no configuration.</p></li>
+							<li><h4>Install the packages</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm ci</code></pre></div></div></li>
+							<li><h4>Start it</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run dev</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run dev</code></pre></div></div><p>Open <code>http://localhost:3000</code>. Looking up words, audio and games work right away. Press Ctrl C in the terminal to stop.</p></li>
 						</ol>
-						<details><summary>Use it offline</summary><div><p>The development version does not work offline. Build the finished version, then open <code>http://localhost:4173</code> once while you are online:</p><div class="cmd"><pre><code>npm run build
-npm run preview</code></pre></div></div></details>
-						<details><summary>Turn on contributions and the admin page</summary><div><p>Both need a <a href="https://supabase.com">Supabase</a> project. The free plan is enough.</p><ol><li>In the Supabase SQL Editor, run the whole of <code>supabase/schema.sql</code>.</li><li>Create an account under Authentication, Users. Then add a row to the <code>admin_users</code> table with that account’s <code>user_id</code> and <code>email</code>.</li><li>Copy the sample settings with the command below. In <code>.env</code>, fill in <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>, and delete the lines you don’t use that still say <code>YOUR_</code>.</li><li>Upload the dictionary data to Supabase with the second command. You only do this once. On Windows, run it in Git Bash.</li></ol><div class="cmd"><pre><code>cp .env.example .env</code></pre></div><div class="cmd"><pre><code>SUPABASE_URL=https://YOUR_PROJECT.supabase.co SUPABASE_SERVICE_ROLE_KEY=YOUR_KEY npm run seed:supabase</code></pre></div><p>The service role key has full access to your data. Only use it on your computer. Never commit it or put it in a variable that starts with <code>VITE_</code>.</p></div></details>
-						<details><summary>Turn on AI translation</summary><div><p>This runs on Cloudflare Workers and needs a Cloudflare account. The Gemini key is optional. Without it, a Cloudflare model is used.</p><div class="cmd"><pre><code>cd workers
+						<details><summary>Where your data goes</summary><div><p>Look-ups run in your browser. The web version has AI translation turned on: text of three words or more that isn’t already in the dictionary is sent to a translation server, even if you haven’t pressed the AI button. Don’t paste anything private.</p><p>A copy on your computer sends nothing for translation unless you turn AI on yourself.</p></div></details>
+						<details><summary>Use it offline</summary><div><p>The development version does not work offline. Build the finished version, then open <code>http://localhost:4173</code> once while you are online:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run build
+npm.cmd run preview</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run build
+npm run preview</code></pre></div></div></div></details>
+						<details><summary>Turn on contributions and the admin page</summary><div><p>Both need a <a href="https://supabase.com">Supabase</a> project. The free plan is enough.</p><ol><li>In the Supabase SQL Editor, run the whole of <code>supabase/schema.sql</code>.</li><li>Create an account under Authentication, Users. Then add a row to the <code>admin_users</code> table with that account’s <code>user_id</code> and <code>email</code>.</li><li>Copy the sample settings with the command below. In <code>.env</code>, fill in <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>, and delete the lines you don’t use that still say <code>YOUR_</code>.</li><li>Upload the dictionary data to Supabase with the second block of commands. You only do this once.</li></ol><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>copy .env.example .env</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>cp .env.example .env</code></pre></div></div><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>$env:SUPABASE_URL = "https://YOUR_PROJECT.supabase.co"
+$env:SUPABASE_SERVICE_ROLE_KEY = "YOUR_KEY"
+npm.cmd run seed:supabase
+Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>SUPABASE_URL=https://YOUR_PROJECT.supabase.co SUPABASE_SERVICE_ROLE_KEY=YOUR_KEY npm run seed:supabase</code></pre></div></div><p>The service role key has full access to your data. Only use it on your computer. Never commit it or put it in a variable that starts with <code>VITE_</code>.</p></div></details>
+						<details><summary>Turn on AI translation</summary><div><p>This runs on Cloudflare Workers and needs a Cloudflare account. The Gemini key is optional. Without it, a Cloudflare model is used.</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>cd workers
+npx.cmd wrangler login
+npx.cmd wrangler deploy
+npx.cmd wrangler secret put GEMINI_API_KEY</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>cd workers
 npx wrangler login
 npx wrangler deploy
-npx wrangler secret put GEMINI_API_KEY</code></pre></div><p>Copy the Worker address it prints into <code>VITE_AI_TRANSLATE_URL</code> in <code>.env</code>, then run <code>npm run dev</code> again. It’s best to limit which sites may call it with the <code>ALLOWED_ORIGINS</code> line in <code>wrangler.toml</code>.</p></div></details>
-						<details><summary>Check your changes</summary><div><div class="cmd"><pre><code>npm test</code></pre></div><p>The Rust tools for compressing audio have their own instructions in the <a href="https://github.com/Umnuar/xodang/blob/main/README.en.md">README</a>.</p></div></details>
+npx wrangler secret put GEMINI_API_KEY</code></pre></div></div><p>Copy the Worker address it prints into <code>VITE_AI_TRANSLATE_URL</code> in <code>.env</code>, then start your copy again. It’s best to limit which sites may call it with the <code>ALLOWED_ORIGINS</code> line in <code>wrangler.toml</code>.</p></div></details>
+						<details><summary>What’s in the code</summary><div><ul class="files"><li><span>Each screen</span><code>src/features</code></li><li><span>Look-up, translation, offline storage</span><code>src/services</code></li><li><span>Words and recordings</span><code>public/data, public/audio</code></li><li><span>Database</span><code>supabase/schema.sql</code></li><li><span>AI translation server</span><code>workers</code></li></ul><p>After changing the code, run the tests:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd test</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm test</code></pre></div></div></div></details>
+						<details><summary>Update and remove</summary><div><p>Open a terminal in the <code>xodang</code> folder and run:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>git pull
+npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>git pull
+npm ci</code></pre></div></div><p>To remove it, delete that folder.</p></div></details>
 					</article>
 					<article class="panel" id="setup-hoc-may">
 						<h3 class="name">Học Mây</h3>
-						<p>To start learning now, <a href="https://umnuar.github.io/hoc-may/">open it on the web</a>. No account needed. Running it on your computer adds optional AI marking for the writing exercises. You need Git and Node.js 24 or newer.</p>
+						<p>A place to practise English by writing down what you hear and translating sentence by sentence. To start now, <a href="https://umnuar.github.io/hoc-may/">open it on the web</a>. No account needed. Running it on your computer adds optional AI marking for writing.</p>
+						<dl class="facts"><div><dt>You need</dt><dd>Git, Node.js 24 or newer</dd></div><div><dt>Built with</dt><dd>React, TypeScript, Vite, SQLite</dd></div><div><dt>Size</dt><dd>about 12 MB before packages</dd></div><div><dt>Licence</dt><dd>ISC</dd></div></dl>
+						<h3>What it does</h3>
+						<ul class="points"><li>26 listening lessons with 110 sentences, in 13 topics from A1 to C2.</li><li>Points to the word you misheard instead of marking the whole sentence wrong.</li><li>24 writing lessons, translating one sentence at a time from Vietnamese to English.</li><li>Pick a word to hear it, see its phonetics and save it.</li></ul>
+						<h3>Set it up</h3>
 						<ol class="steps">
-							<li><h3>Get the code</h3><div class="cmd"><pre><code>git clone https://github.com/Umnuar/hoc-may.git
+							<li><h4>Get the code</h4><div class="cmd"><pre><code>git clone https://github.com/Umnuar/hoc-may.git
 cd hoc-may</code></pre></div></li>
-							<li><h3>Install the packages</h3><div class="cmd"><pre><code>npm ci</code></pre></div></li>
-							<li><h3>Start it</h3><div class="cmd"><pre><code>npm run dev</code></pre></div><p>Open <code>http://localhost:5173</code>. Dictation is at <code>/exercises</code>, writing is at <code>/writing</code>.</p></li>
+							<li><h4>Install the packages</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm ci</code></pre></div></div></li>
+							<li><h4>Start it</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run dev</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run dev</code></pre></div></div><p>Open <code>http://localhost:5173</code>. Dictation is at <code>/exercises</code>, writing is at <code>/writing</code>. Press Ctrl C in the terminal to stop.</p></li>
 						</ol>
-						<details><summary>Mark writing with AI</summary><div><p>Without any settings, your sentence is compared with a sample answer. To have AI mark it, create a file named <code>.env.local</code> in the project folder, then run <code>npm run dev</code> again:</p><div class="cmd"><pre><code>WRITING_AI_URL=https://YOUR_PROVIDER/v1/chat/completions
+						<details><summary>Dictation shortcuts</summary><div><ul class="files"><li><span>Check, next sentence</span><code>Enter</code></li><li><span>Listen again</span><code>Ctrl</code></li><li><span>Play or pause</span><code>`</code></li></ul></div></details>
+						<details><summary>Where your data goes</summary><div><p>On the web, your progress and writing stay in your browser. Clearing the site’s data deletes them, and they don’t sync to other devices.</p><p>A copy on your computer keeps writing progress in a file named <code>.hocmay-writing.sqlite</code> in your user folder. To start over, stop the program and delete that file.</p></div></details>
+						<details><summary>Mark writing with AI</summary><div><p>Without any settings, your sentence is compared with a sample answer. To have AI mark it, create a file named <code>.env.local</code> in the project folder, then start it again:</p><div class="cmd"><pre><code>WRITING_AI_URL=https://YOUR_PROVIDER/v1/chat/completions
 WRITING_AI_MODEL=YOUR_MODEL
 WRITING_AI_KEY=YOUR_KEY</code></pre></div><p>It works with services that offer a Chat Completions style API and can return JSON. Your sentences are sent to that service, and it may charge you.</p></div></details>
-						<details><summary>Where progress is saved</summary><div><p>Dictation progress stays in your browser. Writing progress is in a file named <code>.hocmay-writing.sqlite</code> in your user folder. To start over, stop the server and delete that file.</p></div></details>
-						<details><summary>Publish your own copy on GitHub Pages</summary><div><p>Fork the repository, go to Settings, Pages and choose GitHub Actions as the source. Every push to <code>main</code> is tested and then published. If you rename the repository, change <code>/hoc-may/</code> in the <code>build:pages</code> command in <code>package.json</code> to match.</p><p>The GitHub Pages version has no AI marking. Don’t open the <code>npm run dev</code> server to other people, because it has no login.</p></div></details>
-						<details><summary>Check your changes</summary><div><div class="cmd"><pre><code>npm test
-npm run build</code></pre></div></div></details>
+						<details><summary>Publish your own copy on GitHub Pages</summary><div><p>Fork the repository, go to Settings, Pages and choose GitHub Actions as the source. Every push to <code>main</code> is tested and then published. If you rename the repository, change <code>/hoc-may/</code> in the <code>build:pages</code> command in <code>package.json</code> to match.</p><p>The GitHub Pages version has no AI marking. Don’t open the copy running on your computer to other people, because it has no login.</p></div></details>
+						<details><summary>What’s in the code</summary><div><ul class="files"><li><span>Interface</span><code>src</code></li><li><span>Dictation sentences</span><code>dictation-data.json</code></li><li><span>Audio files</span><code>public/dictation</code></li><li><span>The 24 writing lessons</span><code>src/catalog.ts</code></li><li><span>Marking and progress</span><code>server.ts</code></li></ul><p>After changing the code, run the tests:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd test</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm test</code></pre></div></div></div></details>
+						<details><summary>Update and remove</summary><div><p>Open a terminal in the <code>hoc-may</code> folder and run:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>git pull
+npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>git pull
+npm ci</code></pre></div></div><p>To remove it, delete that folder.</p></div></details>
 					</article>
 					<article class="panel" id="setup-agent-rules">
 						<h3 class="name">agent-rules</h3>
-						<p>You do need to install this one, but it takes a single command and no Node.js. On Windows, run it in Git Bash.</p>
+						<p>AI coding assistants sometimes add packages on their own, delete the wrong files or say they’re done without testing. agent-rules is a short file of rules the assistant reads before it starts, so it asks at the right time and reports honestly.</p>
+						<dl class="facts"><div><dt>You need</dt><dd>Claude Code, Codex CLI or Gemini CLI</dd></div><div><dt>Built with</dt><dd>Markdown, Bash</dd></div><div><dt>Size</dt><dd>about 8.5 KB per assistant</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl>
+						<h3>What it does</h3>
+						<ul class="points"><li>Before adding a package, the assistant gives its name, size and reason, then waits for your approval.</li><li>Your unfinished edits in a file are left as they are.</li><li>If a testing tool is missing, it says so instead of claiming a pass.</li><li>Small jobs like fixing a typo are simply done, with no extra steps.</li></ul>
+						<h3>Set it up</h3>
 						<ol class="steps">
-							<li><h3>Preview</h3><p>This only prints the rules on screen. Nothing on your computer changes.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --print claude</code></pre></div></li>
-							<li><h3>Install</h3><p>Change <code>claude</code> to <code>codex</code>, <code>gemini</code> or <code>all</code> if you use a different assistant.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></pre></div><p>Your own notes are kept. The old file is saved next to it as a <code>.bak</code> copy.</p></li>
-							<li><h3>See if it works</h3><p>Open a new session of your assistant and give it one of the <a href="../projects/agent-rules/">eight test situations</a>.</p></li>
+							<li><h4>Preview</h4><div class="os" data-os="windows"><p class="system">Windows</p><p>Open <b>Git Bash</b> from the Start menu and paste the command there. It doesn’t run in PowerShell.</p></div><p>This only prints the rules on screen. Nothing on your computer changes.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --print claude</code></pre></div></li>
+							<li><h4>Install</h4><p>Change <code>claude</code> to <code>codex</code>, <code>gemini</code> or <code>all</code> if you use a different assistant.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></pre></div><p>Your own notes are kept. The old file is saved next to it as a <code>.bak</code> copy.</p></li>
+							<li><h4>See if it works</h4><p>Open a new session of your assistant and give it one of the <a href="../projects/agent-rules/">eight test situations</a>.</p></li>
 						</ol>
-						<details><summary>Where the rules go</summary><div><ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul></div></details>
+						<details><summary>Where the rules go</summary><div><ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul><div class="os" data-os="windows"><p class="system">Windows</p><p>The <code>~</code> is your user folder, for example <code>C:\Users\your-name</code>.</p></div><div class="os" data-os="macos"><p class="system">macOS</p><p>The <code>~</code> is your user folder. Finder hides folders that start with a dot. Press Command Shift and the full stop key to show them.</p></div><div class="os" data-os="linux"><p class="system">Linux</p><p>The <code>~</code> is your user folder, usually <code>/home/your-name</code>.</p></div></div></details>
 						<details><summary>Update and remove</summary><div><p>To update, run the install command again. To remove it, run:</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --uninstall claude</code></pre></div><p>This only removes the rules. The <code>.bak</code> copies stay until you delete them yourself.</p></div></details>
 						<details><summary>Change the rules</summary><div><p>Get the repository, edit <code>core.md</code> or a file in the <code>agents</code> folder, then install from your copy:</p><div class="cmd"><pre><code>git clone https://github.com/Umnuar/agent-rules.git
 cd agent-rules</code></pre></div><div class="cmd"><pre><code>./install.sh claude</code></pre></div></div></details>
@@ -141,11 +188,11 @@ cd agent-rules</code></pre></div><div class="cmd"><pre><code>./install.sh claude
 				<h2>If something goes wrong</h2>
 				<div>
 					<details><summary>The computer can’t find git, node or npm</summary><div><p>It isn’t installed, or the terminal was already open when you installed it. Close the terminal, open a new one and try again.</p></div></details>
-					<details><summary>PowerShell won’t run npm</summary><div><p>If the error mentions <code>npm.ps1</code>, type <code>npm.cmd</code> instead of <code>npm</code>, or use Git Bash.</p></div></details>
-					<details><summary>Học Mây says node:sqlite is missing</summary><div><p>Your Node.js is too old. Install version 24 or newer, then start again from <code>npm ci</code>.</p></div></details>
+					<details><summary>PowerShell won’t run npm.ps1</summary><div><p>Type <code>npm.cmd</code> instead of <code>npm</code>, and <code>npx.cmd</code> instead of <code>npx</code>. The Windows commands above are already written that way.</p></div></details>
+					<details><summary>Học Mây says node:sqlite is missing</summary><div><p>Your Node.js is too old. Install version 24 or newer, then start again from installing the packages.</p></div></details>
 					<details><summary>Nothing shows at the localhost address</summary><div><p>Another program may be using that port, so the site moved to the next one. Check the address on the <code>Local</code> line in the terminal, and keep the terminal open while you use it.</p></div></details>
 					<details><summary>agent-rules stops because of old rules</summary><div><p>You copied an earlier version by hand and changed it, so the installer won’t overwrite it. Open the file it names, delete the old rules, keep your own notes and run it again.</p></div></details>
-					<p>Still stuck? <a href="https://m.me/Umnuar">Message me on Messenger</a> with a screenshot of the error.</p>
+					<p>Still stuck? <a href="https://m.me/Umnuar">Message me on Messenger</a> with a screenshot of the error and the name of your operating system.</p>
 				</div>
 			</section>
 		</main>

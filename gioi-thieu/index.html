@@ -49,9 +49,10 @@
 		<nav class="glass bar" aria-label="Chính">
 			<span class="thumb" aria-hidden="true"></span>
 			<span class="drop" aria-hidden="true"><canvas></canvas></span>
-			<a href="../" aria-current="true">Umnuar</a>
+			<a href="../">Umnuar</a>
 			<a href="../#du-an">Dự án</a>
 			<a href="../#lien-he">Liên hệ</a>
+			<a href="./" aria-current="true">Giới thiệu</a>
 			<button type="button" id="theme-toggle" aria-label="Đổi giao diện sáng tối" hidden>
 				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
 				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
@@ -62,74 +63,120 @@
 		<main id="chuyen">
 			<header class="opening">
 				<h1>Giới thiệu</h1>
-				<p class="lead">Mình là Umnuar, đang đi học và làm web, ứng dụng full stack. Trang này nói về ba dự án của mình và cách cài từng cái.</p>
+				<p class="lead">Mình là Umnuar. Đây là vài dòng về mình, ba dự án mình đang làm và cách chạy chúng trên Windows, macOS hoặc Linux.</p>
 			</header>
+			<section class="part">
+				<h2>Về mình</h2>
+				<div>
+					<p>Mình đang đi học và tự làm web, ứng dụng full stack, từ giao diện tới máy chủ và cơ sở dữ liệu. Mình viết code cùng trợ lý AI, và agent-rules ra đời từ chính việc đó.</p>
+					<p>Mình cũng nhận làm web và ứng dụng theo yêu cầu. <a href="../#lien-he">Xem giá và liên hệ</a>.</p>
+				</div>
+			</section>
 			<section class="part">
 				<h2>Ba dự án</h2>
 				<div>
 					<ul class="trio"><li><a href="../du-an/tu-dien-xo-dang/">Từ Điển Xơ Đăng</a><span>Tra từ và dịch hai chiều Việt – Xơ Đăng, có giọng đọc bản địa.</span><b>Mở web là dùng được</b></li><li><a href="../du-an/hoc-may/">Học Mây</a><span>Luyện tiếng Anh bằng cách nghe chép và dịch từng câu.</span><b>Mở web là dùng được</b></li><li><a href="../du-an/agent-rules/">agent-rules</a><span>Bộ quy tắc ngắn cho trợ lý lập trình AI.</span><b>Cài bằng một lệnh</b></li></ul>
-					<p>Mình viết code cùng trợ lý AI, và agent-rules ra đời từ chính việc đó. Mã nguồn cả ba đều mở trên <a href="https://github.com/Umnuar">GitHub</a>.</p>
+					<p>Bấm vào tên để đọc chuyện làm ra nó. Mã nguồn cả ba đều mở trên <a href="https://github.com/Umnuar">GitHub</a>.</p>
 				</div>
 			</section>
 			<section class="part">
-				<h2>Chuẩn bị</h2>
+				<div class="chooser">
+					<h2>Chuẩn bị máy</h2>
+					<p class="tabs systems" role="group" aria-label="Hệ điều hành" hidden><button type="button" value="windows">Windows</button><button type="button" value="macos">macOS</button><button type="button" value="linux">Linux</button></p>
+				</div>
 				<div>
-					<p>Cài <a href="https://git-scm.com/downloads">Git</a> và <a href="https://nodejs.org">Node.js</a> 24 trở lên là đủ cho cả ba. Riêng agent-rules không cần Node.js.</p>
-					<p>Mở terminal rồi gõ hai lệnh này. Cả hai hiện ra số phiên bản là được:</p>
+					<p>Chỉ cần làm một lần. Từ Điển và Học Mây cần Git và Node.js. agent-rules không cần Node.js.</p>
+					<div class="os" data-os="windows"><p class="system">Windows</p><p>Mở PowerShell rồi dán hai lệnh này. Lệnh đầu cài Git kèm Git Bash, lệnh sau cài Node.js.</p><div class="cmd"><pre><code>winget install -e --id Git.Git
+winget install -e --id OpenJS.NodeJS.LTS</code></pre></div><p>Cài xong thì đóng PowerShell rồi mở lại. Máy không có winget thì tải bộ cài ở <a href="https://git-scm.com/downloads">git-scm.com</a> và <a href="https://nodejs.org">nodejs.org</a>.</p></div>
+					<div class="os" data-os="macos"><p class="system">macOS</p><p>Mở Terminal và chạy lệnh này để cài Git. Máy sẽ hiện hộp hỏi, bấm cài và chờ xong.</p><div class="cmd"><pre><code>xcode-select --install</code></pre></div><p>Rồi cài Node.js bằng nvm, theo cách trang chủ Node.js hướng dẫn:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div>
+					<div class="os" data-os="linux"><p class="system">Linux</p><p>Mở terminal. Trên Ubuntu hoặc Debian, cài Git và curl:</p><div class="cmd"><pre><code>sudo apt update
+sudo apt install -y git curl</code></pre></div><p>Trên Fedora thì dùng <code>sudo dnf install git curl</code>.</p><p>Rồi cài Node.js bằng nvm, theo cách trang chủ Node.js hướng dẫn:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div>
+					<p>Kiểm tra lại. Cả hai hiện ra số phiên bản là được, và Node.js phải từ 24 trở lên:</p>
 					<div class="cmd"><pre><code>git --version
 node --version</code></pre></div>
 				</div>
 			</section>
 			<section class="part guide" id="cai-dat">
 				<div class="chooser">
-					<h2>Cài từng dự án</h2>
-					<p class="tabs"><a href="#setup-xodang">Từ Điển Xơ Đăng</a><a href="#setup-hoc-may">Học Mây</a><a href="#setup-agent-rules">agent-rules</a></p>
+					<h2>Từng dự án</h2>
+					<p class="tabs projects"><a href="#setup-xodang">Từ Điển Xơ Đăng</a><a href="#setup-hoc-may">Học Mây</a><a href="#setup-agent-rules">agent-rules</a></p>
+					<p class="tabs systems" role="group" aria-label="Hệ điều hành" hidden><button type="button" value="windows">Windows</button><button type="button" value="macos">macOS</button><button type="button" value="linux">Linux</button></p>
 				</div>
 				<div class="panels">
 					<article class="panel" id="setup-xodang">
 						<h3 class="name">Từ Điển Xơ Đăng</h3>
-						<p>Chỉ muốn tra từ thì <a href="https://umnuar.github.io/xodang/">mở từ điển trên web</a>, không cần cài gì. Phần dưới dành cho ai muốn chạy và sửa mã trên máy. Cần Git và Node.js 20 trở lên.</p>
+						<p>Xơ Đăng là tiếng của người Xơ Đăng ở phía bắc Tây Nguyên. Từ điển này giúp tra, nghe và học tiếng Xơ Đăng. Chỉ muốn dùng thì <a href="https://umnuar.github.io/xodang/">mở trên web</a>, không cần cài gì.</p>
+						<dl class="facts"><div><dt>Cần có</dt><dd>Git, Node.js 20 trở lên</dd></div><div><dt>Công nghệ</dt><dd>TypeScript, Vite, Supabase, Rust</dd></div><div><dt>Dung lượng</dt><dd>chừng 130 MB, có sẵn giọng đọc</dd></div><div><dt>Giấy phép</dt><dd>MIT</dd></div></dl>
+						<h3>Làm được gì</h3>
+						<ul class="points"><li>Dịch hai chiều Việt – Xơ Đăng, có bàn phím riêng cho chữ Xơ Đăng.</li><li>Nghe giọng đọc bản địa ở hơn 1.260 mục.</li><li>Ôn bằng thẻ từ, trắc nghiệm và bốn trò chơi.</li><li>Mở được khi mất mạng, sau lần dùng đầu tiên.</li><li>Nhận từ mới và bản ghi âm do người dùng gửi.</li></ul>
+						<h3>Cài trên máy</h3>
 						<ol class="steps">
-							<li><h3>Tải mã về</h3><p>Kho nặng chừng 130 MB vì có sẵn giọng đọc.</p><div class="cmd"><pre><code>git clone --depth 1 https://github.com/Umnuar/xodang.git
+							<li><h4>Tải mã về</h4><div class="cmd"><pre><code>git clone --depth 1 https://github.com/Umnuar/xodang.git
 cd xodang</code></pre></div></li>
-							<li><h3>Cài các gói</h3><div class="cmd"><pre><code>npm ci</code></pre></div></li>
-							<li><h3>Chạy thử</h3><div class="cmd"><pre><code>npm run dev</code></pre></div><p>Mở <code>http://localhost:3000</code>. Tra từ, dịch tại chỗ, nghe đọc và trò chơi dùng được ngay, chưa cần cấu hình gì.</p></li>
+							<li><h4>Cài các gói</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm ci</code></pre></div></div></li>
+							<li><h4>Chạy thử</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run dev</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run dev</code></pre></div></div><p>Mở <code>http://localhost:3000</code>. Tra từ, nghe đọc và trò chơi dùng được ngay. Muốn dừng thì bấm Ctrl C trong terminal.</p></li>
 						</ol>
-						<details><summary>Dùng khi mất mạng</summary><div><p>Bản đang phát triển không chạy được khi mất mạng. Hãy tạo bản hoàn chỉnh rồi mở <code>http://localhost:4173</code> một lần khi còn mạng:</p><div class="cmd"><pre><code>npm run build
-npm run preview</code></pre></div></div></details>
-						<details><summary>Bật đóng góp từ và trang quản trị</summary><div><p>Hai phần này cần một dự án <a href="https://supabase.com">Supabase</a>, gói miễn phí là đủ.</p><ol><li>Trong SQL Editor của Supabase, chạy hết tệp <code>supabase/schema.sql</code>.</li><li>Tạo tài khoản ở Authentication, Users. Rồi thêm một dòng vào bảng <code>admin_users</code> với <code>user_id</code> và <code>email</code> của tài khoản đó.</li><li>Chép tệp cấu hình mẫu bằng lệnh bên dưới. Trong <code>.env</code>, điền <code>VITE_SUPABASE_URL</code> và <code>VITE_SUPABASE_ANON_KEY</code>, xóa những dòng còn chữ <code>YOUR_</code> mà bạn không dùng.</li><li>Đưa dữ liệu từ điển lên Supabase bằng lệnh thứ hai. Chỉ cần làm một lần, trên Windows thì chạy trong Git Bash.</li></ol><div class="cmd"><pre><code>cp .env.example .env</code></pre></div><div class="cmd"><pre><code>SUPABASE_URL=https://YOUR_PROJECT.supabase.co SUPABASE_SERVICE_ROLE_KEY=YOUR_KEY npm run seed:supabase</code></pre></div><p>Khóa service role có toàn quyền với dữ liệu. Chỉ dùng nó trên máy bạn, đừng đưa lên Git hay đặt vào biến bắt đầu bằng <code>VITE_</code>.</p></div></details>
-						<details><summary>Bật dịch mượt bằng AI</summary><div><p>Phần này chạy trên Cloudflare Workers, cần một tài khoản Cloudflare. Khóa Gemini không bắt buộc, thiếu nó thì dùng mô hình của Cloudflare.</p><div class="cmd"><pre><code>cd workers
+						<details><summary>Dữ liệu của bạn đi đâu</summary><div><p>Tra từ chạy ngay trong trình duyệt. Bản trên web có bật dịch AI: câu từ ba chữ trở lên mà từ điển chưa có sẵn sẽ được gửi tới máy chủ dịch, kể cả khi bạn chưa bấm nút dịch AI. Đừng dán nội dung riêng tư vào đó.</p><p>Bản cài trên máy không gửi câu nào đi dịch, trừ khi bạn tự bật phần AI.</p></div></details>
+						<details><summary>Dùng khi mất mạng</summary><div><p>Bản đang phát triển không chạy được khi mất mạng. Hãy tạo bản hoàn chỉnh rồi mở <code>http://localhost:4173</code> một lần khi còn mạng:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run build
+npm.cmd run preview</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run build
+npm run preview</code></pre></div></div></div></details>
+						<details><summary>Bật đóng góp từ và trang quản trị</summary><div><p>Hai phần này cần một dự án <a href="https://supabase.com">Supabase</a>, gói miễn phí là đủ.</p><ol><li>Trong SQL Editor của Supabase, chạy hết tệp <code>supabase/schema.sql</code>.</li><li>Tạo tài khoản ở Authentication, Users. Rồi thêm một dòng vào bảng <code>admin_users</code> với <code>user_id</code> và <code>email</code> của tài khoản đó.</li><li>Chép tệp cấu hình mẫu bằng lệnh bên dưới. Trong <code>.env</code>, điền <code>VITE_SUPABASE_URL</code> và <code>VITE_SUPABASE_ANON_KEY</code>, xóa những dòng còn chữ <code>YOUR_</code> mà bạn không dùng.</li><li>Đưa dữ liệu từ điển lên Supabase bằng khối lệnh thứ hai. Chỉ cần làm một lần.</li></ol><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>copy .env.example .env</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>cp .env.example .env</code></pre></div></div><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>$env:SUPABASE_URL = "https://YOUR_PROJECT.supabase.co"
+$env:SUPABASE_SERVICE_ROLE_KEY = "YOUR_KEY"
+npm.cmd run seed:supabase
+Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>SUPABASE_URL=https://YOUR_PROJECT.supabase.co SUPABASE_SERVICE_ROLE_KEY=YOUR_KEY npm run seed:supabase</code></pre></div></div><p>Khóa service role có toàn quyền với dữ liệu. Chỉ dùng nó trên máy bạn, đừng đưa lên Git hay đặt vào biến bắt đầu bằng <code>VITE_</code>.</p></div></details>
+						<details><summary>Bật dịch bằng AI</summary><div><p>Phần này chạy trên Cloudflare Workers, cần một tài khoản Cloudflare. Khóa Gemini không bắt buộc, thiếu nó thì dùng mô hình của Cloudflare.</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>cd workers
+npx.cmd wrangler login
+npx.cmd wrangler deploy
+npx.cmd wrangler secret put GEMINI_API_KEY</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>cd workers
 npx wrangler login
 npx wrangler deploy
-npx wrangler secret put GEMINI_API_KEY</code></pre></div><p>Chép địa chỉ Worker vừa hiện ra vào <code>VITE_AI_TRANSLATE_URL</code> trong <code>.env</code>, rồi chạy lại <code>npm run dev</code>. Nên giới hạn trang được phép gọi bằng dòng <code>ALLOWED_ORIGINS</code> trong <code>wrangler.toml</code>.</p></div></details>
-						<details><summary>Kiểm tra sau khi sửa mã</summary><div><div class="cmd"><pre><code>npm test</code></pre></div><p>Phần viết bằng Rust để nén giọng đọc có hướng dẫn riêng trong <a href="https://github.com/Umnuar/xodang#readme">README</a>.</p></div></details>
+npx wrangler secret put GEMINI_API_KEY</code></pre></div></div><p>Chép địa chỉ Worker vừa hiện ra vào <code>VITE_AI_TRANSLATE_URL</code> trong <code>.env</code>, rồi chạy lại bản trên máy. Nên giới hạn trang được phép gọi bằng dòng <code>ALLOWED_ORIGINS</code> trong <code>wrangler.toml</code>.</p></div></details>
+						<details><summary>Trong mã nguồn có gì</summary><div><ul class="files"><li><span>Từng màn hình</span><code>src/features</code></li><li><span>Tra từ, dịch, lưu ngoại tuyến</span><code>src/services</code></li><li><span>Dữ liệu từ và giọng đọc</span><code>public/data, public/audio</code></li><li><span>Cơ sở dữ liệu</span><code>supabase/schema.sql</code></li><li><span>Máy chủ dịch AI</span><code>workers</code></li></ul><p>Sửa mã xong thì chạy bộ kiểm tra:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd test</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm test</code></pre></div></div></div></details>
+						<details><summary>Cập nhật và gỡ</summary><div><p>Mở terminal trong thư mục <code>xodang</code> rồi chạy:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>git pull
+npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>git pull
+npm ci</code></pre></div></div><p>Muốn gỡ thì xóa cả thư mục đó.</p></div></details>
 					</article>
 					<article class="panel" id="setup-hoc-may">
 						<h3 class="name">Học Mây</h3>
-						<p>Muốn học ngay thì <a href="https://umnuar.github.io/hoc-may/">vào học trên web</a>, không cần tài khoản. Chạy trên máy thì có thêm phần chấm bài viết bằng AI. Cần Git và Node.js 24 trở lên.</p>
+						<p>Chỗ luyện tiếng Anh bằng cách nghe chép và dịch từng câu. Muốn học ngay thì <a href="https://umnuar.github.io/hoc-may/">mở trên web</a>, không cần tài khoản. Cài trên máy thì có thêm phần chấm bài viết bằng AI.</p>
+						<dl class="facts"><div><dt>Cần có</dt><dd>Git, Node.js 24 trở lên</dd></div><div><dt>Công nghệ</dt><dd>React, TypeScript, Vite, SQLite</dd></div><div><dt>Dung lượng</dt><dd>chừng 12 MB, chưa tính các gói</dd></div><div><dt>Giấy phép</dt><dd>ISC</dd></div></dl>
+						<h3>Làm được gì</h3>
+						<ul class="points"><li>26 bài nghe, 110 câu, chia theo 13 chủ đề từ A1 tới C2.</li><li>Chỉ đúng từ bạn nghe nhầm, không chỉ báo sai cả câu.</li><li>24 bài viết, dịch từng câu từ tiếng Việt sang tiếng Anh.</li><li>Chọn một từ để nghe cách đọc, xem phiên âm và lưu lại.</li></ul>
+						<h3>Cài trên máy</h3>
 						<ol class="steps">
-							<li><h3>Tải mã về</h3><div class="cmd"><pre><code>git clone https://github.com/Umnuar/hoc-may.git
+							<li><h4>Tải mã về</h4><div class="cmd"><pre><code>git clone https://github.com/Umnuar/hoc-may.git
 cd hoc-may</code></pre></div></li>
-							<li><h3>Cài các gói</h3><div class="cmd"><pre><code>npm ci</code></pre></div></li>
-							<li><h3>Chạy thử</h3><div class="cmd"><pre><code>npm run dev</code></pre></div><p>Mở <code>http://localhost:5173</code>. Phần nghe chép ở <code>/exercises</code>, phần viết ở <code>/writing</code>.</p></li>
+							<li><h4>Cài các gói</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm ci</code></pre></div></div></li>
+							<li><h4>Chạy thử</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run dev</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run dev</code></pre></div></div><p>Mở <code>http://localhost:5173</code>. Phần nghe chép ở <code>/exercises</code>, phần viết ở <code>/writing</code>. Muốn dừng thì bấm Ctrl C trong terminal.</p></li>
 						</ol>
-						<details><summary>Chấm bài viết bằng AI</summary><div><p>Không cấu hình thì máy so câu của bạn với câu mẫu. Muốn AI chấm, tạo tệp <code>.env.local</code> trong thư mục dự án rồi chạy lại <code>npm run dev</code>:</p><div class="cmd"><pre><code>WRITING_AI_URL=https://YOUR_PROVIDER/v1/chat/completions
+						<details><summary>Phím tắt khi nghe chép</summary><div><ul class="files"><li><span>Kiểm tra, sang câu tiếp</span><code>Enter</code></li><li><span>Nghe lại</span><code>Ctrl</code></li><li><span>Phát hoặc dừng</span><code>`</code></li></ul></div></details>
+						<details><summary>Dữ liệu của bạn đi đâu</summary><div><p>Trên web, tiến độ và bài viết chỉ nằm trong trình duyệt của bạn. Xóa dữ liệu trang là mất, và không đồng bộ sang máy khác.</p><p>Bản cài trên máy lưu phần viết ở tệp <code>.hocmay-writing.sqlite</code> trong thư mục người dùng. Muốn học lại từ đầu thì dừng chương trình rồi xóa tệp đó.</p></div></details>
+						<details><summary>Chấm bài viết bằng AI</summary><div><p>Không cấu hình thì máy so câu của bạn với câu mẫu. Muốn AI chấm, tạo tệp <code>.env.local</code> trong thư mục dự án rồi chạy lại:</p><div class="cmd"><pre><code>WRITING_AI_URL=https://YOUR_PROVIDER/v1/chat/completions
 WRITING_AI_MODEL=YOUR_MODEL
 WRITING_AI_KEY=YOUR_KEY</code></pre></div><p>Dùng được với dịch vụ có API kiểu Chat Completions và trả về JSON. Câu bạn viết sẽ được gửi tới dịch vụ đó và có thể tốn phí.</p></div></details>
-						<details><summary>Tiến độ được lưu ở đâu</summary><div><p>Phần nghe chép lưu trong trình duyệt. Phần viết lưu ở tệp <code>.hocmay-writing.sqlite</code> trong thư mục người dùng của bạn. Muốn học lại từ đầu thì tắt máy chủ rồi xóa tệp đó.</p></div></details>
-						<details><summary>Đăng bản của bạn lên GitHub Pages</summary><div><p>Fork kho mã, vào Settings, Pages và chọn nguồn là GitHub Actions. Mỗi lần đẩy lên nhánh <code>main</code>, trang sẽ được kiểm tra rồi đăng. Nếu đổi tên kho, sửa <code>/hoc-may/</code> trong lệnh <code>build:pages</code> ở <code>package.json</code> cho khớp.</p><p>Bản trên GitHub Pages không chấm bằng AI. Đừng mở máy chủ <code>npm run dev</code> cho người ngoài dùng, vì nó chưa có đăng nhập.</p></div></details>
-						<details><summary>Kiểm tra sau khi sửa mã</summary><div><div class="cmd"><pre><code>npm test
-npm run build</code></pre></div></div></details>
+						<details><summary>Đăng bản của bạn lên GitHub Pages</summary><div><p>Fork kho mã, vào Settings, Pages và chọn nguồn là GitHub Actions. Mỗi lần đẩy lên nhánh <code>main</code>, trang sẽ được kiểm tra rồi đăng. Nếu đổi tên kho, sửa <code>/hoc-may/</code> trong lệnh <code>build:pages</code> ở <code>package.json</code> cho khớp.</p><p>Bản trên GitHub Pages không chấm bằng AI. Đừng mở bản đang chạy trên máy bạn cho người ngoài dùng, vì nó chưa có đăng nhập.</p></div></details>
+						<details><summary>Trong mã nguồn có gì</summary><div><ul class="files"><li><span>Giao diện</span><code>src</code></li><li><span>Câu nghe chép</span><code>dictation-data.json</code></li><li><span>Tệp âm thanh</span><code>public/dictation</code></li><li><span>24 bài viết</span><code>src/catalog.ts</code></li><li><span>Chấm bài, lưu tiến độ</span><code>server.ts</code></li></ul><p>Sửa mã xong thì chạy bộ kiểm tra:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd test</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm test</code></pre></div></div></div></details>
+						<details><summary>Cập nhật và gỡ</summary><div><p>Mở terminal trong thư mục <code>hoc-may</code> rồi chạy:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>git pull
+npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>git pull
+npm ci</code></pre></div></div><p>Muốn gỡ thì xóa cả thư mục đó.</p></div></details>
 					</article>
 					<article class="panel" id="setup-agent-rules">
 						<h3 class="name">agent-rules</h3>
-						<p>Dự án này thì phải cài mới dùng được, nhưng chỉ cần một lệnh, không cần Node.js. Trên Windows, chạy trong Git Bash.</p>
+						<p>Trợ lý lập trình AI hay tự cài thêm gói, xóa nhầm tệp hoặc báo xong khi chưa thử. agent-rules là một tệp quy tắc ngắn mà trợ lý đọc trước khi làm, để nó hỏi đúng lúc và báo cáo đúng sự thật.</p>
+						<dl class="facts"><div><dt>Cần có</dt><dd>Claude Code, Codex CLI hoặc Gemini CLI</dd></div><div><dt>Công nghệ</dt><dd>Markdown, Bash</dd></div><div><dt>Dung lượng</dt><dd>chừng 8,5 KB mỗi trợ lý</dd></div><div><dt>Giấy phép</dt><dd>MIT</dd></div></dl>
+						<h3>Làm được gì</h3>
+						<ul class="points"><li>Trước khi thêm gói, trợ lý phải nêu tên, kích thước, lý do rồi chờ bạn duyệt.</li><li>Chỗ bạn đang sửa dở trong tệp phải được giữ nguyên.</li><li>Máy thiếu công cụ kiểm thử thì phải nói là thiếu, không được báo đã đạt.</li><li>Việc nhỏ như sửa lỗi chính tả thì làm luôn, không bày thêm bước.</li></ul>
+						<h3>Cài trên máy</h3>
 						<ol class="steps">
-							<li><h3>Xem trước</h3><p>Lệnh này chỉ in bộ quy tắc ra màn hình, chưa sửa gì trên máy.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --print claude</code></pre></div></li>
-							<li><h3>Cài đặt</h3><p>Đổi <code>claude</code> thành <code>codex</code>, <code>gemini</code> hoặc <code>all</code> nếu bạn dùng trợ lý khác.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></pre></div><p>Ghi chú có sẵn của bạn được giữ nguyên. Tệp cũ được lưu lại một bản <code>.bak</code> ngay bên cạnh.</p></li>
-							<li><h3>Thử xem đã có tác dụng chưa</h3><p>Mở một phiên mới của trợ lý, rồi nhờ nó làm một trong <a href="../du-an/agent-rules/">tám tình huống thử</a>.</p></li>
+							<li><h4>Xem trước</h4><div class="os" data-os="windows"><p class="system">Windows</p><p>Mở <b>Git Bash</b> từ menu Start rồi dán lệnh vào đó. Lệnh này không chạy trong PowerShell.</p></div><p>Lệnh này chỉ in bộ quy tắc ra màn hình, chưa sửa gì trên máy.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --print claude</code></pre></div></li>
+							<li><h4>Cài đặt</h4><p>Đổi <code>claude</code> thành <code>codex</code>, <code>gemini</code> hoặc <code>all</code> nếu bạn dùng trợ lý khác.</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></pre></div><p>Ghi chú có sẵn của bạn được giữ nguyên. Tệp cũ được lưu lại một bản <code>.bak</code> ngay bên cạnh.</p></li>
+							<li><h4>Thử xem đã có tác dụng chưa</h4><p>Mở một phiên mới của trợ lý, rồi nhờ nó làm một trong <a href="../du-an/agent-rules/">tám tình huống thử</a>.</p></li>
 						</ol>
-						<details><summary>Quy tắc được ghi vào đâu</summary><div><ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul></div></details>
+						<details><summary>Quy tắc được ghi vào đâu</summary><div><ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul><div class="os" data-os="windows"><p class="system">Windows</p><p>Dấu <code>~</code> là thư mục người dùng, ví dụ <code>C:\Users\ten-ban</code>.</p></div><div class="os" data-os="macos"><p class="system">macOS</p><p>Dấu <code>~</code> là thư mục người dùng. Thư mục bắt đầu bằng dấu chấm bị ẩn trong Finder, bấm Command Shift và dấu chấm để hiện.</p></div><div class="os" data-os="linux"><p class="system">Linux</p><p>Dấu <code>~</code> là thư mục người dùng, thường là <code>/home/ten-ban</code>.</p></div></div></details>
 						<details><summary>Cập nhật và gỡ</summary><div><p>Muốn cập nhật thì chạy lại đúng lệnh cài. Muốn gỡ thì chạy:</p><div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- --uninstall claude</code></pre></div><p>Lệnh gỡ chỉ xóa phần quy tắc. Các bản <code>.bak</code> vẫn còn cho tới khi bạn tự xóa.</p></div></details>
 						<details><summary>Tự sửa quy tắc</summary><div><p>Tải kho về, sửa <code>core.md</code> hoặc tệp trong thư mục <code>agents</code>, rồi cài từ bản của bạn:</p><div class="cmd"><pre><code>git clone https://github.com/Umnuar/agent-rules.git
 cd agent-rules</code></pre></div><div class="cmd"><pre><code>./install.sh claude</code></pre></div></div></details>
@@ -141,11 +188,11 @@ cd agent-rules</code></pre></div><div class="cmd"><pre><code>./install.sh claude
 				<h2>Khi gặp lỗi</h2>
 				<div>
 					<details><summary>Máy báo không tìm thấy lệnh git, node hoặc npm</summary><div><p>Máy chưa cài, hoặc terminal đã mở từ trước khi cài. Đóng terminal, mở lại rồi thử lần nữa.</p></div></details>
-					<details><summary>PowerShell không cho chạy npm</summary><div><p>Nếu lỗi nhắc tới <code>npm.ps1</code>, gõ <code>npm.cmd</code> thay cho <code>npm</code>, hoặc dùng Git Bash.</p></div></details>
-					<details><summary>Học Mây báo thiếu node:sqlite</summary><div><p>Node.js trên máy quá cũ. Cài bản 24 trở lên rồi chạy lại từ <code>npm ci</code>.</p></div></details>
+					<details><summary>PowerShell báo không được chạy npm.ps1</summary><div><p>Gõ <code>npm.cmd</code> thay cho <code>npm</code>, và <code>npx.cmd</code> thay cho <code>npx</code>. Các lệnh cho Windows ở trên đã viết sẵn như vậy.</p></div></details>
+					<details><summary>Học Mây báo thiếu node:sqlite</summary><div><p>Node.js trên máy quá cũ. Cài bản 24 trở lên rồi làm lại từ bước cài các gói.</p></div></details>
 					<details><summary>Mở địa chỉ localhost không thấy gì</summary><div><p>Có thể cổng đó đang có chương trình khác dùng, nên trang đã chuyển sang cổng kế tiếp. Xem địa chỉ ở dòng <code>Local</code> trong terminal, và đừng đóng terminal khi đang dùng.</p></div></details>
 					<details><summary>agent-rules dừng lại vì có bộ quy tắc cũ</summary><div><p>Bạn từng chép tay bản cũ và đã sửa nó, nên lệnh cài không dám ghi đè. Mở tệp mà lệnh vừa nêu tên, xóa phần quy tắc cũ, giữ ghi chú của bạn rồi chạy lại.</p></div></details>
-					<p>Vẫn chưa được thì <a href="https://m.me/Umnuar">nhắn mình qua Messenger</a>, kèm ảnh chụp dòng báo lỗi.</p>
+					<p>Vẫn chưa được thì <a href="https://m.me/Umnuar">nhắn mình qua Messenger</a>, kèm ảnh chụp dòng báo lỗi và tên hệ điều hành.</p>
 				</div>
 			</section>
 		</main>
