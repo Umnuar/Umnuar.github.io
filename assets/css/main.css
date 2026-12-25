@@ -94,10 +94,17 @@ img { display: block; width: 100%; height: auto; }
 .bar.live > .pane { z-index: -2; -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
 /* Nền dưới nét chữ được làm mờ, bỏ màu, đẩy hẳn về đen hoặc trắng rồi đảo lại: chữ luôn ngược với nền. */
 .bar.live > .ink { --invert: blur(6px) grayscale(1) contrast(40) invert(1); z-index: 1; border-radius: 0; -webkit-backdrop-filter: var(--invert); backdrop-filter: var(--invert); mask: var(--letters); }
-/* Chuyển cảnh là trình duyệt chạy hiệu ứng trên ảnh chụp trang. Safari chụp thiếu lớp đảo màu, nên lúc đó tô chữ bằng màu thật (glass.js tính sẵn). */
-:is(.sweeping, :active-view-transition) .bar.live:not(.refracts) > .ink { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(var(--ink-over) var(--cut), var(--ink-under) 0); }
+/* Giữ sẵn khuôn chữ của cả hai màu, để đổi sáng tối là có ngay. */
+.bar.live > .ink::before, .bar.live > .ink::after { content: ''; position: absolute; width: 1px; height: 1px; mask: var(--with-moon); }
+.bar.live > .ink::after { mask: var(--with-sun); }
 .bar.live > a { -webkit-text-fill-color: transparent; }
 .bar.live .icon { opacity: 0; }
+/* Lúc sóng chạy, trình duyệt làm việc trên ảnh chụp trang. Khuôn chữ hay lớp đảo màu mà chụp thiếu thì thanh mất chữ hoặc thành hình chữ nhật,
+   nên khi đó dùng chữ thật và mặt kính tô màu thường. Màu do glass.js tính sẵn cho nửa trên và nửa dưới thanh. */
+:is(.sweeping, :active-view-transition) .bar.live > .ink { visibility: hidden; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:is(.sweeping, :active-view-transition) .bar.live > .pane { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(var(--paper-over) var(--cut), var(--paper-under) 0); }
+:is(.sweeping, :active-view-transition) .bar.live > a { background: linear-gradient(var(--ink-over) calc(var(--cut) - 6px), var(--ink-under) 0); -webkit-background-clip: text; background-clip: text; }
+:is(.sweeping, :active-view-transition) .bar.live .icon { opacity: 1; }
 .twin { display: none; }
 /* glass.js đặt data-ground theo nền dưới giữa thanh. Chữ trên thanh .live không dùng tới nó. */
 .bar[data-ground='light'], .toast[data-ground='light'] { color-scheme: light; }
