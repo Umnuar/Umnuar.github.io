@@ -1,7 +1,8 @@
 import { calm, opaque, spring, t } from './theme.js';
 
 // Giọt kính đi theo con trỏ, tới nút thì ôm khít nút, tới liên kết thì bọc quanh chữ.
-// Con trỏ thật vẫn hiện. Đầu trang và thanh điều hướng đã có kính riêng nên giọt này ẩn đi.
+// Con trỏ thật vẫn hiện. Đầu trang đã có kính riêng nên giọt này ẩn đi.
+// Trên thanh điều hướng cũng vậy, nhưng lúc giọt kính của thanh đang trượt thì nhường chỗ cho nó.
 const SIZE = 30;
 const LOOSE = { omega: 30, zeta: 0.8 };
 const STUCK = { omega: 24, zeta: 1 }; // không nảy quá, để viền không lệch khỏi nút
@@ -24,7 +25,7 @@ if (mouse.matches) {
 	let last = 0;
 
 	const find = (element) => {
-		if (!(element instanceof Element) || element.closest('.hero, .finale, .bar, .sheets, dialog')) return undefined;
+		if (!(element instanceof Element) || element.closest('.hero, .finale, .bar.flowing, .sheets, dialog')) return undefined;
 		return element.closest('a, button');
 	};
 	const goal = () => {
@@ -86,6 +87,7 @@ if (mouse.matches) {
 		look();
 	}, { passive: true });
 	addEventListener('scroll', () => at && look(), { passive: true });
+	new MutationObserver(() => at && look()).observe(document.querySelector('.bar'), { attributeFilter: ['class'] });
 	document.documentElement.addEventListener('pointerleave', () => {
 		held = at = null;
 		bead.classList.remove('shown');
