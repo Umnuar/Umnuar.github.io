@@ -2,6 +2,8 @@
 export const root = document.documentElement;
 export const byId = (id) => document.getElementById(id);
 export const density = Math.min(devicePixelRatio || 1, 2);
+// Điện thoại xoay ngang: màn hình rất thấp. Cùng điều kiện với main.css.
+export const flat = matchMedia('(orientation: landscape) and (min-width: 480px) and (max-height: 480px)');
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const opaque = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
 // real: máy có card đồ họa thật (lens.js kiểm tra).

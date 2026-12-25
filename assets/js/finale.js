@@ -1,6 +1,6 @@
 import { createLens } from './lens.js';
 import { decorate } from './season.js';
-import { onLanguage } from './theme.js';
+import { flat, onLanguage } from './theme.js';
 
 // Cuối trang: thấu kính trở lại, lướt vào rồi nằm đợi cạnh tiêu đề, trên điện thoại thì cạnh nút nhắn tin.
 const host = document.querySelector('.finale');
@@ -17,8 +17,15 @@ new IntersectionObserver(([entry], observer) => {
 	element.setAttribute('aria-hidden', 'true');
 	element.append(document.createElement('canvas'));
 	host.append(element);
-	const phone = matchMedia('(max-width: 760px)').matches;
-	lens = createLens(host, { picture, text: 'h2, .offer, .prices b, .prices span, .email a', anchor: phone ? '.actions' : 'h2', at: phone ? [0.84, 0.5] : [0.52, 0.5] });
+	const phone = matchMedia('(max-width: 760px)');
+	const spot = () => {
+		if (flat.matches) return ['.actions', innerWidth > 960 ? 0.41 : 0.84, innerWidth > 960 ? 0.2 : 0.5];
+		if (!phone.matches) return ['h2', 0.52, 0.5];
+		// Màn hẹp nhất không đủ chỗ cạnh nút thì kính lên cạnh dòng đầu của tiêu đề.
+		const beside = host.offsetWidth * 0.84 - innerWidth * 0.1 > host.querySelector('.actions a').offsetWidth + 8;
+		return beside ? ['.actions', 0.84, 0.5] : ['h2', 0.9, 0.14];
+	};
+	lens = createLens(host, { picture, text: 'h2, .offer, .prices b, .prices span, .email a', spot });
 	host.addEventListener('pointerleave', lens.goHome);
 	new IntersectionObserver(([seen], watcher) => {
 		if (!seen.isIntersecting) return;

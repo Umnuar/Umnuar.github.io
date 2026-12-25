@@ -24,11 +24,12 @@ const tryName = () => pick('thu', 'try');
 const commands = () => ['help', 'ls', 'cd', 'pwd', 'cat', 'head', './install.sh', 'git clone', tryName(), 'clear'];
 
 function build(host, place) {
+	const id = `terminal-line-${host.closest('.page')?.classList.contains('story') ? 'story' : 'home'}`; // hai trang có thể cùng nằm trong một tài liệu
 	const box = document.createElement('div');
 	box.className = 'terminal';
 	box.innerHTML = `<div class="titlebar"><span>agent-rules</span><button type="button" class="copy">${t('Chép lệnh cài', 'Copy install command')}</button></div>
 		<div class="screen"><div class="log" role="log" aria-live="off" aria-label="Terminal"></div>
-		<form><label for="terminal-line"><span class="sr">${t('Gõ lệnh', 'Type a command')}</span><span class="path" aria-hidden="true"></span></label><input id="terminal-line" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" /><i class="caret" aria-hidden="true"></i></form></div>
+		<form><label for="${id}"><span class="sr">${t('Gõ lệnh', 'Type a command')}</span><span class="path" aria-hidden="true"></span></label><input id="${id}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" /><i class="caret" aria-hidden="true"></i></form></div>
 		<div class="keys"></div>`;
 	host[place](box);
 	const [screen, log, form, field, path, keys] = ['.screen', '.log', 'form', 'input', '.path', '.keys'].map((name) => box.querySelector(name));
@@ -320,7 +321,7 @@ function build(host, place) {
 }
 onPage((page) => {
 	const stage = page.querySelector('#agent-rules > .stage');
-	const files = page.querySelector('.part > div > .files'); // trang chuyện của agent-rules
+	const opening = page.querySelector('.opening.beside'); // trang chuyện của agent-rules
 	if (stage) build(stage, 'prepend');
-	else if (files) build(files, 'after');
+	else if (opening) build(opening, 'append');
 });

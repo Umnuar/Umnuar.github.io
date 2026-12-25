@@ -62,7 +62,7 @@
 		<div class="page story">
 		<div class="topline"><a href="../../">Umnuar</a><div class="tools"><a href="../../en/projects/agent-rules/" lang="en" hreflang="en">English</a><button type="button" class="quick" id="open-palette" hidden>Tìm nhanh <kbd>Ctrl K</kbd></button></div></div>
 		<main id="chuyen">
-			<header class="opening">
+			<header class="opening beside">
 				<h1>agent-rules</h1>
 				<p class="lead">Quy tắc cho trợ lý lập trình AI: một phần lõi dùng chung, cộng phần riêng cho Claude Code, Codex CLI và Gemini CLI.</p>
 				<div class="actions"><a class="pill call" href="../../cai-dat/#setup-agent-rules">Cách cài</a><a class="glass pill" href="https://github.com/Umnuar/agent-rules">Xem trên GitHub</a></div>
@@ -98,7 +98,7 @@
 				<h2>Cài đặt</h2>
 				<div>
 					<p>Chạy một lệnh, không cần tải kho về. Đổi <code>claude</code> thành <code>codex</code>, <code>gemini</code> hoặc <code>all</code> nếu cần:</p>
-					<p><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></p>
+					<div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/Umnuar/agent-rules/main/install.sh | bash -s -- claude</code></pre></div>
 					<p>Quy tắc được ghi vào tệp cấu hình chung của trợ lý. Ghi chú bạn đang có được giữ nguyên, và tệp cũ được lưu lại một bản trước khi sửa. Muốn gỡ thì thêm <code>--uninstall</code> trước tên trợ lý.</p>
 					<ul class="files"><li><span>Claude Code</span><code>~/.claude/CLAUDE.md</code></li><li><span>Codex CLI</span><code>~/.codex/AGENTS.md</code></li><li><span>Gemini CLI</span><code>~/.gemini/GEMINI.md</code></li></ul>
 				</div>
