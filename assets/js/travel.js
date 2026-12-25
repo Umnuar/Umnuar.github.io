@@ -1,5 +1,5 @@
 import { addView, bring, detach, fetchPage, langAt, pair, pathOf, showShared, translate, viewAt, views } from './language.js';
-import { calm, onPage, onShow, root, setLanguage, wave } from './theme.js';
+import { busy, calm, hurry, onPage, onShow, root, setLanguage, wave } from './theme.js';
 import { say } from './glass.js';
 
 // Đi giữa các trang và đổi tiếng mà không tải lại: thanh điều hướng luôn là một, nên giọt kính chạy trọn đường.
@@ -58,6 +58,45 @@ function fly(pictures, boxes) {
 	});
 }
 
+// Bấm dồn thì nhiều trang cùng đang tan. Trang trên cùng đứng đầu danh sách; phần hiện của mỗi trang trên màn hình
+// được giữ nguyên lúc đổi thứ tự, nên quay lại giữa chừng cũng không chớp.
+let fading = [];
+// Tan chậm để mắt kịp quen: có khi đang ở phần nền đen mà trang mới nền trắng.
+const FADE = { duration: 850, easing: 'cubic-bezier(0.45, 0, 0.4, 1)' };
+function crossfade(old, view) {
+	let left = 1;
+	const layers = [...fading, old].map((one) => {
+		const opacity = one === old ? 1 : Number(getComputedStyle(one.page).opacity);
+		const share = left * opacity;
+		left -= share;
+		return { one, share };
+	});
+	left = 1;
+	fading = [];
+	for (const { one, share } of layers) {
+		one.fade?.cancel();
+		one.fade = null;
+		if (one === view) continue;
+		const from = left > 0.001 ? Math.min(1, share / left) : 0;
+		left -= share;
+		if (calm.matches || from < 0.02) {
+			park(one);
+			continue;
+		}
+		fading.push(one);
+		one.page.style.zIndex = 9 - Math.min(8, fading.length);
+		one.fade = one.page.animate({ opacity: [from, 0] }, FADE);
+		one.fade.finished.then(() => {
+			fading = fading.filter((other) => other !== one);
+			park(one);
+		}, () => {});
+	}
+}
+function park({ page }) {
+	page.classList.replace('leaving', 'away');
+	page.style.top = page.style.zIndex = '';
+}
+
 function land(hash, spot) {
 	const target = !spot && hash && document.getElementById(decodeURIComponent(hash.slice(1)));
 	if (target) target.scrollIntoView({ behavior: 'instant' });
@@ -74,9 +113,9 @@ function show(view, lang, url, back) {
 	const known = view.page.ownerDocument === document; // trang vừa tải về còn nằm trong tài liệu riêng
 	old.page.style.top = `${top}px`;
 	old.page.classList.add('leaving');
-	view.fade?.cancel();
+	crossfade(old, view);
 	view.page.classList.remove('leaving', 'away');
-	view.page.style.top = '';
+	view.page.style.top = view.page.style.zIndex = '';
 	if (!known) old.page.after(view.page);
 	current = view;
 	if (view.changes) bring(view, lang);
@@ -92,43 +131,52 @@ function show(view, lang, url, back) {
 	onShow.tell(view.shared[lang].marked);
 	say(document.title);
 
-	const away = () => {
-		if (old === current) return;
-		old.page.classList.replace('leaving', 'away');
-		old.page.style.top = '';
-	};
-	// Tan chậm để mắt kịp quen: có khi đang ở phần nền đen mà trang mới nền trắng.
-	if (calm.matches) away();
-	else {
-		old.fade = old.page.animate({ opacity: [1, 0] }, { duration: 850, easing: 'cubic-bezier(0.45, 0, 0.4, 1)' });
-		old.fade.finished.then(away, () => {});
-		fly(twin(view.page), boxes);
-	}
-	if (!known && view.page.querySelector('.hero')) startHome(hash, spot);
+	if (!calm.matches) fly(twin(view.page), boxes);
+	if (view.page.querySelector('.hero')) startHome(view, hash, spot);
 }
 // Phần đầu trang 3D, dùng thử và cuối trang chỉ cần khi mở trang chủ. Đợi giọt kính trên thanh chạy xong rồi mới dựng, để không giật.
-async function startHome(hash, spot) {
+let homeReady = Boolean(document.querySelector('.hero'));
+let homeTimer = 0;
+async function startHome(view, hash, spot) {
+	if (homeReady) return;
 	const landed = scrollY;
-	await new Promise((done) => setTimeout(done, calm.matches ? 0 : 950));
+	clearTimeout(homeTimer);
+	await new Promise((done) => (homeTimer = setTimeout(done, calm.matches ? 0 : 950)));
+	// Chỉ ghé qua rồi đi ngay thì để lần sau.
+	if (current !== view || homeReady) return;
+	homeReady = true;
 	await import('./main.js');
-	if (Math.abs(scrollY - landed) < 2) land(hash, spot);
+	if (current === view && Math.abs(scrollY - landed) < 2) land(hash, spot);
 }
 
-async function visit(url, back = false) {
-	const turn = ++latest;
-	const path = pathOf(url);
+async function prepare(path) {
 	const view = viewAt(path) ?? (await fetchView(path));
 	const lang = langAt(view, path);
 	if (view.lang !== lang || root.lang !== lang) await pair(view);
-	if (turn === latest) show(view, lang, url, back);
+	return { view, lang };
+}
+async function visit(url, back = false, link = null) {
+	const turn = ++latest;
+	const path = pathOf(url);
+	const loading = prepare(path);
+	// Chỉ việc tải trang mới bị giới hạn thời gian, đợi sóng chạy nốt thì không tính.
+	const { view, lang } = await (back ? loading : Promise.race([loading, late()]));
+	while (busy()) await hurry();
+	// Trong lúc đợi mà trang vừa đổi tiếng thì đường dẫn của nút đã bấm cũng đổi theo.
+	if (turn === latest && link?.isConnected && link.href !== String(url)) return follow(link.href, link);
+	if (turn === latest && view !== current) show(view, lang, url, back);
 }
 const plainly = (url) => location.assign(url);
 // Mở một địa chỉ: trang của mình thì đổi tại chỗ, nơi khác thì đi như thường.
-export function follow(url) {
+export function follow(url, link) {
 	const to = new URL(url, location.href);
 	const ours = current && to.origin === location.origin && OURS.test(pathOf(to));
 	if (!ours) return plainly(to);
-	if (viewAt(pathOf(to)) !== current) return void Promise.race([visit(to), late()]).catch(() => plainly(to));
+	if (viewAt(pathOf(to)) !== current) {
+		const turn = latest + 1;
+		return void visit(to, false, link).catch(() => turn === latest && plainly(to)); // đã bấm sang nơi khác thì thôi
+	}
+	latest++; // cú bấm trước còn đang đợi thì bỏ
 	if (to.hash) return plainly(to);
 	scrollTo({ top: 0 });
 }
@@ -156,6 +204,22 @@ function speak(lang, back) {
 	if (!back) settle();
 }
 
+async function swap(lang) {
+	const view = current;
+	const { link } = view;
+	const { href } = link;
+	try {
+		await Promise.race([pair(view), late()]);
+	} catch {
+		return plainly(href);
+	}
+	while (busy(link)) await hurry();
+	// Trong lúc đợi mà đã sang trang khác thì đổi tiếng ở trang đó.
+	if (view !== current) return root.lang === lang ? undefined : swap(lang);
+	const to = (tongue) => () => view === current && speak(tongue, false);
+	wave(link, to(lang), to(lang === 'en' ? 'vi' : 'en'));
+}
+
 if (current) {
 	stamp();
 	addEventListener('scroll', remember, { passive: true });
@@ -164,16 +228,13 @@ if (current) {
 		if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target || link.origin !== location.origin) return;
 		if (link === current.link) {
 			event.preventDefault();
-			const lang = link.hreflang;
-			const { href } = link;
-			const view = current;
-			Promise.race([pair(view), late()]).then(() => view === current && wave(link, () => speak(lang, false)), () => plainly(href));
-			return;
+			return void swap(root.lang === 'en' ? 'vi' : 'en');
 		}
 		const path = pathOf(link.href);
-		if (!OURS.test(path) || (viewAt(path) === current && link.hash)) return;
+		if (!OURS.test(path)) return;
+		if (viewAt(path) === current && link.hash) return void latest++;
 		event.preventDefault();
-		follow(link.href);
+		follow(link.href, link);
 	});
 	// Nút Back và Forward.
 	addEventListener('popstate', () => {
@@ -183,7 +244,12 @@ if (current) {
 		if (viewAt(path) !== current) return void visit(location.href, true).catch(() => location.reload());
 		latest++;
 		const lang = langAt(current, path);
-		if (lang !== root.lang) pair(current).then(() => wave(current.link, () => speak(lang, true)), () => location.reload());
+		if (lang !== root.lang) pair(current).then(async () => {
+			while (busy()) await hurry();
+			// Đợi xong mà đã bấm tiếp đi nơi khác thì thôi.
+			const now = langAt(current, pathOf(location.href));
+			if (now && now !== root.lang) wave(current.link, () => speak(now, true), () => speak(now === 'en' ? 'vi' : 'en', false));
+		}).catch(() => location.reload());
 	});
 	// Phím Tab đầu tiên: nhảy tới nội dung của trang đang mở.
 	document.querySelector('.skip').addEventListener('click', () => {

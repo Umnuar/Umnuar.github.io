@@ -99,10 +99,9 @@ img { display: block; width: 100%; height: auto; }
 .bar.live > .ink::after { mask: var(--with-sun); }
 .bar.live > a { -webkit-text-fill-color: transparent; }
 .bar.live .icon { opacity: 0; }
-/* Lúc sóng chạy, trình duyệt làm việc trên ảnh chụp trang. Khuôn chữ hay lớp đảo màu mà chụp thiếu thì thanh mất chữ hoặc thành hình chữ nhật,
-   nên khi đó dùng chữ thật và mặt kính tô màu thường. Màu do glass.js tính sẵn cho nửa trên và nửa dưới thanh. */
-:is(.sweeping, :active-view-transition) .bar.live > .ink { visibility: hidden; -webkit-backdrop-filter: none; backdrop-filter: none; }
-:is(.sweeping, :active-view-transition) .bar.live > .pane { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(var(--paper-over) var(--cut), var(--paper-under) 0); }
+/* Lúc sóng chạy, trình duyệt làm việc trên ảnh chụp trang. Khuôn chữ mà chụp thiếu thì thanh mất chữ hoặc thành hình chữ nhật, nên khi đó dùng chữ thật,
+   màu do glass.js tính sẵn cho nửa trên và nửa dưới thanh. Mặt kính vẫn là kính. */
+:is(.sweeping, :active-view-transition):not(.apart:not(.caught)) .bar.live > .ink { visibility: hidden; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :is(.sweeping, :active-view-transition) .bar.live > a { background: linear-gradient(var(--ink-over) calc(var(--cut) - 6px), var(--ink-under) 0); -webkit-background-clip: text; background-clip: text; }
 :is(.sweeping, :active-view-transition) .bar.live .icon { opacity: 1; }
 .twin { display: none; }
@@ -157,6 +156,15 @@ img { display: block; width: 100%; height: auto; }
 		rgb(255 240 0 / 0.85) calc(var(--sweep) - 5px), rgb(255 40 40 / 0.85) calc(var(--sweep) - 3px), #fff calc(var(--sweep) - 1px) calc(var(--sweep) + 1px),
 		rgb(0 240 255 / 0.85) calc(var(--sweep) + 3px), rgb(20 40 255 / 0.85) calc(var(--sweep) + 5px), rgb(128 128 128 / 0.25) calc(var(--sweep) + 8px), transparent calc(var(--sweep) + 40px));
 	mask: radial-gradient(circle at var(--sweep-x) var(--sweep-y), transparent calc(var(--sweep) - 64px), #000 calc(var(--sweep) - 24px) calc(var(--sweep) + 16px), transparent calc(var(--sweep) + 46px)); }
+/* Thanh điều hướng thành lớp riêng (Safari, Firefox): mặt kính làm mờ thẳng làn sóng bên dưới, chữ đổi màu đúng chỗ sóng đi qua. */
+.apart .bar { view-transition-name: bar; }
+.apart::view-transition-group(bar) { animation: none; border-radius: 999px; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); box-shadow: 0 8px 28px rgb(0 0 0 / 0.16); }
+/* Ảnh chụp bị cắt vuông theo khung, nên bóng đổ do chính lớp này vẽ. */
+.apart::view-transition-image-pair(bar) { isolation: auto; overflow: clip; border-radius: inherit; }
+.apart::view-transition-old(bar), .apart::view-transition-new(bar) { animation: none; mix-blend-mode: normal; }
+.apart::view-transition-new(bar) { clip-path: circle(var(--sweep) at var(--bar-x) var(--bar-y)); }
+.apart::view-transition-old(bar) { mask: radial-gradient(circle at var(--bar-x) var(--bar-y), transparent var(--sweep), #000 calc(var(--sweep) + 1px)); }
+.apart.caught .bar > .pane { -webkit-backdrop-filter: none; backdrop-filter: none; } /* chụp xong thì mặt kính là việc của lớp riêng. Trước và sau đó hai loại chữ chồng lên nhau, để không có khung hình nào trống chữ. */
 .sweeping.frosted::view-transition-group(sweep) { backdrop-filter: blur(7px); }
 
 @media (pointer: coarse) { kbd { display: none; } }

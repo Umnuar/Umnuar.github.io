@@ -138,7 +138,6 @@ function setGround(dark, cut, height) {
 	bar.style.setProperty('--cut', `${cut.toFixed(1)}px`);
 	['over', 'under'].forEach((half, index) => {
 		bar.style.setProperty(`--ink-${half}`, dark[index] ? '#fff' : '#000');
-		bar.style.setProperty(`--paper-${half}`, dark[index] ? 'rgb(8 8 8 / 0.88)' : 'rgb(255 255 255 / 0.88)');
 	});
 	if (bar.classList.contains('flowing')) drawDrop();
 }
@@ -381,7 +380,12 @@ for (const { link } of stops) {
 		chosenTimer = setTimeout(release, 1500);
 	});
 }
-addEventListener('scrollend', () => chosen && release());
+// Trang còn cuộn thì còn giữ. Không dùng scrollend: bấm dồn thì lần cuộn cũ bị ngắt cũng báo xong, giọt kính sẽ chạy lùi.
+addEventListener('scroll', () => {
+	if (!chosen) return;
+	clearTimeout(chosenTimer);
+	chosenTimer = setTimeout(release, 250);
+}, { passive: true });
 // Sang trang khác thì thanh vẫn là thanh này, giọt kính đang chạy cứ chạy tiếp.
 onShow((index) => {
 	marked = stops[index]?.link ?? marked;
@@ -394,7 +398,8 @@ onShow((index) => {
 bar.addEventListener('dragstart', (event) => event.preventDefault());
 bar.addEventListener('pointerdown', (event) => {
 	const link = event.target.closest('a');
-	if (!link || event.button || hold || !event.isPrimary) return;
+	if (!link || event.button || !event.isPrimary) return;
+	hold?.end(); // lần nhấn trước không nhận được tín hiệu thả tay
 	const local = (at) => at.clientX - bar.getBoundingClientRect().left;
 	const start = local(event);
 	hold = { x: start, moved: false, open: link === current };
@@ -409,11 +414,12 @@ bar.addEventListener('pointerdown', (event) => {
 		removeEventListener('pointermove', move);
 		const { moved, x } = hold;
 		hold = null;
-		if (!moved) return;
+		if (!moved || !at) return;
 		skipClick(bar);
 		const target = nearest(x);
 		if (at.type === 'pointerup' && target !== current) target.click();
 	};
+	hold.end = end;
 	addEventListener('pointermove', move, { passive: true });
 	for (const type of ['pointerup', 'pointercancel']) addEventListener(type, end);
 });
@@ -443,11 +449,8 @@ onLanguage(refreshBar);
 onTheme(() => {
 	// Đổi sáng tối thì thứ nằm dưới thanh vẫn vậy, chỉ đổi màu. Tính ngay để ảnh chụp trang mới có chữ đúng màu.
 	if (ground.over) setGround([!isLight(ground.over), !isLight(ground.under)], ground.cut, bar.offsetHeight);
+	// Chữ không đổi chỗ, khuôn đã có sẵn cho cả hai màu, nên giọt kính đang chạy thì cứ chạy tiếp.
 	queueGround();
-	// Chữ không đổi chỗ, khuôn đã có sẵn cho cả hai màu nên không phải làm lại.
-	if (!dropFrame) return;
-	stopDrop();
-	placeThumb();
 });
 opaque.addEventListener('change', refreshBar);
 queueGround();

@@ -107,9 +107,36 @@ export function toggleTheme() {
 const ring = document.createElement('div');
 ring.className = 'sweep';
 ring.setAttribute('aria-hidden', 'true');
-let latest = null;
-export function wave(button, change) {
+// Safari và Firefox bỏ backdrop-filter của những thứ nằm trong ảnh chụp trang, nên ở đó thanh điều hướng đứng thành lớp riêng, có kính riêng trên làn sóng.
+// Canvas 3D ở đó cũng phải giữ hình (preserveDrawingBuffer), không thì trong ảnh chụp nó trống trơn.
+export const apart = !/Chrome\//.test(navigator.userAgent);
+// Safari hiện canvas 3D ra màn hình ngay cả khi trang cũ còn đang đứng yên chờ chụp, nên ở đó đợi sóng bắt đầu lan rồi mới vẽ màu mới.
+let shot = null;
+export const snapping = () => Boolean(shot);
+export const afterSnap = (job) => (shot ? void shot.then(job, job) : job());
+let running = null;
+const frame = () => new Promise((done) => requestAnimationFrame(done));
+// Làn sóng đang chạy mà cần đi chỗ khác thì cho nó chạy nốt thật nhanh, không cắt ngang.
+export async function hurry() {
+	// Đợi xong mà có sóng khác vừa bắt đầu thì đợi tiếp.
+	while (running) {
+		running.pace = 4;
+		for (const part of running.parts) part.updatePlaybackRate(running.back ? -4 : 4);
+		await running.done;
+	}
+}
+export const busy = (button) => Boolean(running) && running.button !== button;
+// change đổi trang, undo đổi ngược lại. Bấm lại đúng nút đó khi sóng còn chạy thì sóng quay đầu từ chỗ đang tới.
+export function wave(button, change, undo) {
 	if (!document.startViewTransition || calm.matches || opaque.matches) return change();
+	if (busy(button)) return void hurry().then(() => wave(button, change, undo));
+	// Sóng vừa tới nơi, đang dọn: đợi xong rồi mới tính lượt này.
+	if (running?.closing) return void running.done.then(() => wave(button, change, undo));
+	if (running) {
+		running.back = !running.back;
+		for (const part of running.parts) part.updatePlaybackRate(running.back ? -running.pace : running.pace);
+		return;
+	}
 	const box = button.getBoundingClientRect();
 	const seen = box.bottom > 0 && box.top < innerHeight;
 	const x = seen ? box.left + box.width / 2 : innerWidth / 2;
@@ -118,33 +145,76 @@ export function wave(button, change) {
 	document.body.append(ring);
 	root.style.setProperty('--sweep-x', `${x}px`);
 	root.style.setProperty('--sweep-y', `${y}px`);
+	const bar = document.querySelector('.bar').getBoundingClientRect();
+	root.style.setProperty('--bar-x', `${x - bar.left}px`);
+	root.style.setProperty('--bar-y', `${y - bar.top}px`);
 	root.classList.add('sweeping');
+	root.classList.toggle('apart', apart);
 	// Máy không có card đồ họa thì bỏ phần làm mờ và phóng cho nhẹ.
 	root.classList.toggle('frosted', graphics.real);
-	const turn = (latest = document.startViewTransition(change));
-	const parts = [];
-	turn.ready
-		.then(() => {
-			const play = (part, frames, options) => parts.push(root.animate(frames, { duration: 1100, easing: 'cubic-bezier(0.5, 0, 0.25, 1)', fill: 'both', pseudoElement: `::view-transition-${part}`, ...options }));
-			// Mép trang mới và vòng kính cùng đi theo --sweep nên không bao giờ lệch nhau.
-			const spread = { '--sweep': ['0px', `${reach}px`] };
-			play('new(root)', spread);
-			play('group(sweep)', spread);
-			play('group(sweep)', { opacity: [0, 1, 1, 0], offset: [0, 0.12, 0.8, 1] }, { easing: 'linear' });
-			play('new(root)', { scale: graphics.real ? [1.05, 1] : [1, 1] });
+	const turn = document.startViewTransition(() => {
+		root.classList.add('caught');
+		return change();
+	});
+	if (apart) shot = turn.ready.then(() => new Promise((done) => setTimeout(done, 200)));
+	shot?.then(() => (shot = null), () => (shot = null));
+	const now = (running = { button, parts: [], back: false, pace: 1 });
+	const play = (part, frames, options) => root.animate(frames, { duration: 1100, easing: 'cubic-bezier(0.5, 0, 0.25, 1)', fill: 'both', pseudoElement: `::view-transition-${part}`, ...options });
+	const run = async () => {
+		await turn.ready;
+		// Mép trang mới và vòng kính cùng đi theo --sweep nên không bao giờ lệch nhau.
+		const spread = { '--sweep': ['0px', `${reach}px`] };
+		const parts = [
+			play('new(root)', spread),
+			play('group(sweep)', spread),
+			play('group(sweep)', { opacity: [0, 1, 1, 0], offset: [0, 0.12, 0.8, 1] }, { easing: 'linear' }),
+			play('new(root)', { scale: graphics.real ? [1.05, 1] : [1, 1] }),
 			// Trang cũ bị sóng đẩy nhẹ ra ngoài.
-			play('old(root)', { scale: graphics.real ? [1, 1.03] : [1, 1] });
-		})
-		.catch(() => {});
-	turn.finished
+			play('old(root)', { scale: graphics.real ? [1, 1.03] : [1, 1] })
+		];
+		if (apart) parts.push(play('new(bar)', spread), play('old(bar)', spread));
+		now.parts = parts;
+		now.played = parts;
+		// Giữ ảnh chụp trên màn hình cho tới khi trang bên dưới đã đổi lại xong.
+		const keep = play('old(root)', { opacity: [1, 1] });
+		keep.pause();
+		for (const part of parts) part.updatePlaybackRate(now.back ? -now.pace : now.pace);
+		// Quay đầu thì finished được hẹn lại, nên đợi tới khi mọi phần thật sự dừng.
+		while (parts.some(({ playState }) => playState === 'running')) await Promise.all(parts.map(({ finished }) => finished));
+		now.parts = [];
+		now.closing = true;
+		if (now.back) {
+			undo();
+			await frame();
+			await frame();
+		}
+		root.classList.remove('caught');
+		if (apart) await frame();
+		keep.cancel();
+	};
+	now.done = run()
+		// Trình duyệt bỏ ngang (xoay máy, chuyển thẻ): trang đã đổi rồi, nếu đang quay đầu thì đổi lại.
+		.catch(() => now.back && turn.updateCallbackDone.then(undo))
+		.then(() => turn.finished)
 		.catch(() => {})
-		.finally(() => {
-			// fill: both giữ hiệu ứng lại mãi, không dọn thì lần đổi sau bị chồng lên.
-			for (const part of parts) part.cancel();
-			if (latest === turn) root.classList.remove('sweeping', 'frosted');
+		.then(() => {
+			// fill: both giữ khung cuối tới khi trình duyệt dọn xong ảnh chụp; giờ mới bỏ, không thì trang cũ chớp lại một nhịp.
+			now.played?.forEach((part) => part.cancel());
+			root.classList.remove('sweeping', 'frosted', 'apart', 'caught');
+			running = null;
 		});
 }
-export const sweepTheme = () => wave(themeButton, toggleTheme);
+// Lúc sóng chạy, trình duyệt phủ ảnh chụp lên cả trang nên cú bấm rơi vào <html>. Tự tìm xem tay đang ở trên nút nào.
+let press = null;
+addEventListener('pointerdown', ({ target, clientX, clientY, isPrimary }) => (press = running && target === root && isPrimary ? { clientX, clientY } : null), { passive: true });
+addEventListener('pointerup', ({ clientX, clientY }) => {
+	if (!press || Math.hypot(clientX - press.clientX, clientY - press.clientY) > 10) return;
+	press = null;
+	const under = (element) => [...element.getClientRects()].some(({ left, right, top, bottom }) => clientX >= left && clientX <= right && clientY >= top && clientY <= bottom);
+	const buttons = [...document.querySelectorAll('.bar > :is(a, button)'), ...document.querySelectorAll('.page:not(.away, .leaving) :is(a[href], button, summary)')];
+	buttons.find((element) => under(element) && getComputedStyle(element).visibility === 'visible')?.click();
+}, { passive: true });
+export const sweepTheme = () => wave(themeButton, toggleTheme, toggleTheme);
 themeButton.addEventListener('click', sweepTheme);
 
 // Đổi tiếng thì giữ nguyên mùa hay giờ đang xem thử.

@@ -1,4 +1,4 @@
-import { calm, density, drawText, graphics, isDark, onTheme } from './theme.js';
+import { afterSnap, apart, calm, density, drawText, graphics, isDark, onTheme, snapping } from './theme.js';
 import { createLetters } from './letters.js';
 
 const TILE = 8;
@@ -114,7 +114,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 	// Cùng phép khúc xạ như bản CPU bên dưới, nhưng card đồ họa tính mọi điểm cùng lúc.
 	function createGpu() {
 		// Máy không có card đồ họa thật thì bản CPU nhanh hơn, nên từ chối WebGL giả lập.
-		const gl = lensCanvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, failIfMajorPerformanceCaveat: true });
+		const gl = lensCanvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: apart, failIfMajorPerformanceCaveat: true });
 		const info = gl?.getExtension('WEBGL_debug_renderer_info');
 		if (!gl || /swiftshader|llvmpipe|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '')) return null;
 		const program = gl.createProgram();
@@ -300,7 +300,7 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 	}
 
 	function drawLens() {
-		if (!scene || !(gpu || bends)) return;
+		if (!scene || !(gpu || bends) || snapping()) return;
 		const { ink, gaps, width, columns, pad } = scene;
 		const place = position ?? rest;
 		const half = sizes.lens / 2;
@@ -386,10 +386,10 @@ export function createLens(host, { text, anchor, at, solid = false, picture = ()
 		startLetters();
 	});
 	// Màu chữ nằm sẵn trong bản chép, nên đổi sáng tối thì chép lại.
-	onTheme(() => {
+	onTheme(() => afterSnap(() => {
 		if (scene && gpu) captureScene();
 		drawLens();
-	});
+	}));
 	let target = null;
 	let lensFrame = 0;
 	function moveLens() {

@@ -1,4 +1,4 @@
-import { calm, drawText, isDark, onTheme, opaque, spring } from './theme.js';
+import { afterSnap, apart, calm, drawText, isDark, onTheme, opaque, snapping, spring } from './theme.js';
 import { onSky, sky } from './sky.js';
 import { onTilt, tilt } from './tilt.js';
 
@@ -189,7 +189,7 @@ export function createLetters(hero, changed, lost) {
 	canvas.className = 'letters';
 	canvas.setAttribute('aria-hidden', 'true');
 	const letters = { active: false, canvas, box: null, resize, stop };
-	const gl = !opaque.matches && canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+	const gl = !opaque.matches && canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, preserveDrawingBuffer: apart });
 	if (!gl) return letters;
 
 	const program = gl.createProgram();
@@ -361,7 +361,7 @@ export function createLetters(hero, changed, lost) {
 		canvas.height = Math.round(height * scale);
 	}
 	function draw() {
-		if (!letters.box || !shape || stopped) return;
+		if (!letters.box || !shape || stopped || snapping()) return;
 		const melt = blend * blend * (3 - 2 * blend);
 		gl.activeTexture(gl.TEXTURE1);
 		gl.bindTexture(gl.TEXTURE_2D, (blend < 1 ? former : shape).texture);
@@ -467,7 +467,7 @@ export function createLetters(hero, changed, lost) {
 	};
 	addEventListener('scroll', handheld, { passive: true });
 	onTilt(handheld);
-	onTheme(draw);
+	onTheme(() => afterSnap(draw));
 	onSky(() => {
 		if (!calm.matches && !frozen) return wake();
 		Object.assign(sun, { x: sky.x, y: sky.y });
