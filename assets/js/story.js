@@ -4,3 +4,4 @@ import './palette.js';
 import './bead.js';
 import './tab.js';
 import './terminal.js';
+import './guide.js';
