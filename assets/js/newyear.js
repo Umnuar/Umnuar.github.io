@@ -1,13 +1,14 @@
 import { t } from './theme.js';
 import { now } from './calendar.js';
 import { showToast } from './glass.js';
-import { celebrate, seasonNow, showSeason } from './season.js';
+import { celebrate, onSeason, seasonNow, showSeason } from './season.js';
 
 // Mười giây cuối năm: khối chữ tên chảy thành số 10, 9, 8… rồi thành năm mới giữa loạt pháo hoa.
 let hero = null;
 let letters = () => null;
 let flat = null; // chữ thường, cho máy không có khối chữ 3D
 let ending = 0;
+let preview = 0;
 let busy = false;
 export function setStage(host, find) {
 	hero = host;
@@ -30,6 +31,13 @@ function finish() {
 		busy = false;
 	}, melting ? 650 : 0);
 }
+// Đang đếm mà đổi mùa hoặc tắt trang trí thì thôi đếm, trả lại đầu trang.
+onSeason(() => {
+	if (seasonNow() === 'nammoi' || !hero?.classList.contains('counting')) return;
+	clearTimeout(preview);
+	clearTimeout(ending);
+	finish();
+});
 const NUMBERS = Array.from({ length: 10 }, (_, i) => String(i + 1));
 // left: còn bao nhiêu giây. Dựng sẵn từng số trong nửa phút trước đó để lúc đếm không bị khựng.
 export function count(left, year = now().getUTCFullYear() + 1) {
@@ -61,10 +69,10 @@ export function previewCount() {
 	(function next() {
 		if (left) {
 			count(left--);
-			setTimeout(next, 1000);
+			preview = setTimeout(next, 1000);
 			return;
 		}
 		welcome(year);
-		setTimeout(() => before && seasonNow() === 'nammoi' && showSeason(before), 9000);
+		preview = setTimeout(() => before && seasonNow() === 'nammoi' && showSeason(before), 9000);
 	})();
 }

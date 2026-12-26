@@ -360,6 +360,8 @@ export function createLetters(hero, changed, lost) {
 		canvas.width = Math.round(width * scale);
 		canvas.height = Math.round(height * scale);
 	}
+	// Trình duyệt xóa canvas sau mỗi khung hình, nên ai cần chép khối chữ thì phải vẽ lại ngay trước đó.
+	letters.redraw = draw;
 	function draw() {
 		if (!letters.box || !shape || stopped || snapping()) return;
 		const melt = blend * blend * (3 - 2 * blend);
