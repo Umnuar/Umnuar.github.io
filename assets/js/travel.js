@@ -159,11 +159,18 @@ function hold() {
 		scrollTo({ top: scrollY + now.top + share * now.height - line, behavior: 'instant' });
 	};
 }
+// Mục đang ghi trên địa chỉ, theo tên của nó ở bản tiếng kia: #lien-he thành #contact.
+function anchor(lang) {
+	const part = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+	if (!part) return '';
+	const named = current.changes.find(({ place, name }) => place === part && name === 'id');
+	return `#${named?.[lang] ?? part.id}`;
+}
 function speak(lang, back) {
 	if (root.lang === lang) return;
 	const settle = hold();
 	// Địa chỉ đổi trước, vì các đường dẫn trong bản kia tính từ địa chỉ của nó.
-	if (!back) enter(current.paths[lang]);
+	if (!back) enter(current.paths[lang] + anchor(lang));
 	translate(lang);
 	showShared(current);
 	setLanguage.tell();

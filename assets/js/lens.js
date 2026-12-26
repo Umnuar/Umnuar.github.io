@@ -497,7 +497,8 @@ export function createLens(host, { text, spot, solid = false, picture = () => []
 		reread() {
 			if (!scene) return;
 			captureScene();
-			if (gpu && letters?.active && !letters.staged) gpu.uploadLetters(letters, dress()?.copy());
+			// Khối chữ vẽ xong thì tự báo để kính chép theo.
+			if (letters?.active && !letters.staged) return afterSnap(() => letters?.active && !letters.staged && letters.redraw());
 			drawLens();
 		},
 		// Kính lướt từ ngoài mép trái vào chỗ nghỉ.

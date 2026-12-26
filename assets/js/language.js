@@ -97,6 +97,8 @@ export const pair = (view) => (view.pairing ??= load(view).catch((error) => {
 export function bring(view, lang, done = new Set()) {
 	if (view.lang === lang) return;
 	const from = view.lang;
+	// Đường dẫn giống nhau ở cả hai bản không nằm trong changes, nên phải viết đầy đủ trước khi địa chỉ gốc đổi.
+	detach(view);
 	for (const one of view.changes) {
 		const { place, name } = one;
 		// Chỗ nào script đã viết lại thì để t() lo.

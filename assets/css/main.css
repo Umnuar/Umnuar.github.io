@@ -298,7 +298,7 @@ footer:has(.finale) { position: relative; overflow: clip; }
 @supports (animation-timeline: view()) and (background-clip: text) {
 	@media (prefers-reduced-motion: no-preference) and (forced-colors: none) and (min-width: 761px) {
 		.fill { view-timeline: --fill; }
-		.fill > span { color: transparent; background: linear-gradient(90deg, var(--ink) calc(100% - 5em), transparent) no-repeat 0 0 / 0 100%, linear-gradient(var(--faint), var(--faint)); background-clip: text; -webkit-background-clip: text; animation: fill linear both; animation-timeline: --fill; animation-range: entry 70% cover 48%; }
+		.fill > span { color: transparent; background: linear-gradient(90deg, var(--ink) calc(100% - 5em), transparent) no-repeat 0 0 / 0 100%, linear-gradient(var(--soft), var(--soft)); background-clip: text; -webkit-background-clip: text; animation: fill linear both; animation-timeline: --fill; animation-range: entry 70% cover 48%; }
 	}
 }
 @keyframes fill { to { background-size: calc(100% + 5em) 100%, auto; } }
@@ -603,8 +603,6 @@ footer > ul > li > *:hover { text-decoration: underline; text-underline-offset: 
 	.shot:has(> .trim > svg) { margin-top: 48px; }
 	.trim .piece { width: 84px; }
 	.shot img { aspect-ratio: 4 / 5; }
-	/* Mã nguồn có trong trang chuyện. */
-	.shot .pill:last-child { display: none; }
 	.try, .part { grid-template-columns: minmax(0, 1fr); }
 	.steps > li { padding-left: 0; }
 	.steps > li::before { width: 30px; height: 30px; }
