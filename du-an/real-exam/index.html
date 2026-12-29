@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Chuyện làm Real Exam · Umnuar</title>
+		<meta name="description" content="Real Exam đọc đề PDF, Word thế nào, chấm điểm ra sao và báo lại những chỗ đọc chưa chắc." />
+		<meta property="og:title" content="Chuyện làm Real Exam" />
+		<meta property="og:description" content="Real Exam đọc đề PDF, Word thế nào, chấm điểm ra sao và báo lại những chỗ đọc chưa chắc." />
+		<meta property="og:type" content="article" />
+		<meta property="og:url" content="https://umnuar.github.io/du-an/real-exam/" />
+		<meta property="og:site_name" content="Umnuar" />
+		<meta property="og:locale" content="vi_VN" />
+		<meta property="og:locale:alternate" content="en_US" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/share/real-exam.jpg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Real Exam và ảnh chụp trang soát đề" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="canonical" href="https://umnuar.github.io/du-an/real-exam/" />
+		<link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/real-exam/" />
+		<link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/real-exam/" />
+		<link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/real-exam/" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="../../assets/images/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
+		<link rel="stylesheet" href="../../assets/css/main.css" />
+		<script src="../../assets/js/story.js" type="module"></script>
+	</head>
+	<body>
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
+			<defs id="glass-filters"></defs>
+		</svg>
+
+		<a class="skip" href="#chuyen">Tới phần nội dung</a>
+
+		<nav class="glass bar" aria-label="Chính">
+			<span class="thumb" aria-hidden="true"></span>
+			<span class="drop" aria-hidden="true"><canvas></canvas></span>
+			<a href="../../">Umnuar</a>
+			<a href="../../#du-an" aria-current="true">Dự án</a>
+			<a href="../../#lien-he">Liên hệ</a>
+			<a href="../../cai-dat/">Cài đặt</a>
+			<button type="button" id="theme-toggle" aria-label="Đổi giao diện sáng tối" hidden>
+				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+			</button>
+		</nav>
+
+		<div class="page story">
+		<div class="topline"><a href="../../">Umnuar</a><div class="tools"><a href="../../en/projects/real-exam/" lang="en" hreflang="en">English</a><button type="button" class="quick" id="open-palette" hidden>Tìm nhanh <kbd>Ctrl K</kbd></button></div></div>
+		<main id="chuyen">
+			<div class="cover frame-real-exam">
+				<picture>
+					<source media="(max-width: 760px) and (orientation: portrait)" srcset="../../assets/images/real-exam-phone.webp" width="1170" height="2532" />
+					<img src="../../assets/images/real-exam.webp" alt="Trang soát đề của Real Exam: đề gốc bên trái, bản làm trên web bên phải" width="2000" height="1250" />
+				</picture>
+			</div>
+			<header class="opening">
+				<h1>Real Exam</h1>
+				<p class="lead">Đưa đề PDF hoặc Word lên, soát lại một lượt, rồi làm bài như trên giấy.</p>
+				<div class="actions"><a class="pill call" href="https://umnuar.github.io/Real-Exam/">Mở Real Exam</a><a class="glass pill" href="../../cai-dat/#setup-real-exam">Cách cài</a><a class="glass pill" href="https://github.com/Umnuar/Real-Exam">Mã nguồn</a></div>
+			</header>
+			<section class="part">
+				<h2>Đề của bạn, không phải đề của web</h2>
+				<div>
+					<p>Đề thi thường là tệp PDF hoặc Word. Muốn luyện thì in ra, làm xong lại tự dò đáp án. Real Exam biến chính tệp đó thành bài làm trên web, có đồng hồ và tự chấm phần trắc nghiệm.</p>
+					<p>Web không tự đặt câu hỏi. Nội dung, thứ tự, số câu và điểm đều lấy từ đề.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Khó đọc thì cắt ảnh</h2>
+				<div>
+					<p>Với Word, web đọc thẳng chữ, hình, bảng, công thức và cả số câu tự động. PDF thì không ghi chỗ nào là câu, chỗ nào là phương án, nên web phải tự tìm ranh giới từng câu.</p>
+					<p>Câu PDF có công thức, hình hoặc bảng được cắt nguyên từ trang gốc để không sai ký hiệu nào. Bản scan thì nhận dạng chữ ngay trong trình duyệt để tìm vị trí câu, rồi cũng hiện bằng ảnh cắt.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Chưa chắc thì nói ra</h2>
+				<div>
+					<p>Máy đọc đề có lúc sai. Vì vậy trước khi làm bài có một trang soát: đề gốc nằm bên trái, bản web nằm bên phải. Câu nào nghi có lỗi thì được đánh dấu kèm lý do, ví dụ số câu nhảy từ 5 sang 7 hoặc thiếu một phương án.</p>
+				</div>
+			</section>
+			<figure><picture><source media="(max-width: 760px) and (orientation: portrait)" srcset="../../assets/images/real-exam-result-phone.webp" width="1170" height="1338" /><img src="../../assets/images/real-exam-result.webp" alt="Trang kết quả của Real Exam: 3,75 trên 10 điểm, hai câu đúng sai được 0,5 điểm mỗi câu" width="2000" height="1250" loading="lazy" /></picture></figure>
+			<section class="part">
+				<h2>Chấm theo cách của đề</h2>
+				<div>
+					<p>Câu đúng sai có bốn ý và không tính điểm đều nhau. Với câu 1 điểm, số ý đúng đổi ra điểm thế này:</p>
+					<dl class="pairs"><div><dt>Đúng 1 ý</dt><dd>0,1 điểm</dd></div><div><dt>Đúng 2 ý</dt><dd>0,25 điểm</dd></div><div><dt>Đúng 3 ý</dt><dd>0,5 điểm</dd></div><div><dt>Đúng 4 ý</dt><dd>1 điểm</dd></div></dl>
+					<p>Câu trả lời ngắn thì so giá trị. Gõ 1,5 hay 1.5 hay 3/2 đều được tính là một đáp số.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Tự luận vẫn cần người chấm</h2>
+				<div>
+					<p>Bài tự luận có thể gõ chữ hoặc chụp ảnh. Người làm xuất một tệp <code>.realexam</code> gồm đề và bài làm, người chấm thả tệp đó vào web để cho điểm. AI có thể gợi ý điểm khi người chấm nhập khóa API của mình, còn điểm cuối do người chấm chốt.</p>
+					<p>Tệp nằm trên máy người làm nên có thể bị sửa. Real Exam hợp để luyện tập, không thay được kỳ thi có giám sát.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Đề không rời khỏi máy</h2>
+				<div>
+					<p>Đọc đề, làm bài và chấm trắc nghiệm đều chạy trong trình duyệt. Đề và bài làm cũng lưu ở đó, nên xóa dữ liệu trình duyệt thì mất, và chưa đồng bộ giữa các máy.</p>
+					<p>Chỉ khi bạn bật AI thì câu hỏi và bài làm mới được gửi tới dịch vụ AI.</p>
+				</div>
+			</section>
+		</main>
+		<footer class="flip next">
+			<p class="soft">Chuyện tiếp theo</p>
+			<h2><a href="../agent-rules/">agent-rules</a></h2>
+		</footer>
+		</div>
+	</body>
+</html>

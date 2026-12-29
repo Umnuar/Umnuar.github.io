@@ -137,6 +137,38 @@
 				</form>
 			</section>
 
+			<section class="project" id="real-exam">
+				<div class="info">
+					<h2>Real Exam</h2>
+					<p class="fill"><span>Tải đề PDF hoặc Word lên rồi làm ngay trên web. Có đồng hồ, tự chấm phần trắc nghiệm, và làm lại được những câu sai.</span></p>
+					<ul><li>Đọc PDF, Word và bản scan</li><li>Bốn dạng câu hỏi</li><li>React, TypeScript, Vite</li></ul>
+				</div>
+				<div class="stage">
+					<div class="shot">
+						<a class="frame" href="du-an/real-exam/" aria-label="Chuyện làm Real Exam">
+						<picture>
+							<source media="(max-width: 760px) and (orientation: portrait)" srcset="assets/images/real-exam-phone.webp" width="1170" height="2532" />
+							<img src="assets/images/real-exam.webp" alt="Trang soát đề của Real Exam: đề gốc bên trái, bản làm trên web bên phải" width="2000" height="1250" loading="lazy" />
+						</picture>
+						</a>
+						<div class="shot-actions">
+							<a class="pill call" href="https://umnuar.github.io/Real-Exam/">Mở Real Exam</a>
+							<a class="glass pill" href="du-an/real-exam/">Chuyện làm</a>
+							<a class="glass pill" href="cai-dat/#setup-real-exam">Cách cài</a>
+							<a class="glass pill" href="https://github.com/Umnuar/Real-Exam">Mã nguồn</a>
+						</div>
+					</div>
+				</div>
+				<form class="try" id="try-exam" hidden>
+					<div>
+						<label for="try-exam-field">Thử trả lời: 3 chia 2 bằng bao nhiêu?</label>
+						<input id="try-exam-field" type="text" value="3/2" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+						<div class="chips"><button type="button">1,5</button><button type="button">1.5</button><button type="button">3/2</button><button type="button">2</button></div>
+					</div>
+					<div class="answer" aria-live="polite"></div>
+				</form>
+			</section>
+
 			<section class="project" id="agent-rules">
 				<div class="info">
 					<h2>agent-rules</h2>

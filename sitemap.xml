@@ -49,6 +49,18 @@
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/hoc-may/" />
 	</url>
 	<url>
+		<loc>https://umnuar.github.io/du-an/real-exam/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/real-exam/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/real-exam/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/real-exam/" />
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/en/projects/real-exam/</loc>
+		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/real-exam/" />
+		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/real-exam/" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/real-exam/" />
+	</url>
+	<url>
 		<loc>https://umnuar.github.io/du-an/agent-rules/</loc>
 		<xhtml:link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/agent-rules/" />
 		<xhtml:link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/agent-rules/" />
@@ -62,5 +74,8 @@
 	</url>
 	<url>
 		<loc>https://umnuar.github.io/hoc-may/</loc>
+	</url>
+	<url>
+		<loc>https://umnuar.github.io/Real-Exam/</loc>
 	</url>
 </urlset>
