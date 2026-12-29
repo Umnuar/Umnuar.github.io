@@ -344,9 +344,9 @@ mark { background: none; color: inherit; text-decoration: underline; text-decora
 	.stage ~ .try :is(input, .big) { font-size: clamp(1.7rem, 2.7vw, 2.6rem); }
 	#try-listen :is(input, .big) { font-size: clamp(1.4rem, 2vw, 1.9rem); }
 	.stage ~ .try .answer { min-height: 9.5em; padding-top: 0; }
-	#hoc-may { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-	#hoc-may > .stage { grid-column: 1; }
-	#hoc-may > :is(.info, .try) { grid-column: 2; }
+	:is(#hoc-may, #agent-rules) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+	:is(#hoc-may, #agent-rules) > .stage { grid-column: 1; }
+	:is(#hoc-may, #agent-rules) > :is(.info, .try, .sheets) { grid-column: 2; }
 }
 
 /* Bảng lệnh */
@@ -506,10 +506,11 @@ details > div { display: grid; gap: 0.9em; padding-bottom: 26px; }
 	@view-transition { navigation: auto; }
 	#xodang picture, .frame-xodang picture { view-transition-name: xodang; }
 	#hoc-may picture, .frame-hoc-may picture { view-transition-name: hoc-may; }
+	#real-exam picture, .frame-real-exam picture { view-transition-name: real-exam; }
 	::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
 	/* Hai ảnh cùng bề ngang và cùng mép trên thì chồng khít lên nhau suốt đường bay. */
-	::view-transition-image-pair(xodang), ::view-transition-image-pair(hoc-may) { overflow: clip; border-radius: 28px; }
-	::view-transition-old(xodang), ::view-transition-new(xodang), ::view-transition-old(hoc-may), ::view-transition-new(hoc-may) { width: 100%; height: auto; }
+	::view-transition-image-pair(xodang), ::view-transition-image-pair(hoc-may), ::view-transition-image-pair(real-exam) { overflow: clip; border-radius: 28px; }
+	::view-transition-old(xodang), ::view-transition-new(xodang), ::view-transition-old(hoc-may), ::view-transition-new(hoc-may), ::view-transition-old(real-exam), ::view-transition-new(real-exam) { width: 100%; height: auto; }
 	/* Sóng đổi màu chụp cả trang làm một, ảnh không được tách riêng. */
 	.sweeping .frame picture, .sweeping .cover picture { view-transition-name: none !important; }
 }

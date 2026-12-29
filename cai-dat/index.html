@@ -64,12 +64,12 @@
 		<main id="chuyen">
 			<header class="opening">
 				<h1>Cài đặt</h1>
-				<p class="lead">Chọn dự án và hệ điều hành, rồi chép lệnh vào terminal. Từ Điển và Học Mây dùng thẳng trên web được, không cần cài.</p>
+				<p class="lead">Chọn dự án và hệ điều hành, rồi chép lệnh vào terminal. Từ Điển, Học Mây và Real Exam dùng thẳng trên web được, không cần cài.</p>
 			</header>
 			<section class="part guide">
 				<div class="chooser">
 					<h2>Chọn dự án</h2>
-					<p class="tabs projects"><a href="#setup-xodang">Từ Điển Xơ Đăng</a><a href="#setup-hoc-may">Học Mây</a><a href="#setup-agent-rules">agent-rules</a></p>
+					<p class="tabs projects"><a href="#setup-xodang">Từ Điển Xơ Đăng</a><a href="#setup-hoc-may">Học Mây</a><a href="#setup-real-exam">Real Exam</a><a href="#setup-agent-rules">agent-rules</a></p>
 					<p class="tabs systems" role="group" aria-label="Hệ điều hành" hidden><button type="button" value="windows">Windows</button><button type="button" value="macos">macOS</button><button type="button" value="linux">Linux</button></p>
 				</div>
 				<div class="panels">
@@ -143,6 +143,40 @@ WRITING_AI_KEY=YOUR_KEY</code></pre></div><p>Dùng được với dịch vụ c�
 						<details><summary>Đăng bản của bạn lên GitHub Pages</summary><div><p>Fork kho mã, vào Settings, Pages và chọn nguồn là GitHub Actions. Mỗi lần đẩy lên nhánh <code>main</code>, trang sẽ được kiểm tra rồi đăng. Nếu đổi tên kho, sửa <code>/hoc-may/</code> trong lệnh <code>build:pages</code> ở <code>package.json</code> cho khớp.</p><p>Bản trên GitHub Pages không chấm bằng AI. Đừng mở bản đang chạy trên máy bạn cho người ngoài dùng, vì nó chưa có đăng nhập.</p></div></details>
 						<details><summary>Trong mã nguồn có gì</summary><div><ul class="files"><li><span>Giao diện</span><code>src</code></li><li><span>Câu nghe chép</span><code>dictation-data.json</code></li><li><span>Tệp âm thanh</span><code>public/dictation</code></li><li><span>24 bài viết</span><code>src/catalog.ts</code></li><li><span>Chấm bài, lưu tiến độ</span><code>server.ts</code></li></ul><p>Sửa mã xong thì chạy bộ kiểm tra:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd test</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm test</code></pre></div></div></div></details>
 						<details><summary>Cập nhật và gỡ</summary><div><p>Mở terminal trong thư mục <code>hoc-may</code> rồi chạy:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>git pull
+npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>git pull
+npm ci</code></pre></div></div><p>Muốn gỡ thì xóa cả thư mục đó.</p></div></details>
+					</article>
+					<article class="panel" id="setup-real-exam">
+						<h3 class="name">Real Exam</h3>
+						<p>Web biến đề PDF hoặc Word thành bài làm có đồng hồ và tự chấm. Muốn dùng ngay thì <a href="https://umnuar.github.io/Real-Exam/">mở trên web</a>, không cần tài khoản.</p>
+						<dl class="facts"><div><dt>Cần có</dt><dd>Git, Node.js 22 trở lên</dd></div><div><dt>Công nghệ</dt><dd>React, TypeScript, Vite</dd></div><div><dt>Dung lượng</dt><dd>chừng 1 MB, các gói thêm 370 MB</dd></div><div><dt>Giấy phép</dt><dd>MIT</dd></div></dl>
+						<h3>Cài trên máy</h3>
+						<details><summary>Lần đầu cài? Chuẩn bị Git và Node.js</summary><div><div class="os" data-os="windows"><p class="system">Windows</p><p>Mở PowerShell rồi dán hai lệnh này. Lệnh đầu cài Git kèm Git Bash, lệnh sau cài Node.js.</p><div class="cmd"><pre><code>winget install -e --id Git.Git
+winget install -e --id OpenJS.NodeJS.LTS</code></pre></div><p>Cài xong thì đóng PowerShell rồi mở lại. Máy không có winget thì tải bộ cài ở <a href="https://git-scm.com/downloads">git-scm.com</a> và <a href="https://nodejs.org">nodejs.org</a>.</p></div><div class="os" data-os="macos"><p class="system">macOS</p><p>Mở Terminal và chạy lệnh này để cài Git. Máy sẽ hiện hộp hỏi, bấm cài và chờ xong.</p><div class="cmd"><pre><code>xcode-select --install</code></pre></div><p>Rồi cài Node.js bằng nvm, theo cách trang chủ Node.js hướng dẫn:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div><div class="os" data-os="linux"><p class="system">Linux</p><p>Mở terminal. Trên Ubuntu hoặc Debian, cài Git và curl:</p><div class="cmd"><pre><code>sudo apt update
+sudo apt install -y git curl</code></pre></div><p>Trên Fedora thì dùng <code>sudo dnf install git curl</code>.</p><p>Rồi cài Node.js bằng nvm, theo cách trang chủ Node.js hướng dẫn:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div><p>Kiểm tra lại. Cả hai hiện ra số phiên bản là được, và Node.js phải từ 22 trở lên:</p><div class="cmd"><pre><code>git --version
+node --version</code></pre></div></div></details>
+						<ol class="steps">
+							<li><h4>Tải mã về</h4><div class="cmd"><pre><code>git clone https://github.com/Umnuar/Real-Exam.git
+cd Real-Exam</code></pre></div></li>
+							<li><h4>Cài các gói</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm ci</code></pre></div></div></li>
+							<li><h4>Chạy thử</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run dev</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run dev</code></pre></div></div><p>Mở <code>http://localhost:5173</code>, rồi thả đề của bạn vào hoặc bấm đề mẫu. Muốn dừng thì bấm Ctrl C trong terminal.</p></li>
+						</ol>
+						<h3>Làm được gì</h3>
+						<ul class="points"><li>Đọc đề PDF, Word và bản scan, giữ nguyên công thức, hình và bảng.</li><li>Tự chấm trắc nghiệm, đúng sai và trả lời ngắn.</li><li>Đánh dấu những câu máy đọc chưa chắc để bạn soát lại.</li><li>Làm lại riêng những câu chưa đúng.</li><li>Gửi bài cho người khác chấm bằng một tệp <code>.realexam</code>.</li></ul>
+						<details><summary>Tự soạn đề bằng Word</summary><div><p>Ở trang đầu có <a href="https://umnuar.github.io/Real-Exam/samples/mau-soan-de.docx">tệp Word mẫu</a>, chia sẵn các phần, câu và bảng đáp án. Điền vào chỗ trong ngoặc vuông, lưu dạng <code>.docx</code> rồi thả vào web.</p><p>Tệp <code>.doc</code> kiểu cũ thì mở bằng Word và lưu lại thành <code>.docx</code>. Công thức nên gõ bằng Equation của Word, không dùng MathType.</p></div></details>
+						<details><summary>Dữ liệu của bạn đi đâu</summary><div><p>Đề và bài làm chỉ nằm trong trình duyệt của bạn. Xóa dữ liệu trang là mất, và không đồng bộ sang máy khác.</p><p>Khi bạn dùng AI để giải đề hoặc chấm tự luận, câu hỏi, đáp án và bài làm của câu đó được gửi tới dịch vụ AI.</p></div></details>
+						<details><summary>Bật AI</summary><div><p>AI giải những câu thiếu đáp án và gợi ý điểm tự luận. Không bật thì mọi phần khác vẫn chạy.</p><p>Cách nhanh nhất là mở <b>Cài đặt AI gợi ý điểm</b> ở trang đầu và nhập khóa API của bạn. Khóa chỉ lưu trong trình duyệt đó, nên đừng nhập trên máy dùng chung.</p><p>Hoặc để khóa ở máy chủ trên máy bạn, rồi mở <code>http://127.0.0.1:4173</code>:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>$env:ANTHROPIC_API_KEY = "YOUR_KEY"
+npm.cmd run build
+npm.cmd start</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>export ANTHROPIC_API_KEY=YOUR_KEY
+npm run build
+npm start</code></pre></div></div><p>Mỗi lần gọi AI đều tính tiền vào khóa đó. Máy chủ chưa có đăng nhập, nên đừng mở nó cho người ngoài dùng.</p></div></details>
+						<details><summary>Đăng bản của bạn lên GitHub Pages</summary><div><p>Fork kho mã, vào Settings, Pages và chọn nguồn là GitHub Actions. Mỗi lần đẩy lên nhánh <code>main</code>, trang sẽ được kiểm tra rồi đăng.</p><p>Nhớ sửa <code>GRADER_URL</code> trong <code>src/config.ts</code>. Để trống thì web không tự chấm tự luận, còn muốn có thì làm theo <a href="https://github.com/Umnuar/Real-Exam/blob/main/worker/README.md">hướng dẫn máy chủ chấm</a>.</p></div></details>
+						<details><summary>Trong mã nguồn có gì</summary><div><ul class="files"><li><span>Từng màn hình</span><code>src/ui</code></li><li><span>Tách câu, đọc đáp án</span><code>src/lib/segment.ts, answerKey.ts</code></li><li><span>Đọc Word và PDF</span><code>src/lib/docx.ts, pdf.ts</code></li><li><span>Chấm điểm</span><code>src/lib/grade.ts</code></li><li><span>Máy chủ chấm tự luận</span><code>worker</code></li></ul><p>Sửa mã xong thì chạy bộ kiểm tra:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd test</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm test</code></pre></div></div></div></details>
+						<details><summary>Cập nhật và gỡ</summary><div><p>Mở terminal trong thư mục <code>Real-Exam</code> rồi chạy:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>git pull
 npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>git pull
 npm ci</code></pre></div></div><p>Muốn gỡ thì xóa cả thư mục đó.</p></div></details>
 					</article>

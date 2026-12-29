@@ -64,12 +64,12 @@
 		<main id="story">
 			<header class="opening">
 				<h1>Setup</h1>
-				<p class="lead">Pick a project and your operating system, then copy the commands into a terminal. The dictionary and Học Mây also work right on the web, with nothing to install.</p>
+				<p class="lead">Pick a project and your operating system, then copy the commands into a terminal. The dictionary, Học Mây and Real Exam also work right on the web, with nothing to install.</p>
 			</header>
 			<section class="part guide">
 				<div class="chooser">
 					<h2>Pick a project</h2>
-					<p class="tabs projects"><a href="#setup-xodang">Xơ Đăng Dictionary</a><a href="#setup-hoc-may">Học Mây</a><a href="#setup-agent-rules">agent-rules</a></p>
+					<p class="tabs projects"><a href="#setup-xodang">Xơ Đăng Dictionary</a><a href="#setup-hoc-may">Học Mây</a><a href="#setup-real-exam">Real Exam</a><a href="#setup-agent-rules">agent-rules</a></p>
 					<p class="tabs systems" role="group" aria-label="Operating system" hidden><button type="button" value="windows">Windows</button><button type="button" value="macos">macOS</button><button type="button" value="linux">Linux</button></p>
 				</div>
 				<div class="panels">
@@ -143,6 +143,40 @@ WRITING_AI_KEY=YOUR_KEY</code></pre></div><p>It works with services that offer a
 						<details><summary>Publish your own copy on GitHub Pages</summary><div><p>Fork the repository, go to Settings, Pages and choose GitHub Actions as the source. Every push to <code>main</code> is tested and then published. If you rename the repository, change <code>/hoc-may/</code> in the <code>build:pages</code> command in <code>package.json</code> to match.</p><p>The GitHub Pages version has no AI marking. Don’t open the copy running on your computer to other people, because it has no login.</p></div></details>
 						<details><summary>What’s in the code</summary><div><ul class="files"><li><span>Interface</span><code>src</code></li><li><span>Dictation sentences</span><code>dictation-data.json</code></li><li><span>Audio files</span><code>public/dictation</code></li><li><span>The 24 writing lessons</span><code>src/catalog.ts</code></li><li><span>Marking and progress</span><code>server.ts</code></li></ul><p>After changing the code, run the tests:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd test</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm test</code></pre></div></div></div></details>
 						<details><summary>Update and remove</summary><div><p>Open a terminal in the <code>hoc-may</code> folder and run:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>git pull
+npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>git pull
+npm ci</code></pre></div></div><p>To remove it, delete that folder.</p></div></details>
+					</article>
+					<article class="panel" id="setup-real-exam">
+						<h3 class="name">Real Exam</h3>
+						<p>It turns a PDF or Word exam into one you can take on the web, with a timer and marking. To start now, <a href="https://umnuar.github.io/Real-Exam/">open it on the web</a>. No account needed. The app is in Vietnamese.</p>
+						<dl class="facts"><div><dt>You need</dt><dd>Git, Node.js 22 or newer</dd></div><div><dt>Built with</dt><dd>React, TypeScript, Vite</dd></div><div><dt>Size</dt><dd>about 1 MB, plus 370 MB of packages</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl>
+						<h3>Set it up</h3>
+						<details><summary>First time? Get Git and Node.js</summary><div><div class="os" data-os="windows"><p class="system">Windows</p><p>Open PowerShell and paste these two commands. The first installs Git with Git Bash, the second installs Node.js.</p><div class="cmd"><pre><code>winget install -e --id Git.Git
+winget install -e --id OpenJS.NodeJS.LTS</code></pre></div><p>When they finish, close PowerShell and open it again. If you don’t have winget, download the installers from <a href="https://git-scm.com/downloads">git-scm.com</a> and <a href="https://nodejs.org">nodejs.org</a>.</p></div><div class="os" data-os="macos"><p class="system">macOS</p><p>Open Terminal and run this to install Git. Your Mac shows a dialog: choose install and wait for it to finish.</p><div class="cmd"><pre><code>xcode-select --install</code></pre></div><p>Then install Node.js with nvm, the way the Node.js site shows:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div><div class="os" data-os="linux"><p class="system">Linux</p><p>Open a terminal. On Ubuntu or Debian, install Git and curl:</p><div class="cmd"><pre><code>sudo apt update
+sudo apt install -y git curl</code></pre></div><p>On Fedora, use <code>sudo dnf install git curl</code>.</p><p>Then install Node.js with nvm, the way the Node.js site shows:</p><div class="cmd"><pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+\. "$HOME/.nvm/nvm.sh"
+nvm install 26</code></pre></div></div><p>Check that it worked. Both should print a version number, and Node.js should be 22 or newer:</p><div class="cmd"><pre><code>git --version
+node --version</code></pre></div></div></details>
+						<ol class="steps">
+							<li><h4>Get the code</h4><div class="cmd"><pre><code>git clone https://github.com/Umnuar/Real-Exam.git
+cd Real-Exam</code></pre></div></li>
+							<li><h4>Install the packages</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm ci</code></pre></div></div></li>
+							<li><h4>Start it</h4><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd run dev</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm run dev</code></pre></div></div><p>Open <code>http://localhost:5173</code>, then drop in your exam or pick a sample. Press Ctrl C in the terminal to stop.</p></li>
+						</ol>
+						<h3>What it does</h3>
+						<ul class="points"><li>Reads PDF, Word and scanned exams, keeping equations, pictures and tables.</li><li>Marks multiple choice, true or false, and short answers.</li><li>Flags questions it may have misread so you can check them.</li><li>Lets you redo only the questions you missed.</li><li>Sends your work to someone else for marking as a <code>.realexam</code> file.</li></ul>
+						<details><summary>Write your own exam in Word</summary><div><p>The home page has <a href="https://umnuar.github.io/Real-Exam/samples/mau-soan-de.docx">a Word template</a> with the sections, questions and answer table laid out. Fill in the parts in square brackets, save it as <code>.docx</code> and drop it into the site.</p><p>For an old <code>.doc</code> file, open it in Word and save it as <code>.docx</code>. Write equations with Word’s own Equation tool, not MathType.</p></div></details>
+						<details><summary>Where your data goes</summary><div><p>Your exams and answers stay in your browser. Clearing the site’s data deletes them, and they don’t sync to other devices.</p><p>When you use AI to solve a question or mark an essay, that question, its answer key and your answer are sent to the AI service.</p></div></details>
+						<details><summary>Turn on AI</summary><div><p>AI solves questions that have no answer key and suggests scores for essays. Everything else works without it.</p><p>The quickest way is to open <b>Cài đặt AI gợi ý điểm</b> on the home page and enter your API key. The key is saved only in that browser, so don’t enter it on a shared computer.</p><p>Or keep the key on a server on your computer, then open <code>http://127.0.0.1:4173</code>:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>$env:ANTHROPIC_API_KEY = "YOUR_KEY"
+npm.cmd run build
+npm.cmd start</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>export ANTHROPIC_API_KEY=YOUR_KEY
+npm run build
+npm start</code></pre></div></div><p>Every AI call is charged to that key. The server has no login, so don’t open it to other people.</p></div></details>
+						<details><summary>Publish your own copy on GitHub Pages</summary><div><p>Fork the repository, go to Settings, Pages and choose GitHub Actions as the source. Every push to <code>main</code> is tested and then published.</p><p>Remember to change <code>GRADER_URL</code> in <code>src/config.ts</code>. Leave it empty to skip automatic essay marking, or follow the <a href="https://github.com/Umnuar/Real-Exam/blob/main/worker/README.md">marking server guide</a> to set it up.</p></div></details>
+						<details><summary>What’s in the code</summary><div><ul class="files"><li><span>Each screen</span><code>src/ui</code></li><li><span>Finding questions and answers</span><code>src/lib/segment.ts, answerKey.ts</code></li><li><span>Reading Word and PDF</span><code>src/lib/docx.ts, pdf.ts</code></li><li><span>Marking</span><code>src/lib/grade.ts</code></li><li><span>Essay marking server</span><code>worker</code></li></ul><p>After changing the code, run the tests:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>npm.cmd test</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>npm test</code></pre></div></div></div></details>
+						<details><summary>Update and remove</summary><div><p>Open a terminal in the <code>Real-Exam</code> folder and run:</p><div class="os" data-os="windows"><p class="system">Windows</p><div class="cmd"><pre><code>git pull
 npm.cmd ci</code></pre></div></div><div class="os" data-os="macos linux"><p class="system">macOS, Linux</p><div class="cmd"><pre><code>git pull
 npm ci</code></pre></div></div><p>To remove it, delete that folder.</p></div></details>
 					</article>

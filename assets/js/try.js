@@ -1,7 +1,7 @@
 import { byId, plain, t } from './theme.js';
 import { SITE, play } from './sound.js';
 
-// Hai phần dùng thử lấy dữ liệu và giọng đọc thẳng từ hai trang thật.
+// Hai phần dùng thử đầu lấy dữ liệu và giọng đọc thẳng từ hai trang thật.
 const make = (tag, text, attributes = {}) => {
 	const element = document.createElement(tag);
 	element.textContent = text;
@@ -170,4 +170,36 @@ const dictation = byId('try-listen');
 	});
 	dictation.hidden = false;
 	start();
+}
+
+// Trả lời một câu ngắn. Cách so giống Real Exam: so giá trị, nên 1,5 hay 1.5 hay 3/2 là một.
+const exam = byId('try-exam');
+{
+	const KEY = 1.5;
+	const field = exam.querySelector('input');
+	const result = exam.querySelector('.answer');
+	const value = (text) => {
+		const [, top, bottom = '1'] = /^([+-]?\d*\.?\d+)(?:\/(\d*\.?\d+))?$/.exec(text.replace(/[−–]/g, '-').replace(/\s+/g, '').replace(',', '.').replace(/\.$/, '')) ?? [];
+		return Number(top) / Number(bottom);
+	};
+	const mark = () => {
+		const blank = !field.value.trim();
+		const right = Math.abs(value(field.value) - KEY) < 1e-9;
+		const verdict = blank ? t('Bỏ trống, 0 điểm', 'Blank, 0 points') : right ? t('Đúng, 0,5 điểm', 'Correct, 0.5 points') : t('Sai, 0 điểm', 'Wrong, 0 points');
+		const note = right ? t('Real Exam so giá trị, nên 1,5 hay 1.5 hay 3/2 đều được điểm.', 'Real Exam compares values, so 1.5, 1,5 and 3/2 all score.') : t('Đáp án là 1,5. Viết cách nào cũng được, miễn là đúng giá trị.', 'The answer is 1.5. Any way of writing it works, as long as the value is right.');
+		result.replaceChildren(make('p', verdict, { class: 'big' }), make('p', note, { class: 'soft' }));
+	};
+	field.addEventListener('input', mark);
+	exam.addEventListener('submit', (event) => {
+		event.preventDefault();
+		mark();
+	});
+	for (const chip of exam.querySelectorAll('.chips button')) {
+		chip.addEventListener('click', () => {
+			field.value = chip.textContent;
+			mark();
+		});
+	}
+	exam.hidden = false;
+	mark();
 }

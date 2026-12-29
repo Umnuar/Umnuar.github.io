@@ -137,6 +137,38 @@
 				</form>
 			</section>
 
+			<section class="project" id="real-exam">
+				<div class="info">
+					<h2>Real Exam</h2>
+					<p class="fill"><span>Upload a PDF or Word exam and take it right on the web. It keeps time, marks everything except essays, and lets you redo the questions you missed. In Vietnamese.</span></p>
+					<ul><li>Reads PDF, Word and scans</li><li>Four question types</li><li>React, TypeScript, Vite</li></ul>
+				</div>
+				<div class="stage">
+					<div class="shot">
+						<a class="frame" href="projects/real-exam/" aria-label="How Real Exam was made">
+						<picture>
+							<source media="(max-width: 760px) and (orientation: portrait)" srcset="../assets/images/real-exam-phone.webp" width="1170" height="2532" />
+							<img src="../assets/images/real-exam.webp" alt="The review page of Real Exam: the original paper on the left, the web version on the right" width="2000" height="1250" loading="lazy" />
+						</picture>
+						</a>
+						<div class="shot-actions">
+							<a class="pill call" href="https://umnuar.github.io/Real-Exam/">Open Real Exam</a>
+							<a class="glass pill" href="projects/real-exam/">How it was made</a>
+							<a class="glass pill" href="setup/#setup-real-exam">Setup</a>
+							<a class="glass pill" href="https://github.com/Umnuar/Real-Exam">Source code</a>
+						</div>
+					</div>
+				</div>
+				<form class="try" id="try-exam" hidden>
+					<div>
+						<label for="try-exam-field">Try answering: what is 3 divided by 2?</label>
+						<input id="try-exam-field" type="text" value="3/2" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+						<div class="chips"><button type="button">1.5</button><button type="button">1,5</button><button type="button">3/2</button><button type="button">2</button></div>
+					</div>
+					<div class="answer" aria-live="polite"></div>
+				</form>
+			</section>
+
 			<section class="project" id="agent-rules">
 				<div class="info">
 					<h2>agent-rules</h2>

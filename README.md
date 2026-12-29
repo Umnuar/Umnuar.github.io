@@ -22,7 +22,7 @@ Trang cá nhân của Umnuar. Trắng đen, tối giản, có kính lỏng và t
 - **Tên 3D:** khối chữ xoay theo chuột hoặc theo độ nghiêng của điện thoại, ánh sáng đổi theo giờ Việt Nam.
 - **Bốn mùa và 12 ngày lễ:** cành cây, vật rơi, đồ đội trên chữ và biểu tượng trên tab đều đổi theo ngày. Tết, Giỗ Tổ, Vu Lan và Trung thu tính bằng âm lịch nên không phải cập nhật mỗi năm.
 - **Tuyết đọng lại:** để trang mở càng lâu thì tuyết, hoa, lá đọng càng dày. Gạt bằng chuột hay ngón tay, hoặc lắc điện thoại cho rơi xuống.
-- **Dùng thử tại chỗ:** tra một từ Xơ Đăng, nghe chép một câu tiếng Anh, gõ lệnh trong terminal mô phỏng.
+- **Dùng thử tại chỗ:** tra một từ Xơ Đăng, nghe chép một câu tiếng Anh, trả lời một câu trong đề thi, gõ lệnh trong terminal mô phỏng.
 - **Bảng lệnh:** bấm <kbd>Ctrl</kbd> <kbd>K</kbd> hoặc <kbd>⌘</kbd> <kbd>K</kbd> để đi tới mọi chỗ trong trang.
 
 <table>

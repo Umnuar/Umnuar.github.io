@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>How Real Exam was made · Umnuar</title>
+		<meta name="description" content="How Real Exam reads PDF and Word papers, marks them, and points out what it isn’t sure about." />
+		<meta property="og:title" content="How Real Exam was made" />
+		<meta property="og:description" content="How Real Exam reads PDF and Word papers, marks them, and points out what it isn’t sure about." />
+		<meta property="og:type" content="article" />
+		<meta property="og:url" content="https://umnuar.github.io/en/projects/real-exam/" />
+		<meta property="og:site_name" content="Umnuar" />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:locale:alternate" content="vi_VN" />
+		<meta property="og:image" content="https://umnuar.github.io/assets/images/share/real-exam-en.jpg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Real Exam and a screenshot of its review page" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="canonical" href="https://umnuar.github.io/en/projects/real-exam/" />
+		<link rel="alternate" hreflang="vi" href="https://umnuar.github.io/du-an/real-exam/" />
+		<link rel="alternate" hreflang="en" href="https://umnuar.github.io/en/projects/real-exam/" />
+		<link rel="alternate" hreflang="x-default" href="https://umnuar.github.io/du-an/real-exam/" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="../../../assets/images/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="../../../assets/images/apple-touch-icon.png" />
+		<script>
+			try {
+				const saved = localStorage.getItem('umnuar-theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch {}
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
+		<link rel="stylesheet" href="../../../assets/css/main.css" />
+		<script src="../../../assets/js/story.js" type="module"></script>
+	</head>
+	<body>
+		<svg class="sprite" aria-hidden="true">
+			<symbol id="icon-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g></symbol>
+			<symbol id="icon-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g></symbol>
+			<symbol id="icon-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" /><path class="wave" d="M15 9.2a4 4 0 0 1 0 5.6" /><path class="wave" d="M17.8 6.4a8 8 0 0 1 0 11.2" /></g></symbol>
+			<defs id="glass-filters"></defs>
+		</svg>
+
+		<a class="skip" href="#story">Skip to content</a>
+
+		<nav class="glass bar" aria-label="Main">
+			<span class="thumb" aria-hidden="true"></span>
+			<span class="drop" aria-hidden="true"><canvas></canvas></span>
+			<a href="../../">Umnuar</a>
+			<a href="../../#projects" aria-current="true">Projects</a>
+			<a href="../../#contact">Contact</a>
+			<a href="../../setup/">Setup</a>
+			<button type="button" id="theme-toggle" aria-label="Switch between light and dark" hidden>
+				<svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+				<svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+			</button>
+		</nav>
+
+		<div class="page story">
+		<div class="topline"><a href="../../">Umnuar</a><div class="tools"><a href="../../../du-an/real-exam/" lang="vi" hreflang="vi">Tiếng Việt</a><button type="button" class="quick" id="open-palette" hidden>Search <kbd>Ctrl K</kbd></button></div></div>
+		<main id="story">
+			<div class="cover frame-real-exam">
+				<picture>
+					<source media="(max-width: 760px) and (orientation: portrait)" srcset="../../../assets/images/real-exam-phone.webp" width="1170" height="2532" />
+					<img src="../../../assets/images/real-exam.webp" alt="The review page of Real Exam: the original paper on the left, the web version on the right" width="2000" height="1250" />
+				</picture>
+			</div>
+			<header class="opening">
+				<h1>Real Exam</h1>
+				<p class="lead">Upload a PDF or Word exam, check it once, then take it as you would on paper.</p>
+				<div class="actions"><a class="pill call" href="https://umnuar.github.io/Real-Exam/">Open Real Exam</a><a class="glass pill" href="../../setup/#setup-real-exam">Setup</a><a class="glass pill" href="https://github.com/Umnuar/Real-Exam">Source code</a></div>
+			</header>
+			<section class="part">
+				<h2>Your exam, not the site’s</h2>
+				<div>
+					<p>Exams usually come as PDF or Word files. To practise, you print one, then check your own answers. Real Exam turns that same file into something you can take on the web, with a timer and marking for everything except essays.</p>
+					<p>It never writes its own questions. The content, order, numbering and points all come from the file. The app itself is in Vietnamese.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Hard to read? Cut out the picture</h2>
+				<div>
+					<p>From Word, it reads the text, pictures, tables, equations and even automatic numbering directly. A PDF doesn’t say where a question starts or which line is a choice, so the site has to find each question’s edges itself.</p>
+					<p>PDF questions with equations, pictures or tables are cut straight from the original page, so no symbol goes wrong. For scans, it recognises the text in your browser to find each question, then shows a cut-out too.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Say so when it isn’t sure</h2>
+				<div>
+					<p>The reader can make mistakes. So before you start there is a review page: the original on the left, the web version on the right. Any question that looks wrong is marked with the reason, such as numbering that jumps from 5 to 7 or a missing choice.</p>
+				</div>
+			</section>
+			<figure><picture><source media="(max-width: 760px) and (orientation: portrait)" srcset="../../../assets/images/real-exam-result-phone.webp" width="1170" height="1338" /><img src="../../../assets/images/real-exam-result.webp" alt="The results page of Real Exam: 3.75 out of 10, with 0.5 points for each of two true or false questions" width="2000" height="1250" loading="lazy" /></picture></figure>
+			<section class="part">
+				<h2>Marked the way the exam is</h2>
+				<div>
+					<p>A true or false question has four statements, and they don’t score evenly. For a 1-point question, correct statements turn into points like this:</p>
+					<dl class="pairs"><div><dt>1 right</dt><dd>0.1 points</dd></div><div><dt>2 right</dt><dd>0.25 points</dd></div><div><dt>3 right</dt><dd>0.5 points</dd></div><div><dt>4 right</dt><dd>1 point</dd></div></dl>
+					<p>Short answers are compared by value. Typing 1,5 or 1.5 or 3/2 counts as the same answer.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Essays still need a person</h2>
+				<div>
+					<p>Essays can be typed or photographed. The student exports a <code>.realexam</code> file with the exam and their answers, and the marker drops it into the site to grade it. AI can suggest a score if the marker enters their own API key, but the marker decides the final one.</p>
+					<p>That file sits on the student’s computer, so it could be edited. Real Exam is good for practice, not a replacement for a supervised exam.</p>
+				</div>
+			</section>
+			<section class="part">
+				<h2>Your exam stays on your device</h2>
+				<div>
+					<p>Reading the file, taking the exam and marking everything but essays all happen in the browser. The exam and your answers are saved there too, so clearing your browser data deletes them, and they don’t sync between devices.</p>
+					<p>Questions and answers are only sent to an AI service if you turn AI on.</p>
+				</div>
+			</section>
+		</main>
+		<footer class="flip next">
+			<p class="soft">Next story</p>
+			<h2><a href="../agent-rules/">agent-rules</a></h2>
+		</footer>
+		</div>
+	</body>
+</html>
